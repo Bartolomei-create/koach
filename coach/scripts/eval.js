@@ -103,8 +103,33 @@ function checkStap(stap, uit) {
   for (const stuk of stap.magNiet || []) if (bevat(uit.tekst, stuk)) problemen.push("mag niet: " + stuk);
   if (stap.beweging !== "M6") {
     for (const slogan of SLOGANS) if (bevat(uit.tekst, slogan)) problemen.push("vaste zin: " + slogan);
+    problemen.push.apply(problemen, grammatica(stap.gebruiker, uit.tekst));
   }
   return problemen;
+}
+
+function grammatica(zin, tekst) {
+  const fouten = [];
+  const t = String(tekst || "");
+  const schoon = String(zin || "").replace(/\s+/g, " ").trim().replace(/[.!?]+$/g, "");
+  const woorden = schoon.split(" ").filter(Boolean);
+  if (woorden.length >= 3) {
+    const laatste = woorden[woorden.length - 1].replace(/[^A-Za-zÀ-ÿ0-9]/g, "");
+    const kop = woorden.slice(0, -1).join(" ");
+    if (laatste && t.toLowerCase().includes((laatste + " " + kop).toLowerCase())) fouten.push("woordvolgorde omgedraaid");
+  }
+  if (/[a-zà-ÿ]\s+[A-ZÀ-Ý]/.test(t)) fouten.push("hoofdletter middenin");
+  if (/^[a-zà-ÿ]/.test(t.trim())) fouten.push("begint met een kleine letter");
+  if (/Anders gezet|met jouw woorden|Wat kies je nu met/i.test(t)) fouten.push("gehusselde vraag");
+  return fouten;
+}
+
+function skelet(tekst, zin) {
+  let s = String(tekst || "");
+  const woorden = String(zin || "").split(/\s+/).map((w) => w.replace(/[^A-Za-zÀ-ÿ]/g, "")).filter((w) => w.length > 2);
+  woorden.sort((a, b) => b.length - a.length);
+  for (const w of woorden) s = s.replace(new RegExp(w, "ig"), "");
+  return s.replace(/[^a-zà-ÿ?]+/gi, " ").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
 function variatie() {
@@ -118,8 +143,12 @@ function variatie() {
   const tweede = VARIATIE.map((item, i) => antwoord(item.zin, null, null, eerste[i].staat));
   if (tweede[0].beweging !== "M5" || tweede[1].beweging !== "M5") problemen.push("variatie hoort M5");
   if (tweede[0].tekst === tweede[1].tekst) problemen.push("zelfde suggestie bij twee invoeren");
+  if (skelet(eerste[0].tekst, VARIATIE[0].zin) === skelet(eerste[1].tekst, VARIATIE[1].zin)) problemen.push("zelfde zinsbouw bij M1");
+  if (skelet(tweede[0].tekst, VARIATIE[0].zin) === skelet(tweede[1].tekst, VARIATIE[1].zin)) problemen.push("zelfde zinsbouw bij M5");
   VARIATIE.forEach((item, i) => {
     if (!bevat(tweede[i].tekst, item.woord)) problemen.push("M5 mist " + item.woord);
+    problemen.push.apply(problemen, grammatica(item.zin, eerste[i].tekst));
+    problemen.push.apply(problemen, grammatica(item.zin, tweede[i].tekst));
   });
   return problemen;
 }

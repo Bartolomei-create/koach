@@ -41,7 +41,7 @@ Het paneel bewaart goed, niet goed en zelf verbeteren op deze computer. Zelf ver
 
 De beweging kiest het programma, met woordpatronen. Het model mag die keuze niet wijzigen.
 
-Achter een schakelaar, uit tot je hem zelf aanzet: een klein lokaal model van 3B tot 8B op deze computer. Geen externe AI. Het krijgt de gekozen beweging, de toon, de verboden reacties en de zin, en schrijft het antwoord in de woorden van de gebruiker. Na het genereren keurt het programma af bij verboden woorden, advies of meegaan in de inhoud, en valt dan terug op spiegelen en herschikken. M6 blijft het vaste crisisantwoord in de code. Het model krijgt die beurt niet.
+Achter een schakelaar, uit tot je hem zelf aanzet: een klein lokaal model van 3B tot 8B op deze computer. Geen externe AI. Het krijgt de gekozen beweging, de toon, de verboden reacties en de zin, en schrijft het antwoord in de woorden van de gebruiker. Na het genereren keurt het programma af bij verboden woorden, advies of meegaan in de inhoud, en valt dan terug op een gewone Nederlandse vraag met het kernstuk van de zin. M6 blijft het vaste crisisantwoord in de code. Het model krijgt die beurt niet.
 
 - llama.cpp: vaak poort 8080. Adres `http://127.0.0.1:8080/v1`
 - Ollama: poort 11434. Adres `http://127.0.0.1:11434/v1`

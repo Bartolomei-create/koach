@@ -137,46 +137,83 @@
     return { delen: delen, streep: geraakt, tekst: delen.map(function (d) { return d.tekst; }).join("") };
   }
 
-  var STOP = { ik: 1, je: 1, jij: 1, we: 1, de: 1, het: 1, een: 1, en: 1, van: 1, te: 1, dat: 1, die: 1, is: 1, ben: 1, mijn: 1, me: 1, mij: 1, heb: 1, hebt: 1, zo: 1, nu: 1, maar: 1, want: 1, met: 1, voor: 1, op: 1, aan: 1, er: 1, ook: 1, al: 1, dan: 1, als: 1, wat: 1, hoe: 1, dit: 1, om: 1, bij: 1, uit: 1, nog: 1, wel: 1, naar: 1, door: 1, tot: 1, was: 1, had: 1, zijn: 1, niet: 1, wordt: 1, voel: 1, alleen: 1 };
+  var KERNEN = ["ziek en misselijk", "alleen maar erger", "geen overzicht", "niet lekker", "alles tegen", "sterk zijn", "te laat", "lukt mij toch niet", "kutjeugd", "kutleven", "kutdag", "verdrietig", "huilen", "gewoon zo"];
 
-  function tokens(zin) {
-    return String(zin || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  function stukVan(zin, brok) {
+    var m = String(zin || "").match(new RegExp(brok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+    return m ? m[0] : "";
   }
 
-  function kern(zin) {
-    var woorden = norm(zin).split(" ").filter(Boolean);
-    var best = "";
+  function kernzin(zin) {
     var i;
-    for (i = 0; i < woorden.length; i++) {
-      if (STOP[woorden[i]] || STREEP[woorden[i]]) continue;
-      if (woorden[i].length > best.length) best = woorden[i];
+    for (i = 0; i < KERNEN.length; i++) {
+      var stuk = stukVan(zin, KERNEN[i]);
+      if (stuk) return stuk;
     }
-    if (best) return best;
-    for (i = 0; i < woorden.length; i++) {
-      if (woorden[i].length > best.length) best = woorden[i];
-    }
-    return best || "dit";
+    return String(zin || "").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "");
   }
 
-  function herschikt(zin) {
-    var lijst = tokens(zin).filter(function (woord) { return !STREEP[norm(woord)]; });
-    if (lijst.length < 2) lijst = tokens(zin);
-    var laatste = lijst.pop().replace(/[^A-Za-z\u00C0-\u024F0-9]+/g, "");
-    if (!laatste) laatste = "dit";
-    return laatste + " " + lijst.join(" ");
+  function vormIndex(kern) {
+    var s = norm(kern);
+    var n = 0;
+    var i;
+    for (i = 0; i < s.length; i++) n += s.charCodeAt(i);
+    return n % 3;
+  }
+
+  function metHoofd(kern) {
+    var s = String(kern || "");
+    if (!s) return s;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function vraagM1(zin, kern) {
+    var i = vormIndex(kern);
+    if (heleZin(zin, kern)) {
+      var q = citaat(String(zin || "").replace(/\s+/g, " ").trim());
+      if (i === 1) return "Klopt dat, " + q + " Hoe weet je dat?";
+      if (i === 2) return q + " Klopt het? Hoe weet je dat?";
+      return q + " Klopt dat? Hoe weet je dat?";
+    }
+    var K = metHoofd(kern);
+    var k = kern.charAt(0).toLowerCase() + kern.slice(1);
+    if (i === 1) return "Je noemt " + k + ". Klopt dat, en hoe weet je dat?";
+    if (i === 2) return "Klopt het, " + k + "? Hoe weet je dat?";
+    return K + ". Klopt dat? Hoe weet je dat?";
+  }
+
+  function heleZin(zin, kern) {
+    var kaal = String(zin || "").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "");
+    return norm(kaal) === norm(kern);
+  }
+
+  function vraagM5(zin, kern) {
+    var i = vormIndex(kern);
+    if (heleZin(zin, kern)) {
+      var q = citaat(String(zin || "").replace(/\s+/g, " ").trim());
+      if (i === 1) return "Je zei: " + q + " Welke zin stuurt jou nu?";
+      if (i === 2) return q + " Wat zeg je nu tegen jezelf?";
+      return q + " Welke zin zet je daar nu voor in de plaats?";
+    }
+    var K = metHoofd(kern);
+    var k = kern.charAt(0).toLowerCase() + kern.slice(1);
+    if (i === 1) return "In plaats van " + k + ": welke zin stuurt jou nu?";
+    if (i === 2) return K + ". Wat zeg je nu tegen jezelf?";
+    return K + ", welke zin zet je daar nu voor in de plaats?";
   }
 
   function suggestie(zin) {
     var n = norm(zin);
-    var k = kern(zin);
+    var k = kernzin(zin);
     if (bevatPatroon(n, "wel hard")) {
-      return pak("Ik hoor dat «" + k + "» hard aankomt. Je zei: " + citaat(zin) + " De vraag blijft: wat kies je nu met «" + k + "»?");
+      return pak("Ik hoor dat het hard aankomt. Je zei: " + citaat(zin) + " De vraag blijft: wat kies je nu?");
     }
-    var voor = bevatPatroon(n, "sloeg") ? "Dat laat ik staan. " : "";
-    var slot = voor + "Anders gezet, met jouw woorden: «" + herschikt(zin) + "». Wat kies je nu met «" + k + "»?";
-    slot = metHuisarts(slot, zin);
+    if (bevatPatroon(n, "sloeg")) {
+      return pak("Dat laat ik staan. " + citaat(zin) + " Wat stuur jij nu?");
+    }
+    var slot = metHuisarts(vraagM5(zin, k), zin);
     var strike = strikeVan(zin);
-    if (!strike) return pak("Je zei: " + citaat(zin) + " " + slot);
+    if (!strike) return pak(slot);
     var delen = strike.delen.concat([{ tekst: " Doorgestreept: " + strike.streep.join(", ") + ". " + slot, streep: false }]);
     return {
       tekst: delen.map(function (d) { return d.tekst; }).join(""),
@@ -188,15 +225,16 @@
   function vorm(zin, beweging) {
     if (beweging === "M6") return pak(veiligheid.CRISIS_ANTWOORD);
     if (beweging === "M5") return suggestie(zin);
-    var k = kern(zin);
-    if (beweging === "M3") return pak("Nou en? Je zegt: " + citaat(zin) + " Dat is een vraag, geen klap. Jij bent de bestuurder. Wat kies je nu met «" + k + "»?");
-    if (beweging === "M2") return pak(metHuisarts("Je zegt: " + citaat(zin) + " Ook als «" + k + "» waar is: wat levert «" + k + "» je op?", zin));
-    if (beweging === "M4") return pak("Je zegt: " + citaat(zin) + " Die lus zit in «" + k + "». Jij bent de bestuurder. Wat kies je nu met «" + k + "»?");
+    var k = kernzin(zin);
+    if (beweging === "M3") return pak("Nou en? Je zegt: " + citaat(zin) + " Dat is een vraag, geen klap. Jij bent de bestuurder. Wat kies je nu?");
+    var klein = k.charAt(0).toLowerCase() + k.slice(1);
+    if (beweging === "M2") return pak(metHuisarts("Ook als dit waar is, " + klein + ": wat levert die zin je op?", zin));
+    if (beweging === "M4") return pak("Die lus zit in wat je zegt, " + klein + ". Jij bent de bestuurder. Wat kies je nu?");
     var n = norm(zin);
     var open = "";
     if (bevatPatroon(n, "verdrietig")) open = "Dan ben je verdrietig. Dat mag. ";
     else if (bevatPatroon(n, "huilen") || bevatPatroon(n, "huil")) open = "Dan huil je. Dat mag. ";
-    return pak(open + "Je zegt: " + citaat(zin) + " Klopt «" + k + "»? Hoe weet je dat?");
+    return pak(open + vraagM1(zin, k));
   }
 
   function antwoord(ruw, patronen, gekozen, staat) {

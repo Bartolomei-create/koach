@@ -100,7 +100,7 @@ test("vaste volgorde: eerst klopt het, dan een suggestie, nou en pas laat", () =
   assert.match(moet2.tekst, /sterk/);
   const jeugd = antwoord("Ik heb een kutjeugd gehad.");
   assert.equal(jeugd.beweging, "M1");
-  assert.match(jeugd.tekst, /kutjeugd/);
+  assert.match(jeugd.tekst, /kutjeugd/i);
   assert.equal(jeugd.tekst.includes("Nou en"), false);
   const ziek = antwoord("Ik voel me ziek en misselijk, en het wordt alleen maar erger.");
   assert.equal(ziek.beweging, "M1");
