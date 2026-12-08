@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https:; media-src https:;">
+<title>Geldstroom · metrokaart</title>
+<!--
+  Losse site. Geen scripts of stijl van het Koach-bord.
+  Later de pagina van hypotheekhetzelf.nl, of een iframe (Blikmeester).
+  Begrippen: begrippen.json. Ontbrekende titels komen uit Notion.
+-->
+<style>
+:root {
+  --bg: #EEEDE9;
+  --paper: #fff;
+  --ink: #111;
+  --ink2: #3A3A3A;
+  --soft: #6B6B68;
+  --line: #D9D8D3;
+  --hart: #1F3A5F;
+  --jur: #8F5A4A;
+  --verz: #1E7F4F;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.lbl {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: #fff;
+}
+.merk { font-weight: 800; letter-spacing: .14em; font-size: 15px; }
+.top-sub { color: #BDBDB8; font-size: 13px; }
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+}
+.legenda {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 12px 12px 8px;
+}
+.legenda-in { margin: 6px 0 8px; color: var(--ink2); font-size: 13px; }
+.laag {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 6px;
+  border-radius: 4px;
+}
+.laag:has(input:checked) { background: #F3F2EF; }
+.laag input {
+  accent-color: #111;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  flex: none;
+}
+.laag-rij { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.laag-naam { font-weight: 700; font-size: 14px; }
+.laag-ond, .laag-hint { display: block; color: var(--soft); font-size: 12px; margin-top: 1px; }
+.swatch, .swatches i {
+  display: inline-block;
+  width: 22px;
+  height: 8px;
+  border-radius: 4px;
+  flex: none;
+}
+.swatches { display: inline-flex; gap: 3px; }
+.zandloper-mini { width: 14px; height: 20px; color: var(--hart); flex: none; }
+.laag-totaal { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.inleiding { color: var(--ink2); font-size: 14.5px; max-width: 68ch; }
+.fout {
+  margin-top: 10px;
+  color: #8A3A32;
+  font-size: 13px;
+}
+.kaart { margin-top: 14px; }
+.kaart.kaal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.boom {
+  width: min(640px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "binnen binnen"
+    "lijnen lijnen"
+    "heen ander";
+  justify-items: center;
+}
+.kaart.kaal .rail-binnen { grid-area: binnen; }
+.kaart.kaal .vork-lijnen { grid-area: lijnen; }
+.kaart.kaal .vork { display: contents; }
+.kaart.kaal .rail-heen { grid-area: heen; justify-self: center; }
+.kaart.kaal .rail-ander { grid-area: ander; justify-self: center; }
+.vork-lijnen {
+  width: 50%;
+  height: 72px;
+  justify-self: center;
+}
+.vork-svg { display: block; width: 100%; height: 100%; }
+.rail { position: relative; min-width: 0; --rail: #111; }
+.rail-bank, .rail-aflos, .rail-tax, .rail-binnen, .rail-heen, .rail-ander { --rail: var(--hart); }
+.kaart.kaal .rail-basis { --rail: #111; }
+.rail-jur { --rail: var(--jur); }
+.rail-verz { --rail: var(--verz); }
+.rail[data-laag] { display: none; }
+body.laag-hart .rail[data-laag="hart"] { display: block; }
+body.laag-juridisch .rail[data-laag="juridisch"] { display: block; }
+body.laag-verzekeren .rail[data-laag="verzekeren"] { display: block; }
+.ond { font-weight: 750; font-size: 14px; letter-spacing: -.01em; }
+.sub { color: var(--ink2); font-size: 13px; margin-top: 2px; }
+.hart-only { display: none; }
+body.laag-hart .hart-only { display: block; }
+body.laag-hart .halte.hart-only { display: flex; }
+.halte {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 5px 6px 5px 26px;
+  position: relative;
+  border-radius: 4px;
+}
+.halte:hover { background: rgba(255, 255, 255, .72); }
+.halte:focus-visible, .sluit:focus-visible, .laag input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.halte-naam { display: block; font-weight: 680; font-size: 14px; }
+.halte-sub { display: block; color: var(--soft); font-size: 12.5px; font-weight: 500; }
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--rail, #111);
+  background: var(--bg);
+  flex: none;
+  position: absolute;
+  left: 0;
+  top: 8px;
+  z-index: 1;
+}
+.halte[aria-pressed="true"] .dot { background: var(--rail, #111); }
+.halte[aria-pressed="true"] { background: rgba(255, 255, 255, .9); }
+.halte-stil { cursor: default; }
+.halte-stil:hover { background: transparent; }
+.halte-naam, .ond, .sub { overflow-wrap: break-word; hyphens: auto; }
+.kaart.vol .halte-naam { font-size: 13.5px; }
+.halte[data-laag],
+.halte.hart-only { display: none; }
+body.laag-hart .halte[data-laag="hart"],
+body.laag-hart .halte.hart-only { display: flex; }
+body.laag-juridisch .halte[data-laag="juridisch"] { display: flex; }
+body.laag-verzekeren .halte[data-laag="verzekeren"] { display: flex; }
+.rail::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 12px;
+  bottom: 12px;
+  width: 8px;
+  border-radius: 4px;
+  background: var(--rail);
+}
+.dot { left: -16px; }
+.kaart.kaal .rail-basis {
+  background: transparent;
+  max-width: 250px;
+  padding: 0;
+}
+.kaart.kaal .rail-basis::before { display: none; }
+.kaart.kaal .rail-basis .halte {
+  width: auto;
+  padding: 0;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+}
+.kaart.kaal .rail-basis .dot {
+  position: static;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto 8px;
+}
+.kaart.kaal .halte-naam { font-size: 18px; letter-spacing: -.015em; }
+.kaart.kaal .halte-sub { font-size: 14px; color: var(--ink2); margin-top: 2px; }
+.kaart.kaal .rail[data-laag] {
+  width: min(640px, 100%);
+  margin-top: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px 12px 10px 8px;
+}
+.kaart.vol { display: flex; flex-direction: column; gap: 16px; }
+.kaart.vol .boom, .kaart.vol .vork { display: contents; }
+.kaart.vol .vork-lijnen { display: none; }
+.kaart.vol .rail,
+.kaart.kaal .rail[data-laag] {
+  background: transparent;
+  border: 0;
+  padding: 6px 8px 8px 26px;
+}
+.kaart.vol .halte,
+.kaart.kaal .rail[data-laag] .halte {
+  padding: 4px 2px;
+}
+.kaart.vol .dot,
+.kaart.kaal .rail[data-laag] .dot {
+  left: -18px;
+}
+.kaart.vol .rail-tax,
+.kaart.vol .rail-jur,
+.kaart.kaal .rail[data-laag] {
+  background: rgba(255, 255, 255, .72);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.kaart.vol .rail-jur,
+.kaart.kaal .rail-jur { background: #F6F1EE; }
+.kaart.vol .rail-verz { background: #F3F7F4; }
+.groep { margin: 10px 0 4px; }
+.fis-blok { margin-top: 12px; }
+.fis-blok h3 { font-size: 13px; margin: 0 0 4px; }
+.richting { margin-top: 4px; }
+.zandloper-grond { display: none; }
+.zandloper-grond svg { width: min(160px, 70%); height: auto; color: var(--hart); }
+#rail-rest[hidden] { display: none !important; }
+
+.paneel {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  right: 0;
+  width: min(400px, 100%);
+  height: 100%;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, .06);
+  padding: 16px 18px 28px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+.paneel-kop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sluit {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.sluit:hover { border-color: #B9B8B3; }
+#paneel-titel { font-size: 22px; letter-spacing: -.02em; margin: 8px 0; }
+#paneel-uitleg { font-size: 15.5px; line-height: 1.45; }
+#paneel-soort { margin-bottom: 6px; }
+.filmpje {
+  margin-top: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  background: #F7F6F3;
+  min-height: 140px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+}
+.filmpje .volgt { font-size: 16px; font-weight: 700; }
+.filmpje iframe { width: 100%; height: 190px; border: 0; border-radius: 4px; background: #000; }
+
+@media (max-width: 1099px) {
+  .paneel {
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
+    max-height: 78vh;
+    bottom: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 12px 12px 0 0;
+  }
+  .kaart.vol .rail-binnen { order: 1; }
+  .kaart.vol .rail-verz { order: 2; }
+  .kaart.vol .rail-heen { order: 3; }
+  .kaart.vol .rail-bank { order: 4; }
+  .kaart.vol .rail-aflos { order: 5; }
+  .kaart.vol .rail-ander { order: 6; }
+  .kaart.vol .rail-tax { order: 7; }
+  .kaart.vol .rail-jur { order: 8; }
+  .kaart.vol .rail-rest { order: 9; }
+}
+
+@media (min-width: 1100px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    padding: 18px;
+    min-height: calc(100vh - 52px);
+  }
+  .legenda { position: sticky; top: 70px; }
+  .kaart.kaal { min-height: 560px; justify-content: center; }
+  .kaart.vol {
+    display: grid;
+    grid-template-columns: minmax(220px, .95fr) minmax(240px, 1.2fr) minmax(200px, .9fr) minmax(230px, 1fr);
+    grid-template-areas:
+      ".    aflos .   tax"
+      "bank huis  pot tax"
+      "verz geld  .   tax"
+      "jur  jur   jur jur";
+    gap: 10px 14px;
+    align-items: stretch;
+  }
+  .rail-aflos { grid-area: aflos; }
+  .rail-heen { grid-area: huis; }
+  .rail-ander { grid-area: pot; }
+  .rail-tax { grid-area: tax; }
+  .rail-bank { grid-area: bank; }
+  .rail-verz { grid-area: verz; }
+  .rail-binnen { grid-area: geld; }
+  .rail-jur { grid-area: jur; }
+  .rail-rest { grid-column: 1 / -1; grid-row: 5; }
+  body.laag-hart .kaart.vol .zandloper-grond {
+    display: grid;
+    place-items: center;
+    grid-column: 2 / 4;
+    grid-row: 1 / 4;
+    pointer-events: none;
+    z-index: 0;
+    opacity: .12;
+  }
+  .kaart.vol .rail { z-index: 1; align-self: start; }
+  .kaart.vol .rail-tax { align-self: stretch; }
+  .rail-jur::before { display: none; }
+  .rail-jur .haltes-rij {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    border-top: 8px solid var(--jur);
+    border-radius: 4px;
+    margin: 10px 0 6px;
+    padding-top: 0;
+  }
+  .rail-jur .haltes-rij::before { content: none; }
+  .rail-jur .halte {
+    flex: 0 1 200px;
+    width: auto;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: -7px;
+    padding: 0 8px 8px;
+    gap: 6px;
+    background: transparent;
+  }
+  .rail-jur .halte:hover { background: transparent; }
+  .rail-jur .dot {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0;
+    z-index: 1;
+  }
+  .rail-jur .groep { margin: 12px 0 0; }
+}
+</style>
+</head>
+<body>
+<h1 class="sr">Geldstroom, metrokaart</h1>
+<header class="top">
+  <div class="merk">GELDSTROOM</div>
+  <p class="top-sub">Metrokaart · vragen en begrippen</p>
+</header>
+<div class="layout">
+  <aside class="legenda" aria-label="Lagen">
+    <p class="lbl">Lagen</p>
+    <p class="legenda-in">De kaart begint kaal. Zet zelf een laag aan.</p>
+    <label class="laag">
+      <input type="checkbox" id="laag-hart">
+      <span>
+        <span class="laag-rij">
+          <i class="swatch" style="background:#1F3A5F"></i>
+          <span class="laag-naam">Hart van de zandloper</span>
+          <svg class="zandloper-mini" viewBox="0 0 40 56" aria-hidden="true">
+            <path d="M6 4 H34 L24 28 L34 52 H6 L16 28 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M12 10 H28 L22 20 H18 Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="laag-ond">Onderdelen 3, 4, 5 en 6</span>
+        <span class="laag-hint">Onderin geld maken, de huisrekening, rechts de pot, helemaal rechts de belasting.</span>
+      </span>
+    </label>
+    <label class="laag">
+      <input type="checkbox" id="laag-juridisch">
+      <span>
+        <span class="laag-rij">
+          <i class="swatch" style="background:#8F5A4A"></i>
+          <span class="laag-naam">Juridisch veld</span>
+        </span>
+        <span class="laag-ond">Onderdelen 1 en 2</span>
+        <span class="laag-hint">Het veld waarop 3 tot en met 6 spelen.</span>
+      </span>
+    </label>
+    <label class="laag">
+      <input type="checkbox" id="laag-verzekeren">
+      <span>
+        <span class="laag-rij">
+          <i class="swatch" style="background:#1E7F4F"></i>
+          <span class="laag-naam">Verzekeren</span>
+        </span>
+        <span class="laag-ond">Onderdeel 7</span>
+        <span class="laag-hint">Onder andere overlijden en arbeidsongeschiktheid.</span>
+      </span>
+    </label>
+    <label class="laag laag-totaal">
+      <input type="checkbox" id="laag-alles">
+      <span>
+        <span class="laag-rij">
+          <span class="swatches" aria-hidden="true"><i style="background:#1F3A5F"></i><i style="background:#8F5A4A"></i><i style="background:#1E7F4F"></i></span>
+          <span class="laag-naam">Alles aan</span>
+        </span>
+        <span class="laag-ond">Onderdeel 8 · het totaaloverzicht</span>
+        <span class="laag-hint">Hier bouw je naartoe. Alle lijnen tegelijk.</span>
+      </span>
+    </label>
+  </aside>
+  <main>
+    <p class="inleiding" id="inleiding">Een paar lijnen. Hier komt je geld binnen. Hier gaat het heen. Ken je een halte niet, klik hem aan.</p>
+    <div class="kaart kaal" id="kaart">
+      <div class="boom">
+        <section class="rail rail-basis rail-binnen" aria-label="Geld binnen">
+          <button type="button" class="halte halte-basis" data-kale="salaris">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="halte-tekst">
+              <span class="halte-naam">Salaris</span>
+              <span class="halte-sub">Hier komt je geld binnen.</span>
+            </span>
+          </button>
+          <p class="ond hart-only richting">Onderdeel 3 · Geldmaker</p>
+          <p class="sub hart-only richting">Loon, en later pensioen. Het inkomen gaat omhoog, naar de huisrekening.</p>
+          <div class="haltes" data-lijn="geldmaker"></div>
+        </section>
+        <div class="vork-lijnen" aria-hidden="true">
+          <svg class="vork-svg" viewBox="0 0 200 80" preserveAspectRatio="none">
+            <path d="M100 2 V30 H18 V78" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M100 30 H182 V78" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="vork">
+          <section class="rail rail-basis rail-heen" aria-label="Geld heen">
+            <button type="button" class="halte halte-basis" data-kale="heen">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="halte-tekst">
+                <span class="halte-naam">Hier gaat je geld heen.</span>
+                <span class="halte-sub">Dat is daarvoor.</span>
+              </span>
+            </button>
+            <p class="ond hart-only richting">Onderdeel 4 · Huisrekening</p>
+            <p class="sub hart-only richting">Een van de vier rekeningen. Woonlasten: rente naar de bank, aflossing omhoog.</p>
+            <div class="haltes" data-lijn="huis"></div>
+            <div class="halte halte-stil hart-only">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="halte-tekst">
+                <span class="halte-naam">Huishoudelijk</span>
+                <span class="halte-sub">Staat bij de huisrekening.</span>
+              </span>
+            </div>
+          </section>
+          <section class="rail rail-basis rail-ander" aria-label="Ander geld">
+            <button type="button" class="halte halte-basis" data-kale="ander">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="halte-tekst">
+                <span class="halte-naam">Hier gaat ander geld heen.</span>
+                <span class="halte-sub">Dat is daarvoor.</span>
+              </span>
+            </button>
+            <p class="ond hart-only richting">Onderdeel 5 · Pot voor later</p>
+            <p class="sub hart-only richting terug">Vrij beschikbaar vermogen. Wat je overhoudt, apart gezet. Later kan het terug om de geldmaker aan te vullen.</p>
+            <div class="haltes" data-lijn="pot"></div>
+          </section>
+        </div>
+      </div>
+      <section class="rail rail-aflos" data-laag="hart" aria-label="Aflossing">
+        <p class="ond">Aflossing omhoog</p>
+        <p class="sub">Bij oude hypotheken naar een beleggings- of spaarrekening.</p>
+        <div class="haltes" data-lijn="aflossing"></div>
+      </section>
+      <section class="rail rail-bank" data-laag="hart" aria-label="Bank">
+        <p class="ond">Rente naar de bank</p>
+        <div class="halte halte-stil">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="halte-tekst">
+            <span class="halte-naam">Bank</span>
+            <span class="halte-sub">De rente van de woonlast gaat hierheen.</span>
+          </span>
+        </div>
+      </section>
+      <section class="rail rail-verz" data-laag="verzekeren" aria-label="Verzekeren">
+        <p class="ond">Onderdeel 7 · Verzekeren</p>
+        <p class="sub">Inkomen bij overlijden of arbeidsongeschiktheid. Aan de geldmaker.</p>
+        <div class="haltes" data-lijn="verzekeren"></div>
+      </section>
+      <section class="rail rail-tax" data-laag="hart" aria-label="Belasting">
+        <p class="ond">Onderdeel 6 · Belasting</p>
+        <p class="sub">Vooral op inkomen. Ook op wat je overhoudt.</p>
+        <div class="fis-blok">
+          <h3>Box 1 · op het inkomen</h3>
+          <div class="haltes" data-lijn="box1"></div>
+        </div>
+        <div class="fis-blok">
+          <h3>Box 3 · op wat je overhoudt</h3>
+          <p class="sub richting">Wat je overhoudt, apart gezet.</p>
+          <div class="haltes" data-lijn="box3"></div>
+        </div>
+      </section>
+      <section class="rail rail-jur" data-laag="juridisch" aria-label="Juridisch veld">
+        <p class="ond">Onderdelen 1 en 2 · Juridisch veld</p>
+        <p class="sub">Het veld waarop de andere lijnen spelen.</p>
+        <div class="haltes" data-lijn="juridisch"></div>
+      </section>
+      <section class="rail rail-rest" id="rail-rest" hidden aria-label="Overige begrippen">
+        <p class="ond">Overige begrippen</p>
+        <div class="haltes" data-lijn="rest"></div>
+      </section>
+      <div class="zandloper-grond" aria-hidden="true">
+        <svg viewBox="0 0 80 120">
+          <path d="M8 6 H72 L48 58 L72 114 H8 L32 58 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M20 16 H60 L48 44 H32 Z" fill="currentColor"/>
+          <path d="M32 74 H48 L60 104 H20 Z" fill="currentColor" opacity=".4"/>
+        </svg>
+      </div>
+    </div>
+    <p class="fout" id="fout" hidden></p>
+  </main>
+</div>
+<aside class="paneel" id="paneel" hidden role="dialog" aria-labelledby="paneel-titel" aria-modal="false">
+  <div class="paneel-kop">
+    <p class="lbl" id="paneel-blok"></p>
+    <button type="button" class="sluit" id="paneel-sluit">Sluiten</button>
+  </div>
+  <h2 id="paneel-titel"></h2>
+  <p class="lbl" id="paneel-soort" hidden>Voorbeeldtekst</p>
+  <p id="paneel-uitleg"></p>
+  <div class="filmpje">
+    <p class="lbl">Uitlegfilmpje</p>
+    <div id="filmpje-inhoud"></div>
+  </div>
+</aside>
+<script>
+(function () {
+  var LAGEN = ["hart", "juridisch", "verzekeren"];
+  var LIJNEN = ["geldmaker", "huis", "aflossing", "pot", "box1", "box3", "juridisch", "verzekeren", "rest"];
+  var videoLeeg = "«filmpje volgt»";
+  var blokNamen = {};
+  var items = {};
+  var laatste = null;
+  var kaart = document.getElementById("kaart");
+  var paneel = document.getElementById("paneel");
+
+  var KALE = {
+    salaris: {
+      titel: "Salaris",
+      blok: "Eerste lijnen",
+      uitleg: "Hier komt je geld binnen. Dat is het salaris.",
+      videoUrl: ""
+    },
+    heen: {
+      titel: "Hier gaat je geld heen",
+      blok: "Eerste lijnen",
+      uitleg: "Hier gaat je geld heen. Dat is daarvoor.",
+      videoUrl: ""
+    },
+    ander: {
+      titel: "Hier gaat ander geld heen",
+      blok: "Eerste lijnen",
+      uitleg: "Hier gaat ander geld heen. Dat is daarvoor.",
+      videoUrl: ""
+    }
+  };
+
+  function sync() {
+    var aan = {};
+    LAGEN.forEach(function (id) {
+      aan[id] = document.getElementById("laag-" + id).checked;
+      document.body.classList.toggle("laag-" + id, aan[id]);
+    });
+    var alle = LAGEN.every(function (id) { return aan[id]; });
+    var sommige = LAGEN.some(function (id) { return aan[id]; });
+    var alles = document.getElementById("laag-alles");
+    alles.checked = alle;
+    alles.indeterminate = !alle && sommige;
+    document.body.classList.toggle("laag-alles", alle);
+    kaart.classList.toggle("kaal", !aan.hart);
+    kaart.classList.toggle("vol", aan.hart);
+    syncRest();
+  }
+
+  function syncRest() {
+    var rail = document.getElementById("rail-rest");
+    var zien = false;
+    rail.querySelectorAll(".halte, .groep-blok").forEach(function (el) {
+      var laag = el.dataset.laag || "";
+      var tonen = !laag || document.body.classList.contains("laag-" + laag);
+      if (el.classList.contains("halte")) el.hidden = !tonen;
+      if (tonen && el.classList.contains("halte")) zien = true;
+    });
+    rail.hidden = !zien;
+  }
+
+  document.getElementById("laag-alles").addEventListener("change", function (e) {
+    var aan = e.target.checked;
+    LAGEN.forEach(function (id) {
+      document.getElementById("laag-" + id).checked = aan;
+    });
+    sync();
+  });
+  LAGEN.forEach(function (id) {
+    document.getElementById("laag-" + id).addEventListener("change", sync);
+  });
+
+  function lijnVan(b) {
+    if (b.lijn && LIJNEN.indexOf(b.lijn) !== -1) return b.lijn;
+    if (b.laag === "juridisch") return "juridisch";
+    if (b.laag === "verzekeren") return "verzekeren";
+    if (b.laag === "hart") {
+      if (b.blok === "box1") return "box1";
+      if (b.blok === "box3") return "box3";
+      if (b.blok === "hypotheek") return "huis";
+    }
+    return "rest";
+  }
+
+  function maakHalte(b) {
+    var knop = document.createElement("button");
+    knop.type = "button";
+    knop.className = "halte";
+    knop.dataset.id = b.id;
+    knop.dataset.laag = b.laag || "";
+    var dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("aria-hidden", "true");
+    var tekst = document.createElement("span");
+    tekst.className = "halte-tekst";
+    var naam = document.createElement("span");
+    naam.className = "halte-naam";
+    naam.textContent = b.titel;
+    tekst.appendChild(naam);
+    knop.appendChild(dot);
+    knop.appendChild(tekst);
+    knop.addEventListener("click", function () { openItem(b, knop); });
+    return knop;
+  }
+
+  function vulLijn(lijn, lijst) {
+    var bak = document.querySelector('[data-lijn="' + lijn + '"]');
+    if (!bak) return;
+    bak.replaceChildren();
+    lijst.sort(function (a, b) { return (a.volgorde || 999) - (b.volgorde || 999); });
+    var blok = null;
+    var rij = null;
+    var groep = null;
+    lijst.forEach(function (b) {
+      var g = b.groep || "";
+      if (!rij || g !== groep) {
+        groep = g;
+        blok = document.createElement("div");
+        blok.className = "groep-blok";
+        blok.dataset.laag = b.laag || "";
+        if (g) {
+          var p = document.createElement("p");
+          p.className = "groep lbl";
+          p.textContent = g;
+          blok.appendChild(p);
+        }
+        rij = document.createElement("div");
+        rij.className = "haltes-rij";
+        blok.appendChild(rij);
+        bak.appendChild(blok);
+      }
+      rij.appendChild(maakHalte(b));
+    });
+  }
+
+  function verzamel(data) {
+    var perLijn = {};
+    LIJNEN.forEach(function (l) { perLijn[l] = []; });
+    var gezien = {};
+    (data.blokken || []).forEach(function (blok) {
+      blokNamen[blok.id] = blok.titel || blok.id;
+      var bron = (blok.begrippen || []).concat(blok.nogUitNotion || []);
+      bron.forEach(function (b) {
+        if (!b || !String(b.titel || "").trim()) return;
+        var id = String(b.id || "").trim() || ("begrip-" + b.titel);
+        if (gezien[id]) return;
+        gezien[id] = true;
+        b.id = id;
+        b.blok = b.blok || blok.id;
+        var lijn = lijnVan(b);
+        perLijn[lijn].push(b);
+        items[id] = b;
+      });
+    });
+    LIJNEN.forEach(function (l) { vulLijn(l, perLijn[l]); });
+    syncRest();
+  }
+
+  function leegFilmpje(url) {
+    var box = document.getElementById("filmpje-inhoud");
+    box.replaceChildren();
+    var u = String(url || "").trim();
+    if (/^https:\/\//i.test(u)) {
+      var frame = document.createElement("iframe");
+      frame.src = u;
+      frame.title = "Uitlegfilmpje";
+      frame.setAttribute("allowfullscreen", "");
+      frame.referrerPolicy = "no-referrer";
+      box.appendChild(frame);
+      return;
+    }
+    var p = document.createElement("p");
+    p.className = "volgt";
+    p.textContent = videoLeeg;
+    box.appendChild(p);
+  }
+
+  function openItem(b, knop) {
+    if (laatste) laatste.removeAttribute("aria-pressed");
+    laatste = knop;
+    knop.setAttribute("aria-pressed", "true");
+    var blok = b.blok && blokNamen[b.blok] ? blokNamen[b.blok] : (b.blok || "");
+    document.getElementById("paneel-blok").textContent = blok;
+    document.getElementById("paneel-titel").textContent = b.titel;
+    var soort = document.getElementById("paneel-soort");
+    if (b.uitlegSoort === "voorbeeldtekst") {
+      soort.hidden = false;
+      soort.textContent = "Voorbeeldtekst";
+    } else {
+      soort.hidden = true;
+    }
+    document.getElementById("paneel-uitleg").textContent = b.uitleg || "";
+    leegFilmpje(b.videoUrl);
+    paneel.hidden = false;
+    document.getElementById("paneel-sluit").focus();
+  }
+
+  function sluit() {
+    paneel.hidden = true;
+    if (laatste) {
+      laatste.removeAttribute("aria-pressed");
+      laatste.focus();
+      laatste = null;
+    }
+  }
+
+  document.getElementById("paneel-sluit").addEventListener("click", sluit);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !paneel.hidden) sluit();
+  });
+  document.addEventListener("click", function (e) {
+    if (paneel.hidden) return;
+    if (paneel.contains(e.target)) return;
+    if (e.target.closest && e.target.closest(".halte")) return;
+    sluit();
+  });
+
+  document.querySelectorAll("[data-kale]").forEach(function (knop) {
+    knop.addEventListener("click", function () {
+      var item = KALE[knop.dataset.kale];
+      if (item) openItem(item, knop);
+    });
+  });
+
+  var params = new URLSearchParams(location.search);
+  fetch(new URL("begrippen.json", location.href))
+    .then(function (r) {
+      if (!r.ok) throw new Error("status " + r.status);
+      return r.json();
+    })
+    .then(function (data) {
+      if (data.meta && data.meta.videoLeegTekst) videoLeeg = data.meta.videoLeegTekst;
+      verzamel(data);
+      if (params.get("alles") === "1") {
+        document.getElementById("laag-alles").checked = true;
+        document.getElementById("laag-alles").dispatchEvent(new Event("change"));
+      }
+      var halte = params.get("halte");
+      if (halte) {
+        var knop = document.querySelector('.halte[data-id="' + CSS.escape(halte) + '"]');
+        if (knop) knop.click();
+      }
+    })
+    .catch(function () {
+      var fout = document.getElementById("fout");
+      fout.hidden = false;
+      fout.textContent = "De begrippen zijn niet geladen. begrippen.json hoort naast deze pagina.";
+    });
+
+  sync();
+})();
+</script>
+</body>
+</html>
