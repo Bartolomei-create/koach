@@ -1,0 +1,15 @@
+Deze vijf bestanden zijn lege sjablonen. Er staat geen inhoud in.
+
+Elke regel die je later toevoegt is één JSON-object, en heeft status en bron.
+status is concept of goedgekeurd.
+Alleen goedgekeurd gaat mee in het gesprek of in een latere training.
+Alleen Bart zet iets op goedgekeurd. Het programma doet dat niet.
+
+De echte datamap staat niet in git. Zie coach/README.md.
+woordpatronen.jsonl in deze map is de startset. Die kiest de beweging. Status concept: het is geen trainingsset. Een lege woordpatronen.jsonl in de datamap betekent: gebruik deze startset. Staat er wel iets in, dan vervangt dat de startset.
+
+De verzonnen voorbeeldparen uit de opdracht, ook voorbeeld 1b over «Nou en?», horen alleen als concept in een bestand buiten git: voorbeeldparen.concept.jsonl in die datamap. Nooit als goedgekeurd. Het programma leest bestanden met .concept.jsonl niet.
+
+Echte gesprekken van gebruikers komen later, met toestemming. Die vlag staat uit. Er is geen knop om hem aan te zetten.
+
+Schema's: coach/schema/

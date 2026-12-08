@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111111">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' http://127.0.0.1:8787 http://localhost:8787; form-action 'self'; base-uri 'none'; img-src data:">
+<title>Koach · Praatcoach</title>
+<style>
+:root{
+  --bg:#EEEDE9;--paper:#FFFFFF;--ink:#111111;--ink2:#3A3A3A;--soft:#6B6B68;--mute:#9B9B97;--line:#D9D8D3;--line2:#E8E7E3;
+  --ok:#1E7F4F;--err:#B42318;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.45}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;height:52px;padding:0 18px;background:var(--ink);color:#fff}
+.logo{font-weight:800;font-size:17px;letter-spacing:.14em;text-decoration:none}
+.who{font-size:13px;color:#BDBDB8}
+.top .sp{flex:1}
+.top .tb{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#E8E8E4;padding:7px 10px;border-radius:6px;font-weight:600;font-size:13px;text-decoration:none}
+.top .tb:hover{background:#262626}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 120px}
+.wat{margin:0 0 12px;color:var(--ink2);font-size:15px}
+.status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:650}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#8A8A86}
+.status.aan{border-color:#B7D7C4}
+.status.aan .dot{background:var(--ok)}
+.status.uit .dot{background:var(--err)}
+.meta{margin:8px 0 0;color:var(--soft);font-size:13px}
+.gesprek{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.bel{max-width:92%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper);white-space:pre-wrap;word-break:break-word}
+.bel.ik{margin-left:auto;background:var(--ink);color:#fff;border-color:var(--ink)}
+.bel.stop{border-left:3px solid var(--err)}
+.bel s{text-decoration:line-through;text-decoration-thickness:2px}
+.bew{display:block;margin-top:6px;color:var(--soft);font-size:12px}
+.check{display:flex;align-items:center;gap:8px}
+.wie{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.bel.ik .wie{color:#C8C8C4}
+.keuze{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keuze button,.btn{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:8px 12px;font-weight:650;font-size:14px}
+.keuze button:hover,.btn:hover{border-color:#B9B8B3}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.verbeter{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.verbeter textarea,.zegin textarea,.instellingen input{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff}
+.melding{font-size:13px;color:var(--soft);margin-top:6px}
+.balk{margin-top:14px}
+.zegin{display:flex;gap:8px;align-items:flex-end}
+.zegin .btn{flex:0 0 auto;white-space:nowrap}
+.zegin textarea{min-height:52px;resize:vertical}
+.instellingen{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.instellingen summary{cursor:pointer;font-weight:700}
+.rij{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.instellingen label{display:block;margin-top:8px;font-size:13px;color:var(--soft)}
+.instellingen label.check{display:flex;align-items:center;gap:8px}
+@media(max-width:640px){
+  .top{padding:0 12px;gap:8px}
+  .wrap{padding:14px 12px 128px}
+  .zegin{flex-direction:column;align-items:stretch}
+  .zegin .btn,.keuze button{min-height:44px}
+  .bel{max-width:100%}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../index.html">KOACH</a>
+  <span class="who">Praatcoach</span>
+  <span class="sp"></span>
+  <a class="tb" href="../index.html">Bord</a>
+</header>
+<main class="wrap">
+  <p class="wat">Een oefenhulp bij taal en keuzes. Geen vrij gesprek. Geen mens, geen arts en geen therapeut.</p>
+  <div id="status" class="status uit" role="status"><span class="dot"></span><span id="statusTekst">coach staat uit</span></div>
+  <p class="meta" id="meta">Lokaal op deze computer. Er gaat niets naar een externe AI. Alleen goedgekeurde paren gaan mee. Nu: 0.</p>
+  <div id="gesprek" class="gesprek" aria-live="polite"></div>
+  <div class="balk">
+    <form class="zegin" id="vorm">
+      <textarea id="zin" rows="2" maxlength="4000" placeholder="Zeg de zin. Ik kies een vaste beweging." aria-label="Jouw zin"></textarea>
+      <button class="btn pri" id="stuur" type="submit">Zeg het</button>
+    </form>
+  </div>
+  <details class="instellingen">
+    <summary>Herkenner, standaard uit</summary>
+    <p class="melding">Standaard: geen model. Vaste woordpatronen kiezen de beweging. Een herkenner is een klein model van 3 tot 8B, of een classifier, alleen om te kiezen. Niet om vrij te praten.</p>
+    <label class="check"><input id="herkenner" type="checkbox"> Herkenner aan</label>
+    <label>Adres <input id="adres" value="http://127.0.0.1:8080/v1" autocomplete="off" spellcheck="false"></label>
+    <label>Modelnaam <input id="model" value="" placeholder="alleen als de herkenner aan staat" autocomplete="off" spellcheck="false"></label>
+    <div class="rij">
+      <button class="btn" type="button" id="llama">llama.cpp (8080)</button>
+      <button class="btn" type="button" id="ollama">Ollama (11434)</button>
+      <button class="btn pri" type="button" id="bewaar">Bewaar</button>
+    </div>
+    <p class="melding" id="adresMelding"></p>
+  </details>
+  <p class="meta"><button class="btn" type="button" id="opnieuw">Nieuw gesprek</button> Zonder training. Zonder vrij model.</p>
+</main>
+<script src="lib/veiligheid.js"></script>
+<script src="lib/beweging.js"></script>
+<script src="paneel.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koach.local/coach/woordpatronen.schema.json",
+  "title": "Woordpatroon",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "patroon", "bron", "status"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "patroon": { "type": "string", "minLength": 1 },
+    "soort": { "type": "string" },
+    "wat_het_doet": { "type": "string" },
+    "vraag_terug": { "type": "string" },
+    "beweging": { "enum": ["M1", "M2", "M3", "M4", "M5", "erkenning"] },
+    "prioriteit": { "type": "number" },
+    "bron": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["concept", "goedgekeurd"] }
+  }
+}
