@@ -3,9 +3,14 @@
   const V = window.Vastgoed;
   const werk = document.getElementById("werk");
   const lagenVak = document.getElementById("lagen");
+  const SYNC_SLEUTEL = "koach.sync";
+  const DATA_REPO = "Bartolomei-create/koach-data";
+  const DATA_PAD = "vastgoed/lennepstraat.json";
+  const DATA_TAK = "cursor/lennepstraat-vastgoed-414e";
   let bord = null;
   let open = null;
   let voorbeeld = false;
+  let bron = "leeg";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -25,7 +30,8 @@
 
   function kaartenHtml() {
     if (!bord.objecten.length) {
-      return `<p class="leeg">Nog geen objecten. Dit sjabloon is leeg. Echte gegevens horen in koach-data.</p><p><a class="btn" href="?voorbeeld=1">Leeg voorbeeld bekijken</a></p>`;
+      const extra = bron === "geweigerd" ? " De sleutel van het bord is geweigerd." : bron === "fout" ? " Het bestand in koach-data kon niet worden gelezen." : " Koppel het bord, dan komt de kaart uit dezelfde repository.";
+      return `<p class="leeg">Nog geen objecten. Dit sjabloon is leeg. Echte gegevens horen in koach-data.${extra}</p><p><a class="btn" href="?voorbeeld=1">Leeg voorbeeld bekijken</a></p>`;
     }
     return `<div class="kaarten">${bord.objecten.map(o => {
       const eenheden = eenhedenVan(o.id);
@@ -138,16 +144,71 @@
     if (e.key === "Escape" && open) { open = null; teken(); }
   });
 
-  legenda();
-  const bestand = new URLSearchParams(location.search).get("voorbeeld") === "1" ? "voorbeeld.json" : "objecten.json";
-  voorbeeld = bestand === "voorbeeld.json";
-  fetch(bestand, { cache: "no-store" }).then(r => {
-    if (!r.ok) throw new Error(String(r.status));
-    return r.json();
-  }).then(json => {
-    bord = V.normBord(json);
-    teken();
-  }).catch(() => {
-    werk.innerHTML = `<p class="fout">Het bestand ${esc(bestand)} kon niet worden gelezen. Open deze map via een webserver op deze computer.</p>`;
+  function leesKoppeling() {
+  try {
+    const c = JSON.parse(localStorage.getItem(SYNC_SLEUTEL) || "null");
+    if (c && c.token && (c.repo || DATA_REPO)) return c;
+  } catch (e) {}
+  return null;
+}
+function b64d(s) {
+  const bin = atob(String(s).replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+async function ghGetJson(cfg, pad, ref) {
+  const api = String(cfg.api || "https://api.github.com").replace(/\/+$/, "");
+  const repo = String(cfg.repo || DATA_REPO).split("/").map(encodeURIComponent).join("/");
+  const stuk = String(pad).split("/").map(encodeURIComponent).join("/");
+  const q = ["t=" + Date.now()];
+  if (ref) q.push("ref=" + encodeURIComponent(ref));
+  const r = await fetch(api + "/repos/" + repo + "/contents/" + stuk + "?" + q.join("&"), {
+    headers: {
+      Authorization: "Bearer " + cfg.token,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    },
+    cache: "no-store"
   });
+  if (r.status === 404) return null;
+  if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), { status: r.status });
+  const j = await r.json();
+  return JSON.parse(b64d(j.content || "") || "{}");
+}
+async function laadLokaal(bestand) {
+  const r = await fetch(bestand, { cache: "no-store" });
+  if (!r.ok) throw new Error(String(r.status));
+  bord = V.normBord(await r.json());
+  teken();
+}
+async function start() {
+  voorbeeld = new URLSearchParams(location.search).get("voorbeeld") === "1";
+  if (voorbeeld) {
+    bron = "voorbeeld";
+    try { await laadLokaal("voorbeeld.json"); }
+    catch (e) { werk.innerHTML = `<p class="fout">Het lege voorbeeld kon niet worden gelezen. Open deze map via een webserver op deze computer.</p>`; }
+    return;
+  }
+  const cfg = leesKoppeling();
+  if (cfg) {
+    try {
+      let data = await ghGetJson(cfg, DATA_PAD, DATA_TAK);
+      if (!data) data = await ghGetJson(cfg, DATA_PAD, "");
+      if (data) {
+        bord = V.normBord(data);
+        bron = "data";
+        teken();
+        return;
+      }
+    } catch (e) {
+      bron = e.status === 401 || e.status === 403 ? "geweigerd" : "fout";
+    }
+  }
+  try { await laadLokaal("objecten.json"); }
+  catch (e) { werk.innerHTML = `<p class="fout">Het sjabloon kon niet worden gelezen. Open deze map via een webserver op deze computer.</p>`; }
+}
+
+legenda();
+start();
 })();

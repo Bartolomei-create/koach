@@ -30,6 +30,10 @@
   }
   function datumOfLeeg(v) { const s = tekst(v); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ""; }
   function lijst(v) { return Array.isArray(v) ? v : []; }
+  function lijstGedeeld(bron, meervoud, enkelvoud) {
+    const bronLijst = Array.isArray(bron[meervoud]) ? bron[meervoud] : (Array.isArray(bron[enkelvoud]) ? bron[enkelvoud] : []);
+    return bronLijst.filter(v => v && typeof v === "object" && !Array.isArray(v));
+  }
 
   function normObject(o) {
     const x = kopie(o);
@@ -89,9 +93,9 @@
     });
     x.eenheden = samenEenheden(embedded, lijst(bron.eenheden).filter(e => e && typeof e === "object"));
     x.verwijzingen = lijst(bron.verwijzingen).filter(v => v && typeof v === "object" && !Array.isArray(v)).map(normVerwijzing);
-    x.financieringen = lijst(bron.financieringen).filter(v => v && typeof v === "object" && !Array.isArray(v)).map(normGedeeld);
-    x.polissen = lijst(bron.polissen).filter(v => v && typeof v === "object" && !Array.isArray(v)).map(normGedeeld);
-    x.aanslagen = lijst(bron.aanslagen).filter(v => v && typeof v === "object" && !Array.isArray(v)).map(normGedeeld);
+    x.financieringen = lijstGedeeld(bron, "financieringen", "financiering").map(normGedeeld);
+    x.polissen = lijstGedeeld(bron, "polissen", "polis").map(normGedeeld);
+    x.aanslagen = lijstGedeeld(bron, "aanslagen", "aanslag").map(normGedeeld);
     return x;
   }
 

@@ -89,6 +89,19 @@ ok(tweede.gedeeld.aanslagen[0] === vb.aanslagen[0], "aanslag is gedeeld");
 
 const index = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const kaart = fs.readFileSync(path.join(__dirname, "kaart.js"), "utf8");
-ok(!/lennep|€|github\.com\/.*box|app\.box\.com/i.test(index + kaart), "pagina bevat geen echte gegevens");
+ok(!/€|app\.box\.com|account\.box\.com/i.test(index + kaart), "pagina bevat geen documentlink of bedrag");
+ok(/vastgoed\/lennepstraat\.json/.test(kaart), "de pagina wijst naar het bestand in koach-data");
+ok(/koach\.sync/.test(kaart), "dezelfde sleutel als het bord");
+
+const enkel = V.normBord({
+  financiering: [{ id: "f", label: "Lening", objectIds: ["o1"], extra: 1 }],
+  polis: [{ id: "p", label: "Polis", objectIds: ["o1"] }],
+  aanslag: [{ id: "a", label: "Aanslag", objectIds: ["o1", "o2"] }]
+});
+eq(enkel.financieringen.map(x => x.id), ["f"], "enkelvoud financiering wordt de verzameling");
+eq(enkel.financieringen[0].extra, 1, "extra veld op een lening blijft");
+eq(enkel.financiering[0].id, "f", "oorspronkelijke sleutel blijft staan");
+eq(enkel.polissen[0].id, "p", "enkelvoud polis");
+eq(enkel.aanslagen.map(x => x.objectIds), [["o1", "o2"]], "enkelvoud aanslag");
 
 console.log("ok", n, "controles");

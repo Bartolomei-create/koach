@@ -16,6 +16,8 @@ De legenda zet lagen aan en uit: contracten en huur, belastingen, verzekering, f
 
 `vastgoed/objecten.json` is een leeg sjabloon. Echte gegevens, echte links, huur en bedragen horen alleen in koach-data, niet in deze openbare repository. Een veld dat het sjabloon nog niet kent, blijft bij het inlezen staan. `vastgoed/voorbeeld.json` is een leeg voorbeeld met verzonnen namen. De plek is nog onbekend.
 
+Staat het bord gekoppeld, dan leest deze pagina het vastgoedbestand uit dezelfde koach-data, met dezelfde sleutel als `board.json`. De sleutel blijft op dit apparaat. De inhoud komt niet in deze repository.
+
 Open de map via een webserver op deze computer, bijvoorbeeld vanuit de repository:
 
 ```
