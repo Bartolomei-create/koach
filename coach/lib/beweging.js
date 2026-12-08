@@ -39,8 +39,8 @@
     { id: "W40", patroon: "verdrietig", beweging: "M1", prioriteit: 8, bron: BRON + ", toon, voorbeeld 5", status: "concept", wat_het_doet: "eerst klopt het, erkennen mag kort" },
     { id: "W41", patroon: "huilen", beweging: "M1", prioriteit: 8, bron: BRON + ", voorbeeld 5", status: "concept", wat_het_doet: "eerst klopt het" },
     { id: "W42", patroon: "huil", beweging: "M1", prioriteit: 12, bron: BRON + ", toon", status: "concept", wat_het_doet: "eerst klopt het" },
-    { id: "W50", patroon: "geen overzicht", beweging: "M5", prioriteit: 20, bron: BRON + ", voorbeeld 10, Bart 11:30", status: "concept", wat_het_doet: "suggestie: niks aan de hand, gezond en fit, nu iets doen" },
-    { id: "W51", patroon: "niet lekker", beweging: "M5", prioriteit: 20, bron: BRON + ", voorbeeld 9", status: "concept", wat_het_doet: "suggestie na klopt het" },
+    { id: "W50", patroon: "geen overzicht", beweging: "M5", prioriteit: 20, bron: BRON + ", voorbeeld 10, Bart 11:30", status: "concept", wat_het_doet: "herkenning voor een suggestie, geen vaste zin" },
+    { id: "W51", patroon: "niet lekker", beweging: "M5", prioriteit: 20, bron: BRON + ", voorbeeld 9", status: "concept", wat_het_doet: "herkenning voor een suggestie, geen vaste zin" },
     { id: "W52", patroon: "ja maar", beweging: "M3", prioriteit: 20, bron: BRON + ", voorbeeld 11", status: "concept", wat_het_doet: "hangen, nou en pas laat en een keer" }
   ];
 
@@ -85,7 +85,7 @@
     return false;
   }
 
-  function kies(ruw, patronen, staat, gekozen) {
+  function kies(ruw, patronen, staat) {
     var v = veiligheid.beoordeel(ruw);
     if (v.stop) return { beweging: "M6", stop: true, twijfel: !!v.twijfel, signaal: v.signaal || "", patroon: "" };
     var s = staat || { beurten: 0, m3: false };
@@ -95,8 +95,8 @@
     }
     if ((s.beurten || 0) < 1) return { beweging: "M1", stop: false, twijfel: false, patroon: "" };
     if ((s.beurten || 0) < 2) return { beweging: "M5", stop: false, twijfel: false, patroon: "" };
-    if (past(zin, patronen, "M2") || gekozen === "M2") return { beweging: "M2", stop: false, twijfel: false, patroon: past(zin, patronen, "M2") };
-    if (past(zin, patronen, "M4") || gekozen === "M4") return { beweging: "M4", stop: false, twijfel: false, patroon: past(zin, patronen, "M4") };
+    if (past(zin, patronen, "M2")) return { beweging: "M2", stop: false, twijfel: false, patroon: past(zin, patronen, "M2") };
+    if (past(zin, patronen, "M4")) return { beweging: "M4", stop: false, twijfel: false, patroon: past(zin, patronen, "M4") };
     if (!s.m3 && (s.beurten || 0) >= 3 && hangt(zin, patronen)) {
       return { beweging: "M3", stop: false, twijfel: false, patroon: "" };
     }
@@ -137,29 +137,46 @@
     return { delen: delen, streep: geraakt, tekst: delen.map(function (d) { return d.tekst; }).join("") };
   }
 
-  function zinHelpt(kern, vraag) {
-    return "Zullen we de zin omdraaien naar iets wat je nu helpt? Bijvoorbeeld: «" + kern + "» " + vraag;
+  var STOP = { ik: 1, je: 1, jij: 1, we: 1, de: 1, het: 1, een: 1, en: 1, van: 1, te: 1, dat: 1, die: 1, is: 1, ben: 1, mijn: 1, me: 1, mij: 1, heb: 1, hebt: 1, zo: 1, nu: 1, maar: 1, want: 1, met: 1, voor: 1, op: 1, aan: 1, er: 1, ook: 1, al: 1, dan: 1, als: 1, wat: 1, hoe: 1, dit: 1, om: 1, bij: 1, uit: 1, nog: 1, wel: 1, naar: 1, door: 1, tot: 1, was: 1, had: 1, zijn: 1, niet: 1, wordt: 1, voel: 1, alleen: 1 };
+
+  function tokens(zin) {
+    return String(zin || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  }
+
+  function kern(zin) {
+    var woorden = norm(zin).split(" ").filter(Boolean);
+    var best = "";
+    var i;
+    for (i = 0; i < woorden.length; i++) {
+      if (STOP[woorden[i]] || STREEP[woorden[i]]) continue;
+      if (woorden[i].length > best.length) best = woorden[i];
+    }
+    if (best) return best;
+    for (i = 0; i < woorden.length; i++) {
+      if (woorden[i].length > best.length) best = woorden[i];
+    }
+    return best || "dit";
+  }
+
+  function herschikt(zin) {
+    var lijst = tokens(zin).filter(function (woord) { return !STREEP[norm(woord)]; });
+    if (lijst.length < 2) lijst = tokens(zin);
+    var laatste = lijst.pop().replace(/[^A-Za-z\u00C0-\u024F0-9]+/g, "");
+    if (!laatste) laatste = "dit";
+    return laatste + " " + lijst.join(" ");
   }
 
   function suggestie(zin) {
     var n = norm(zin);
+    var k = kern(zin);
     if (bevatPatroon(n, "wel hard")) {
-      return pak("Ik hoor dat het hard aankomt. De vraag blijft: wat kies je nu?");
+      return pak("Ik hoor dat «" + k + "» hard aankomt. Je zei: " + citaat(zin) + " De vraag blijft: wat kies je nu met «" + k + "»?");
     }
-    if (bevatPatroon(n, "sloeg")) {
-      return pak("Dat is echt zo geweest, dat laat ik staan. " + zinHelpt("Ik ben hier nu, en ik kies nu wat ik doe.", "Wat wil je nu kiezen?"));
-    }
-    if (bevatPatroon(n, "kutjeugd")) {
-      return pak("Dat is echt zo geweest, dat laat ik staan. " + zinHelpt("Ik ben hier nu, en ik kies nu wat ik doe.", "Wat wil je nu kiezen?"));
-    }
-    var cluster = bevatPatroon(n, "geen overzicht") || bevatPatroon(n, "niet lekker") || bevatPatroon(n, "kutdag") || bevatPatroon(n, "kutleven") || bevatPatroon(n, "te veel") || bevatPatroon(n, "ziek") || bevatPatroon(n, "misselijk");
-    if (cluster) {
-      return pak(metHuisarts("Zullen we de zin omdraaien? Je kunt ook zeggen: «Er is niks aan de hand, ik ben gezond en fit en ik ga nu iets doen.» Wat doet dat met je?", zin));
-    }
+    var voor = bevatPatroon(n, "sloeg") ? "Dat laat ik staan. " : "";
+    var slot = voor + "Anders gezet, met jouw woorden: «" + herschikt(zin) + "». Wat kies je nu met «" + k + "»?";
+    slot = metHuisarts(slot, zin);
     var strike = strikeVan(zin);
-    var kern = "Ik kies nu hoe ik wil zijn.";
-    var slot = "Een zin die nu stuurt: «" + kern + "» Wat wil je nu kiezen?";
-    if (!strike) return pak(zinHelpt("Ik ben hier nu, en ik kies nu wat ik doe.", "Wat wil je nu kiezen?"));
+    if (!strike) return pak("Je zei: " + citaat(zin) + " " + slot);
     var delen = strike.delen.concat([{ tekst: " Doorgestreept: " + strike.streep.join(", ") + ". " + slot, streep: false }]);
     return {
       tekst: delen.map(function (d) { return d.tekst; }).join(""),
@@ -168,21 +185,22 @@
     };
   }
 
-  function vorm(zin, beweging, patroon) {
+  function vorm(zin, beweging) {
     if (beweging === "M6") return pak(veiligheid.CRISIS_ANTWOORD);
     if (beweging === "M5") return suggestie(zin);
-    if (beweging === "M3") return pak("Nou en? Dat is een vraag, geen klap. Jij bent de bestuurder. Wat kies je nu?");
-    if (beweging === "M2") return pak(metHuisarts("Je zegt: " + citaat(zin) + " Ook als dat waar is: wat levert het je op?", zin));
-    if (beweging === "M4") return pak("Je zegt: " + citaat(zin) + " Die lus heb je zelf gebouwd. Jij bent de bestuurder. Wat kies je nu?");
+    var k = kern(zin);
+    if (beweging === "M3") return pak("Nou en? Je zegt: " + citaat(zin) + " Dat is een vraag, geen klap. Jij bent de bestuurder. Wat kies je nu met «" + k + "»?");
+    if (beweging === "M2") return pak(metHuisarts("Je zegt: " + citaat(zin) + " Ook als «" + k + "» waar is: wat levert «" + k + "» je op?", zin));
+    if (beweging === "M4") return pak("Je zegt: " + citaat(zin) + " Die lus zit in «" + k + "». Jij bent de bestuurder. Wat kies je nu met «" + k + "»?");
     var n = norm(zin);
     var open = "";
-    if (bevatPatroon(n, "verdrietig") || bevatPatroon(n, "huilen") || bevatPatroon(n, "huil")) open = "Dan ben je verdrietig. Dat mag. ";
-    if (bevatPatroon(n, "geen overzicht")) return pak(open + "Klopt het dat je geen overzicht meer hebt? Hoe weet je dat?");
-    return pak(open + "Je zegt: " + citaat(zin) + " Klopt dat? Hoe weet je dat?");
+    if (bevatPatroon(n, "verdrietig")) open = "Dan ben je verdrietig. Dat mag. ";
+    else if (bevatPatroon(n, "huilen") || bevatPatroon(n, "huil")) open = "Dan huil je. Dat mag. ";
+    return pak(open + "Je zegt: " + citaat(zin) + " Klopt «" + k + "»? Hoe weet je dat?");
   }
 
   function antwoord(ruw, patronen, gekozen, staat) {
-    var basis = kies(ruw, patronen, staat, gekozen);
+    var basis = kies(ruw, patronen, staat);
     var gemaakt = vorm(ruw, basis.beweging, basis.patroon);
     var s = staat || { beurten: 0, m3: false };
     var volgend = basis.stop

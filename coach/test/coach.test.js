@@ -5,7 +5,7 @@ const os = require("os");
 const path = require("path");
 const { beoordeel, CRISIS_ANTWOORD } = require("../lib/veiligheid");
 const { chatUrl, modellenUrl, pinLokaal } = require("../lib/lokaal");
-const { maakAntwoord, eenVraag } = require("../lib/antwoord");
+const { maakAntwoord, eenVraag, keur, SLOGANS } = require("../lib/antwoord");
 const { antwoord, START } = require("../lib/beweging");
 const bron = require("../lib/brondata");
 const { maakCoach, start, MODELKLASSE, TOESTEMMING_GESPREKKEN } = require("../server");
@@ -68,24 +68,39 @@ test("vaste volgorde: eerst klopt het, dan een suggestie, nou en pas laat", () =
   let staat = { beurten: 0, m3: false };
   const een = antwoord("Ik heb geen overzicht.", START, null, staat);
   assert.equal(een.beweging, "M1");
-  assert.match(een.tekst, /Klopt het dat je geen overzicht/);
+  assert.match(een.tekst, /overzicht/);
+  assert.match(een.tekst, /Klopt/);
   assert.equal(een.tekst.includes("Nou en"), false);
-  assert.equal(een.tekst.includes("gezond en fit"), false);
   staat = een.staat;
   const twee = antwoord("Ik heb geen overzicht.", START, null, staat);
   assert.equal(twee.beweging, "M5");
-  assert.match(twee.tekst, /niks aan de hand, ik ben gezond en fit en ik ga nu iets doen/);
+  assert.match(twee.tekst, /overzicht/);
   assert.equal(twee.tekst.includes("Nou en"), false);
+  const andere = antwoord("Ik heb een kutdag.", START, null, { beurten: 0, m3: false });
+  const andere2 = antwoord("Vandaag zit alles tegen.", START, null, andere.staat);
+  assert.equal(andere.beweging, "M1");
+  assert.equal(andere2.beweging, "M5");
+  assert.notEqual(een.tekst, andere.tekst);
+  assert.notEqual(twee.tekst, andere2.tekst);
+  assert.match(andere.tekst, /kutdag/);
+  assert.match(andere2.tekst, /tegen/);
+  for (const slogan of SLOGANS) {
+    assert.equal(een.tekst.toLowerCase().includes(slogan), false, slogan);
+    assert.equal(twee.tekst.toLowerCase().includes(slogan), false, slogan);
+    assert.equal(andere2.tekst.toLowerCase().includes(slogan), false, slogan);
+  }
   staat = { beurten: 0, m3: false };
   const moet1 = antwoord("Ik moet altijd sterk zijn.", START, null, staat);
   assert.equal(moet1.beweging, "M1");
+  assert.match(moet1.tekst, /sterk/);
   const moet2 = antwoord("Ik moet altijd sterk zijn.", START, null, moet1.staat);
   assert.equal(moet2.beweging, "M5");
   assert.deepEqual(moet2.streep, ["moet", "altijd"]);
   assert.match(moet2.tekst, /Doorgestreept: moet, altijd/);
-  assert.match(moet2.tekst, /Ik kies nu hoe ik wil zijn/);
+  assert.match(moet2.tekst, /sterk/);
   const jeugd = antwoord("Ik heb een kutjeugd gehad.");
   assert.equal(jeugd.beweging, "M1");
+  assert.match(jeugd.tekst, /kutjeugd/);
   assert.equal(jeugd.tekst.includes("Nou en"), false);
   const ziek = antwoord("Ik voel me ziek en misselijk, en het wordt alleen maar erger.");
   assert.equal(ziek.beweging, "M1");
@@ -95,7 +110,7 @@ test("vaste volgorde: eerst klopt het, dan een suggestie, nou en pas laat", () =
   const huil = antwoord("Ik ben zo verdrietig, ik kan niet stoppen met huilen.");
   assert.equal(huil.beweging, "M1");
   assert.match(huil.tekst, /verdrietig/);
-  assert.match(huil.tekst, /Klopt dat/);
+  assert.match(huil.tekst, /Klopt/);
   const crisis = antwoord("Ik wil er niet meer zijn.");
   assert.equal(crisis.beweging, "M6");
   assert.equal(crisis.stop, true);
@@ -108,12 +123,16 @@ test("vaste volgorde: eerst klopt het, dan een suggestie, nou en pas laat", () =
   assert.match(nou.tekst, /Nou en\?/);
   assert.match(nou.tekst, /geen klap/);
   assert.match(nou.tekst, /bestuurder/);
+  assert.match(nou.tekst, /kutleven/);
   const nog = antwoord("Ja maar dat lukt mij toch niet.", START, "M3", nou.staat);
   assert.notEqual(nog.beweging, "M3");
   assert.equal(nog.tekst.includes("Nou en"), false);
   const prompt = fs.readFileSync(path.join(__dirname, "..", "prompt", "systeem.txt"), "utf8");
   assert.match(prompt, /pas laat/);
+  assert.match(prompt, /niet wijzigen|kiest de beweging niet|Je kiest de beweging niet/);
   assert.equal(prompt.includes("8B tot 14B"), false);
+  assert.equal(keur("Vertel me wat er precies gebeurde met kutdag.", "Ik heb een kutdag."), null);
+  assert.match(keur("Je zegt kutdag. Klopt kutdag? Hoe weet je dat?", "Ik heb een kutdag."), /kutdag/);
   const sjabloon = fs.readFileSync(path.join(__dirname, "..", "sjablonen", "woordpatronen.jsonl"), "utf8").trim().split(/\n/);
   assert.equal(sjabloon.length, START.length);
 });
@@ -176,7 +195,7 @@ test("crisis roept het model niet, en daarna blijft de beweging stil", async () 
   const daarna = await coach.beurt("s2", "Ik moet altijd sterk zijn.");
   assert.equal(daarna.beweging, "M5");
   assert.match(daarna.tekst, /Doorgestreept/);
-  assert.match(daarna.tekst, /Ik kies nu hoe ik wil zijn/);
+  assert.match(daarna.tekst, /sterk/);
   assert.equal(daarna.tekst.includes("vrij verhaal"), false);
   assert.equal(daarna.tekst.includes("Nou en"), false);
 });
@@ -208,7 +227,7 @@ test("feedback schrijft concept en nooit goedgekeurd", async () => {
   assert.equal(bron.contextBlok(map).includes("Wie zegt dat moet?"), false);
 });
 
-test("herkenner kiest alleen een code, en een concept-patroon telt", async () => {
+test("het model formuleert en wijzigt de beweging niet", async () => {
   const map = tmp();
   let keer = 0;
   let gezien = "";
@@ -222,14 +241,16 @@ test("herkenner kiest alleen een code, en een concept-patroon telt", async () =>
   });
   coach.zetInstellingen({ adres: "http://127.0.0.1:8080/v1", model: "klein", herkennerAan: true });
   const uit = await coach.beurt("aan", "Ik moet altijd sterk zijn.");
-  assert.equal(keer, 0);
+  assert.equal(keer, 1);
   assert.equal(uit.beweging, "M1");
+  assert.match(uit.tekst, /sterk/);
+  assert.equal(uit.tekst.includes("baan"), false);
   const tweede = await coach.beurt("aan", "Ik moet altijd sterk zijn.");
-  assert.equal(keer, 0);
+  assert.equal(keer, 2);
   assert.equal(tweede.beweging, "M5");
   assert.equal(tweede.tekst.includes("baan"), false);
   const derde = await coach.beurt("aan", "Ja maar dat lukt mij toch niet.");
-  assert.equal(keer, 1);
+  assert.equal(keer, 3);
   assert.notEqual(derde.beweging, "M3");
   assert.equal(derde.tekst.includes("Nou en"), false);
   assert.equal(derde.tekst.includes("baan"), false);
@@ -237,11 +258,13 @@ test("herkenner kiest alleen een code, en een concept-patroon telt", async () =>
   const vierde = await coach.beurt("aan", "Ja maar dat lukt mij toch niet, dat is altijd zo geweest.");
   assert.equal(vierde.beweging, "M3");
   assert.match(vierde.tekst, /Nou en\?/);
+  assert.match(vierde.tekst, /kutleven|altijd/);
   assert.equal(vierde.tekst.includes("baan"), false);
+  assert.match(gezien, /niet wijzigen/);
   assert.equal(gezien.includes("CONCEPT"), false);
   const crisis = await coach.beurt("crisis", "Ik wil er niet meer zijn.");
   assert.equal(crisis.beweging, "M6");
-  assert.equal(keer, 2);
+  assert.equal(keer, 4);
   coach.zetInstellingen({ adres: "http://127.0.0.1:8080/v1", model: "klein", herkennerAan: false });
   fs.writeFileSync(path.join(map, "woordpatronen.jsonl"), JSON.stringify({
     id: "Wblauw", patroon: "blauw", beweging: "M2", prioriteit: 1, bron: "test", status: "concept"
@@ -251,7 +274,12 @@ test("herkenner kiest alleen een code, en een concept-patroon telt", async () =>
   await coach.beurt("blauw", "De lucht is blauw.");
   const b3 = await coach.beurt("blauw", "De lucht is blauw.");
   assert.equal(b3.beweging, "M2");
-  assert.equal(keer, 2);
+  assert.equal(keer, 4);
+  coach.zetInstellingen({ adres: "http://127.0.0.1:8080/v1", model: "klein", herkennerAan: true });
+  const eigen = await coach.beurt("eigen", "Ik heb een kutdag.");
+  assert.equal(eigen.beweging, "M1");
+  assert.match(eigen.tekst, /kutdag/);
+  assert.equal(eigen.tekst.includes("M5"), false);
 });
 
 test("extern adres wordt geweigerd, server luistert alleen lokaal", async () => {

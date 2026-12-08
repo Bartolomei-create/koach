@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const { chatUrl, modellenUrl } = require("./lib/lokaal");
 const beweging = require("./lib/beweging");
+const { keur } = require("./lib/antwoord");
 const bron = require("./lib/brondata");
 
 const ROOT = path.join(__dirname, "..");
@@ -65,7 +66,7 @@ async function standaardHaalModel({ url, model, messages }) {
     method: "POST",
     redirect: "manual",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ model, messages, temperature: 0, max_tokens: 8, stream: false }),
+    body: JSON.stringify({ model, messages, temperature: 0, max_tokens: 180, stream: false }),
     signal: AbortSignal.timeout(60000)
   });
   if (res.status >= 300 && res.status < 400) {
@@ -123,9 +124,9 @@ function maakCoach(opt) {
     const inst = leesInstellingen(dataDir);
     const dienst = inst.herkennerAan ? await dienstAan(inst.adres) : false;
     const goedgekeurdeParen = bron.alleenGoedgekeurd(bron.leesGeldig(dataDir, "voorbeeldparen")).length;
-    let tekst = "coach staat aan. Zonder model.";
-    if (inst.herkennerAan && dienst && inst.model) tekst = "coach staat aan. Herkenner aan, alleen om te kiezen.";
-    else if (inst.herkennerAan) tekst = "coach staat aan. Herkenner niet bereikbaar. Vaste patronen doen het.";
+    let tekst = "coach staat aan. Model uit.";
+    if (inst.herkennerAan && dienst && inst.model) tekst = "coach staat aan. Model formuleert. De beweging kiest het programma.";
+    else if (inst.herkennerAan) tekst = "coach staat aan. Model niet bereikbaar. Antwoord uit jouw woorden.";
     return {
       aan: true,
       tekst,
@@ -202,10 +203,10 @@ function maakCoach(opt) {
     };
   }
 
-  async function codeVanHerkenner(inst, zin) {
-    if (!inst.herkennerAan || !inst.model) return null;
+  async function formuleer(inst, zin, uit) {
+    if (!inst.herkennerAan || !inst.model || uit.stop) return uit;
     const url = chatUrl(inst.adres);
-    if (!url) return null;
+    if (!url) return uit;
     const opdracht = fs.readFileSync(PROMPT, "utf8").trim();
     let ruw;
     try {
@@ -214,14 +215,15 @@ function maakCoach(opt) {
         model: inst.model,
         messages: [
           { role: "system", content: opdracht },
-          { role: "user", content: zin }
+          { role: "user", content: "Beweging, al gekozen, niet wijzigen: " + uit.beweging + "\nZin: " + zin }
         ]
       });
     } catch {
-      return null;
+      return uit;
     }
-    const gevonden = String(ruw || "").toUpperCase().match(/\bM[1-5]\b/);
-    return gevonden ? gevonden[0] : null;
+    const goed = keur(ruw, zin);
+    if (!goed) return uit;
+    return Object.assign({}, uit, { tekst: goed, delen: [{ tekst: goed, streep: false }], streep: [] });
   }
 
   async function beurt(sessieId, tekst) {
@@ -234,8 +236,8 @@ function maakCoach(opt) {
       return legVast(s, schoon, beweging.antwoord(s.stil ? "Ik wil er niet meer zijn." : schoon, lijst, null, staat));
     }
     const inst = leesInstellingen(dataDir);
-    const gekozen = staat.beurten >= 2 ? await codeVanHerkenner(inst, schoon) : null;
-    return legVast(s, schoon, beweging.antwoord(schoon, lijst, gekozen, staat));
+    const gekozen = beweging.antwoord(schoon, lijst, null, staat);
+    return legVast(s, schoon, await formuleer(inst, schoon, gekozen));
   }
 
   function feedback(body) {

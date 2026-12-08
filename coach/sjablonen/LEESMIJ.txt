@@ -8,7 +8,7 @@ Alleen Bart zet iets op goedgekeurd. Het programma doet dat niet.
 De echte datamap staat niet in git. Zie coach/README.md.
 woordpatronen.jsonl in deze map is de startset. Die helpt herkennen of M2 of M4 past, en of iemand blijft hangen. De volgorde zelf zit in het programma: eerst M1, dan een suggestie, Nou en pas laat. Status concept: het is geen trainingsset. Een lege woordpatronen.jsonl in de datamap betekent: gebruik deze startset. Staat er wel iets in, dan vervangt dat de startset.
 
-De verzonnen voorbeeldparen uit de opdracht horen alleen als concept in een bestand buiten git: voorbeeldparen.concept.jsonl in die datamap. Voorbeeld 1b is herschreven: eerst klopt het, dan een suggestie, geen Nou en. Nooit als goedgekeurd. Het programma leest bestanden met .concept.jsonl niet.
+De verzonnen voorbeeldparen uit de opdracht horen alleen als concept in een bestand buiten git: voorbeeldparen.concept.jsonl in die datamap. Het veld antwoord laat zien hoe een beweging kan klinken. De coach zegt die zin niet letterlijk terug. Nooit als goedgekeurd. Het programma leest bestanden met .concept.jsonl niet.
 
 Echte gesprekken van gebruikers komen later, met toestemming. Die vlag staat uit. Er is geen knop om hem aan te zetten.
 

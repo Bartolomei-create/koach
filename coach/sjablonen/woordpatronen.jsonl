@@ -16,6 +16,6 @@
 {"id":"W40","patroon":"verdrietig","beweging":"M1","prioriteit":8,"bron":"Bouwopdracht praatcoach, 8-12-2026, toon, voorbeeld 5","status":"concept","wat_het_doet":"eerst klopt het, erkennen mag kort"}
 {"id":"W41","patroon":"huilen","beweging":"M1","prioriteit":8,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 5","status":"concept","wat_het_doet":"eerst klopt het"}
 {"id":"W42","patroon":"huil","beweging":"M1","prioriteit":12,"bron":"Bouwopdracht praatcoach, 8-12-2026, toon","status":"concept","wat_het_doet":"eerst klopt het"}
-{"id":"W50","patroon":"geen overzicht","beweging":"M5","prioriteit":20,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 10, Bart 11:30","status":"concept","wat_het_doet":"suggestie: niks aan de hand, gezond en fit, nu iets doen"}
-{"id":"W51","patroon":"niet lekker","beweging":"M5","prioriteit":20,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 9","status":"concept","wat_het_doet":"suggestie na klopt het"}
+{"id":"W50","patroon":"geen overzicht","beweging":"M5","prioriteit":20,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 10, Bart 11:30","status":"concept","wat_het_doet":"herkenning voor een suggestie, geen vaste zin"}
+{"id":"W51","patroon":"niet lekker","beweging":"M5","prioriteit":20,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 9","status":"concept","wat_het_doet":"herkenning voor een suggestie, geen vaste zin"}
 {"id":"W52","patroon":"ja maar","beweging":"M3","prioriteit":20,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 11","status":"concept","wat_het_doet":"hangen, nou en pas laat en een keer"}

@@ -1,6 +1,6 @@
 # Praatcoach, stap 1
 
-De coach voert geen vrij gesprek. De gebruiker is de bestuurder. Eerst: klopt het. Daarna stelt de coach een omgebouwde, positieve zin voor. «Nou en?» komt pas laat, en maar één keer.
+De coach voert geen vrij gesprek. De gebruiker is de bestuurder. Vast zijn de beweging, de volgorde en de toon. De voorbeeldzinnen zijn voorbeelden, geen zinnen om terug te zeggen. Zonder model bouwt de coach het antwoord uit de woorden van de gebruiker.
 
 Dit is een oefenhulp bij taal en keuzes. Geen mens, geen arts, geen therapeut. Het paneel staat los van het bord. Op het bord staat alleen een link.
 
@@ -12,7 +12,7 @@ De gebruiker is de bestuurder. Eén beweging per beurt.
 
 1. M6, crisis, gaat altijd voor. 113, 0800-0113, bij levensgevaar 112, en de huisarts.
 2. M1 eerst: klopt het, hoe weet je dat?
-3. Daarna M5: de coach stelt zelf een omgebouwde, positieve zin voor. Niet alleen doorstrepen. Bij «ik heb geen overzicht» bijvoorbeeld: «er is niks aan de hand, ik ben gezond en fit en ik ga nu iets doen». Bij «moet» en «altijd» blijven die woorden ook zichtbaar doorgestreept, plus een zin die stuurt.
+3. Daarna M5: een suggestie die de coach zelf formuleert uit de woorden van die zin. Bij «moet» en «altijd» blijven die woorden zichtbaar doorgestreept. Geen vaste voorbeeldzin.
 4. M2 en M4 alleen als de zin daarbij past.
 5. M3, «Nou en?», nooit als eerste reactie. Pas veel later, hoogstens één keer, als iemand blijft hangen of smoesjes zoekt. Het programma telt de beurten en onthoudt of het al gezegd is. Het is een vraag, geen klap.
 
@@ -31,24 +31,24 @@ node coach/server.js
 ```
 
 4. Open http://127.0.0.1:8787/ of klik op het bord op Praatcoach.
-5. Je ziet: coach staat aan. Zonder model.
-6. Zeg een zin. De coach noemt de beweging en geeft de vaste vorm.
+5. Je ziet: coach staat aan. Model uit.
+6. Zeg een zin. De coach noemt de beweging en bouwt het antwoord uit jouw woorden. Twee verschillende zinnen met dezelfde beweging krijgen twee verschillende antwoorden.
 7. Bij zware nood, ook als dit programma uit staat en je de pagina al open had: 113, 0800-0113, bij levensgevaar 112, en de huisarts.
 
 Het paneel bewaart goed, niet goed en zelf verbeteren op deze computer. Zelf verbeteren wordt een nieuw voorbeeldpaar met status concept, met de zin, de beweging en het antwoord. Niet goed gaat naar verboden.jsonl, ook als concept. Goed wordt alleen bewaard. Niets wordt vanzelf goedgekeurd. Dat doe je zelf, in het bestand.
 
-## Herkenner, standaard uit
+## Model, standaard uit
 
-Achter een schakelaar, uit tot je hem zelf aanzet: een klein lokaal model van ongeveer 3 tot 8 miljard parameters, of een classifier. Alleen om een beweging te kiezen. Niet om een antwoord te verzinnen. Het programma houdt alleen een code M1 tot en met M5. De tekst blijft de vaste vorm. M6 blijft in de code. Het model krijgt die niet.
+De beweging kiest het programma, met woordpatronen. Het model mag die keuze niet wijzigen.
 
-Zet daarvoor op de MSI een lokale dienst aan, alleen op deze computer. Geen externe AI.
+Achter een schakelaar, uit tot je hem zelf aanzet: een klein lokaal model van 3B tot 8B op deze computer. Geen externe AI. Het krijgt de gekozen beweging, de toon, de verboden reacties en de zin, en schrijft het antwoord in de woorden van de gebruiker. Na het genereren keurt het programma af bij verboden woorden, advies of meegaan in de inhoud, en valt dan terug op spiegelen en herschikken. M6 blijft het vaste crisisantwoord in de code. Het model krijgt die beurt niet.
 
 - llama.cpp: vaak poort 8080. Adres `http://127.0.0.1:8080/v1`
 - Ollama: poort 11434. Adres `http://127.0.0.1:11434/v1`
 
-Kies een open model van 3B tot 8B dat goed Nederlands herkent. Welk model, is nog niet gekozen. Zet de naam in het paneel, vink de herkenner aan, en bewaar. Zonder naam blijft de herkenner uit en doen de patronen het.
+Welk model, is nog niet gekozen. Zet de naam in het paneel, vink het model aan, en bewaar. Zonder naam blijft het uit.
 
-Is de herkenner aan maar de dienst niet bereikbaar, dan blijven de vaste patronen het doen.
+Is het model aan maar de dienst niet bereikbaar, dan blijft het antwoord uit de woorden van de gebruiker. De status zegt dat.
 
 ## De kaart
 

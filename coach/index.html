@@ -85,11 +85,11 @@ a{color:inherit}
     </form>
   </div>
   <details class="instellingen">
-    <summary>Herkenner, standaard uit</summary>
-    <p class="melding">Standaard: geen model. Eerst klopt het, dan een suggestie. Nou en pas laat, één keer. Een herkenner is een klein model van 3 tot 8B, of een classifier, alleen om te kiezen. Niet om vrij te praten.</p>
-    <label class="check"><input id="herkenner" type="checkbox"> Herkenner aan</label>
+    <summary>Model, standaard uit</summary>
+    <p class="melding">Standaard: model uit. Het antwoord komt uit jouw woorden. Eerst klopt het, dan een suggestie. Nou en pas laat, één keer. Een lokaal model van 3 tot 8B mag de zin formuleren. Het wijzigt de beweging niet.</p>
+    <label class="check"><input id="herkenner" type="checkbox"> Model aan</label>
     <label>Adres <input id="adres" value="http://127.0.0.1:8080/v1" autocomplete="off" spellcheck="false"></label>
-    <label>Modelnaam <input id="model" value="" placeholder="alleen als de herkenner aan staat" autocomplete="off" spellcheck="false"></label>
+    <label>Modelnaam <input id="model" value="" placeholder="alleen als het model aan staat" autocomplete="off" spellcheck="false"></label>
     <div class="rij">
       <button class="btn" type="button" id="llama">llama.cpp (8080)</button>
       <button class="btn" type="button" id="ollama">Ollama (11434)</button>
