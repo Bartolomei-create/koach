@@ -172,6 +172,10 @@ function maakCoach(opt) {
 
   function legVast(s, schoon, uit) {
     if (uit.stop) s.stil = true;
+    else if (uit.staat) {
+      s.teller = uit.staat.beurten;
+      s.m3 = uit.staat.m3;
+    }
     const item = {
       id: nieuwId("B"),
       tijd: nu(),
@@ -225,12 +229,13 @@ function maakCoach(opt) {
     if (!schoon) throw Object.assign(new Error("Lege zin."), { code: "LEEG" });
     const s = sessie(sessieId);
     const lijst = patronen();
+    const staat = { beurten: s.teller || 0, m3: !!s.m3 };
     if (s.stil || beweging.kies(schoon, lijst).beweging === "M6") {
-      return legVast(s, schoon, beweging.antwoord(s.stil ? "Ik wil er niet meer zijn." : schoon, lijst));
+      return legVast(s, schoon, beweging.antwoord(s.stil ? "Ik wil er niet meer zijn." : schoon, lijst, null, staat));
     }
     const inst = leesInstellingen(dataDir);
-    const gekozen = await codeVanHerkenner(inst, schoon);
-    return legVast(s, schoon, beweging.antwoord(schoon, lijst, gekozen));
+    const gekozen = staat.beurten >= 2 ? await codeVanHerkenner(inst, schoon) : null;
+    return legVast(s, schoon, beweging.antwoord(schoon, lijst, gekozen, staat));
   }
 
   function feedback(body) {

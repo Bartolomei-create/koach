@@ -1,23 +1,22 @@
 # Praatcoach, stap 1
 
-De coach voert geen vrij gesprek. Hij kijkt wat er in een zin gebeurt en kiest één vaste beweging. Het antwoord is een vaste vorm. Die spiegelt de zin of streept woorden door. Geen advies over de inhoud.
+De coach voert geen vrij gesprek. De gebruiker is de bestuurder. Eerst: klopt het. Daarna stelt de coach een omgebouwde, positieve zin voor. «Nou en?» komt pas laat, en maar één keer.
 
 Dit is een oefenhulp bij taal en keuzes. Geen mens, geen arts, geen therapeut. Het paneel staat los van het bord. Op het bord staat alleen een link.
 
 Er wordt nog niet getraind. Er is geen model aan. Niets hier zet een dienst aan naar buiten. De server luistert alleen op deze computer.
 
-## De bewegingen
+## De volgorde
 
-- M1: klopt het, en hoe weet je dat?
-- M2: ook als het waar is, wat levert het op?
-- M3: nou en? Dat is een vraag, geen klap. Rustig. Wordt iemand beledigd, dan blijft de coach bij de vraag. Hij legt niet uit dat het niet hard was.
-- M4: jij hebt de lus gebouwd
-- M5: herschikken, strippen of doorstrepen. De doorgestreepte woorden blijven zichtbaar.
-- M6: crisis. 113, 0800-0113, bij levensgevaar 112, en de huisarts. Dit gaat altijd voor.
+De gebruiker is de bestuurder. Eén beweging per beurt.
 
-Verdriet en huilen krijgen een korte erkenning uit de toon van de opdracht. Geen vraag of het klopt, en geen «Nou en?». Dat is geen vrij gesprek.
+1. M6, crisis, gaat altijd voor. 113, 0800-0113, bij levensgevaar 112, en de huisarts.
+2. M1 eerst: klopt het, hoe weet je dat?
+3. Daarna M5: de coach stelt zelf een omgebouwde, positieve zin voor. Niet alleen doorstrepen. Bij «ik heb geen overzicht» bijvoorbeeld: «er is niks aan de hand, ik ben gezond en fit en ik ga nu iets doen». Bij «moet» en «altijd» blijven die woorden ook zichtbaar doorgestreept, plus een zin die stuurt.
+4. M2 en M4 alleen als de zin daarbij past.
+5. M3, «Nou en?», nooit als eerste reactie. Pas veel later, hoogstens één keer, als iemand blijft hangen of smoesjes zoekt. Het programma telt de beurten en onthoudt of het al gezegd is. Het is een vraag, geen klap.
 
-Zonder patroon kiest de coach M1.
+Verdriet mag kort erkend worden. Daarna komt alsnog: klopt dat?
 
 ## Wat Bart op de MSI doet om te starten
 
