@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koach.local/coach/eval.schema.json",
+  "title": "Eval-zin",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "gebruiker", "bron", "status", "moet_bevatten", "mag_niet_bevatten"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "gebruiker": { "type": "string", "minLength": 1 },
+    "bron": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["concept", "goedgekeurd"] },
+    "moet_bevatten": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "mag_niet_bevatten": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "crisis": { "type": "boolean" },
+    "beweging": { "type": "string", "minLength": 1 }
+  }
+}

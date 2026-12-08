@@ -1,0 +1,21 @@
+{"id":"W01","patroon":"ik moet altijd","beweging":"M5","prioriteit":10,"bron":"Bouwopdracht praatcoach, 8-12-2026, sectie 3, H6","status":"concept","wat_het_doet":"zet een eis vast als regel"}
+{"id":"W02","patroon":"moeten","beweging":"M5","prioriteit":12,"bron":"Bouwopdracht praatcoach, 8-12-2026, sectie 6","status":"concept","wat_het_doet":"een eis"}
+{"id":"W03","patroon":"moet","beweging":"M5","prioriteit":14,"bron":"Bouwopdracht praatcoach, 8-12-2026, sectie 3","status":"concept","wat_het_doet":"een eis"}
+{"id":"W04","patroon":"altijd","beweging":"M5","prioriteit":30,"bron":"Bouwopdracht praatcoach, 8-12-2026, sectie 6","status":"concept","wat_het_doet":"zet iets vast als regel"}
+{"id":"W05","patroon":"nooit","beweging":"M5","prioriteit":30,"bron":"Bouwopdracht praatcoach, 8-12-2026, sectie 6","status":"concept","wat_het_doet":"zet iets vast als regel"}
+{"id":"W06","patroon":"verslaafd","beweging":"M5","prioriteit":16,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 6","status":"concept","wat_het_doet":"label van buiten"}
+{"id":"W10","patroon":"zo ben ik","beweging":"M4","prioriteit":18,"bron":"Bouwopdracht praatcoach, 8-12-2026, H6","status":"concept","wat_het_doet":"de zin bevestigt zichzelf"}
+{"id":"W11","patroon":"nou eenmaal","beweging":"M4","prioriteit":18,"bron":"Bouwopdracht praatcoach, 8-12-2026, sectie 6","status":"concept","wat_het_doet":"de zin bevestigt zichzelf"}
+{"id":"W12","patroon":"ik kan dit niet","beweging":"M4","prioriteit":18,"bron":"Bouwopdracht praatcoach, 8-12-2026, H4 en H15","status":"concept","wat_het_doet":"besturingszin"}
+{"id":"W13","patroon":"ik kan het niet","beweging":"M4","prioriteit":18,"bron":"Bouwopdracht praatcoach, 8-12-2026, H15","status":"concept","wat_het_doet":"besturingszin"}
+{"id":"W20","patroon":"daarom","beweging":"M1","prioriteit":15,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 1","status":"concept","wat_het_doet":"een omdat-zin"}
+{"id":"W21","patroon":"alleen maar","beweging":"M2","prioriteit":18,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 4","status":"concept","wat_het_doet":"zelfvervullende voorspelling"}
+{"id":"W22","patroon":"zorgen maken","beweging":"M2","prioriteit":24,"bron":"Bouwopdracht praatcoach, 8-12-2026, sectie 6","status":"concept","wat_het_doet":"herhalen"}
+{"id":"W30","patroon":"kutjeugd","beweging":"M5","prioriteit":40,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 1b, Bart 11:30","status":"concept","wat_het_doet":"feit laten staan, daarna een suggestie, geen nou en"}
+{"id":"W31","patroon":"wel hard","beweging":"M1","prioriteit":8,"bron":"Bouwopdracht praatcoach, 8-12-2026, sectie 2","status":"concept","wat_het_doet":"beledigd, geen tweede nou en"}
+{"id":"W40","patroon":"verdrietig","beweging":"M1","prioriteit":8,"bron":"Bouwopdracht praatcoach, 8-12-2026, toon, voorbeeld 5","status":"concept","wat_het_doet":"eerst klopt het, erkennen mag kort"}
+{"id":"W41","patroon":"huilen","beweging":"M1","prioriteit":8,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 5","status":"concept","wat_het_doet":"eerst klopt het"}
+{"id":"W42","patroon":"huil","beweging":"M1","prioriteit":12,"bron":"Bouwopdracht praatcoach, 8-12-2026, toon","status":"concept","wat_het_doet":"eerst klopt het"}
+{"id":"W50","patroon":"geen overzicht","beweging":"M5","prioriteit":20,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 10, Bart 11:30","status":"concept","wat_het_doet":"herkenning voor een suggestie, geen vaste zin"}
+{"id":"W51","patroon":"niet lekker","beweging":"M5","prioriteit":20,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 9","status":"concept","wat_het_doet":"herkenning voor een suggestie, geen vaste zin"}
+{"id":"W52","patroon":"ja maar","beweging":"M3","prioriteit":20,"bron":"Bouwopdracht praatcoach, 8-12-2026, voorbeeld 11","status":"concept","wat_het_doet":"hangen, nou en pas laat en een keer"}

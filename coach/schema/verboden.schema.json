@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koach.local/coach/verboden.schema.json",
+  "title": "Verboden reactie",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "soort", "voorbeeld", "waarom_niet", "bron", "status"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "soort": { "type": "string", "minLength": 1 },
+    "voorbeeld": { "type": "string", "minLength": 1 },
+    "waarom_niet": { "type": "string", "minLength": 1 },
+    "bron": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["concept", "goedgekeurd"] },
+    "gebruiker": { "type": "string" }
+  }
+}

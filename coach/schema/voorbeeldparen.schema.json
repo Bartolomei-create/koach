@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koach.local/coach/voorbeeldparen.schema.json",
+  "title": "Voorbeeldpaar",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "gebruiker", "antwoord", "bron", "status"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["concept", "goedgekeurd"] },
+    "stap": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1, "maximum": 5 }
+    },
+    "patroon": { "type": "string" },
+    "instructie": { "type": "string" },
+    "gebruiker": { "type": "string", "minLength": 1 },
+    "antwoord": { "type": "string", "minLength": 1 },
+    "beweging": { "type": "string" },
+    "bron": { "type": "string", "minLength": 1 },
+    "opmerking": { "type": "string" }
+  }
+}
