@@ -6,7 +6,8 @@
   const SYNC_SLEUTEL = "koach.sync";
   const DATA_REPO = "Bartolomei-create/koach-data";
   const DATA_PAD = "vastgoed/lennepstraat.json";
-  const DATA_TAK = "cursor/lennepstraat-vastgoed-414e";
+  const DATA_TAK = "main";
+  const BORD_SLEUTEL = "koach.v2";
   const STAAT_SLEUTEL = "koach.vastgoed.kaart";
   let bord = null;
   let open = null;
@@ -131,6 +132,13 @@
     return `<article class="plaat uitvergroot" id="plaat"><div class="plaatkop"><div><p class="lbl">${open.soort === "eenheid" ? "Eenheid" : "Pand"} · praatstuk</p><h2>${esc(plaat.titel)}</h2><p class="kaartadres">${sub}</p><p class="praat">Dit is het praatstuk.</p></div><button type="button" class="sluit" data-sluit>Sluit</button></div>${herinnering}<p class="overzicht">${overzicht} Alleen jij vinkt af.</p><div class="onderdelen">${regels}</div><p class="noot">Eén map per onderdeel. Geen losse bestanden. Het alarm zit op het onderdeel. In de map kijk je zelf welk stuk het nieuwste is.</p></article>`;
   }
 
+  function leesKoach() {
+    try { return JSON.parse(localStorage.getItem(BORD_SLEUTEL) || "null"); }
+    catch (e) { return null; }
+  }
+  function herinneringDatumVan(o) {
+    return V.planDatum(leesKoach(), o.id) || o.herinneringDatum || "";
+  }
   function onderdeelAf(o) {
     const sleutel = open.id + ":" + o.id;
     if (staat.vink && Object.prototype.hasOwnProperty.call(staat.vink, sleutel)) return !!staat.vink[sleutel];
@@ -146,10 +154,11 @@
     const href = o.href
       ? `<a href="${esc(o.href)}" target="_blank" rel="noopener noreferrer">Map</a>`
       : `<span class="status">Map nog leeg</span>`;
-    const datum = o.herinneringDatum ? esc(o.herinneringDatum) : "nog leeg";
+    const datum = herinneringDatumVan(o);
+    const datumTekst = datum ? esc(datum) : "nog leeg";
     const extra = openNu
-      ? `<div class="onderdeel-open"><p class="meta">Herinnering: ${datum}</p>${o.notitie ? `<p class="meta">Notitie: ${esc(o.notitie)}</p>` : `<p class="meta">Notitie: nog leeg</p>`}<p class="hint">${esc(toelichting(o.laag))}</p></div>`
-      : `<p class="meta">Herinnering: ${datum}</p>`;
+      ? `<div class="onderdeel-open"><label class="meta">Herinnering <input type="date" data-plan="${esc(o.id)}" value="${esc(datum)}" aria-label="Herinnering"></label>${o.notitie ? `<p class="meta">Notitie: ${esc(o.notitie)}</p>` : `<p class="meta">Notitie: nog leeg</p>`}<p class="hint">${esc(toelichting(o.laag))} Dit gebruikt hetzelfde tijdblok als Plan op een kaartje. Er gaat niets vanzelf naar een agenda.</p></div>`
+      : `<p class="meta">Herinnering: ${datumTekst}</p>`;
     return `<section class="onderdeel${openNu ? " open" : ""}" data-onderdeel="${esc(o.id)}"><div class="onderdeel-rij"><button type="button" class="klap" data-klap="${esc(o.id)}" aria-expanded="${openNu ? "true" : "false"}">${esc(o.onderdeel)}</button><label class="afvink"><input type="checkbox" data-vink="${esc(o.id)}" ${onderdeelAf(o) ? "checked" : ""}> Af</label>${href}</div>${extra}</section>`;
   }
 
@@ -221,6 +230,16 @@
     kies(knop.dataset.open);
   });
   werk.addEventListener("change", e => {
+    if (e.target.matches("[data-plan]") && open) {
+      const plaat = V.plaatVoor(bord, open);
+      const onderdeel = (plaat.onderdelen || []).find(o => o.id === e.target.dataset.plan);
+      if (!onderdeel) return;
+      const titel = (plaat.titel ? plaat.titel + " · " : "") + onderdeel.onderdeel;
+      const volgend = V.agendeer(leesKoach(), onderdeel, titel, e.target.value);
+      localStorage.setItem(BORD_SLEUTEL, JSON.stringify(volgend));
+      teken();
+      return;
+    }
     if (e.target.matches("[data-vink]") && open) {
       staat = V.zetVink(staat, open.id + ":" + e.target.dataset.vink, e.target.checked);
       bewaarStaat();

@@ -16,7 +16,7 @@ De legenda zet lagen aan en uit: contracten en huur, belastingen, verzekering, f
 
 `vastgoed/objecten.json` is een leeg sjabloon. Echte gegevens, echte links, huur en bedragen horen alleen in koach-data, niet in deze openbare repository. Een veld dat het sjabloon nog niet kent, blijft bij het inlezen staan. `vastgoed/voorbeeld.json` is een leeg voorbeeld met verzonnen namen. De plek is nog onbekend.
 
-Staat het bord gekoppeld, dan leest deze pagina het vastgoedbestand uit dezelfde koach-data, met dezelfde sleutel als `board.json`. De sleutel blijft op dit apparaat. De inhoud komt niet in deze repository.
+Staat het bord gekoppeld, dan leest deze pagina `vastgoed/lennepstraat.json` van de main-tak in koach-data, met dezelfde sleutel als `board.json`. De sleutel blijft op dit apparaat. De inhoud komt niet in deze repository. De kaart wordt één keer gevuld. Een herinnering daarna is hetzelfde tijdblok als Plan op een kaartje: dat staat op het bord, niet vanzelf in een agenda.
 
 Een kaart heeft zelf links, in dezelfde vorm als op het bord: een naam en een adres. Een adres dat in een tekst staat, wordt een link. Een link naar een Notion-tabblad of een sectie houdt het blok achter het hekje. Dat wordt niet ingekort tot alleen de pagina.
 

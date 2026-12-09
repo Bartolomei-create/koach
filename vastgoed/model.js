@@ -106,6 +106,35 @@
     delete s.af[tekst(id)];
     return s;
   }
+  function planDatum(bordStaat, onderdeelId) {
+    const id = "vg-" + tekst(onderdeelId);
+    const briefjes = bordStaat && Array.isArray(bordStaat.briefjes) ? bordStaat.briefjes : [];
+    const b = briefjes.find(x => x && x.id === id);
+    return b && b.plan ? datumOfLeeg(b.plan.date) : "";
+  }
+  function agendeer(bordStaat, onderdeel, titel, datum) {
+    const bron = bordStaat && typeof bordStaat === "object" && !Array.isArray(bordStaat)
+      ? JSON.parse(JSON.stringify(bordStaat))
+      : { schema: "koach/4", instellingen: { bijgewerkt: 0 }, briefjes: [] };
+    if (!Array.isArray(bron.briefjes)) bron.briefjes = [];
+    const id = "vg-" + tekst(onderdeel && onderdeel.id);
+    const date = datumOfLeeg(datum);
+    const nu = Date.now();
+    let b = bron.briefjes.find(x => x && x.id === id);
+    if (!b) {
+      b = {
+        id, tekst: tekst(titel).slice(0, 500), lijn: "", soort: "bak", prio: 2,
+        status: "open", archief: false, weg: false, bron: "bart", nieuw: false,
+        notitie: "", notitieVan: "", toelichting: "", gemaakt: nu, bijgewerkt: nu,
+        klaarOp: null, plan: null
+      };
+      bron.briefjes.push(b);
+    }
+    b.bijgewerkt = nu;
+    b.plan = date ? { date, time: "09:00", dur: 30 } : null;
+    if (titel) b.tekst = tekst(titel).slice(0, 500);
+    return bron;
+  }
   function lijst(v) { return Array.isArray(v) ? v : []; }
   function lijstGedeeld(bron, meervoud, enkelvoud) {
     const bronLijst = Array.isArray(bron[meervoud]) ? bron[meervoud] : (Array.isArray(bron[enkelvoud]) ? bron[enkelvoud] : []);
@@ -283,5 +312,5 @@
     };
   }
 
-  return { LAGEN, LAAG_IDS, PLEKKEN, STATUSSEN, GEDEELD_LAAG, normBord, normObject, normEenheid, normVerwijzing, normGedeeld, heleUrl, delenVanTekst, linkVan, plaatVoor, vindObject, vindEenheid, leesStaat, naSluiten, vinkAf, haalAf, zetVink };
+  return { LAGEN, LAAG_IDS, PLEKKEN, STATUSSEN, GEDEELD_LAAG, normBord, normObject, normEenheid, normVerwijzing, normGedeeld, heleUrl, delenVanTekst, linkVan, plaatVoor, vindObject, vindEenheid, leesStaat, naSluiten, vinkAf, haalAf, zetVink, planDatum, agendeer };
 });

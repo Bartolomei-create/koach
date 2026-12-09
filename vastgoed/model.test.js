@@ -92,6 +92,17 @@ const index = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const kaart = fs.readFileSync(path.join(__dirname, "kaart.js"), "utf8");
 ok(!/€|app\.box\.com|account\.box\.com/i.test(index + kaart), "pagina bevat geen documentlink of bedrag");
 ok(/vastgoed\/lennepstraat\.json/.test(kaart), "de pagina wijst naar het bestand in koach-data");
+ok(/DATA_TAK = "main"/.test(kaart), "de kaart leest main");
+ok(!kaart.includes("cursor/lennepstraat-vastgoed-414e"), "de oude tak staat er niet meer in");
+const bordLeeg = { schema: "koach/4", instellingen: { bijgewerkt: 0, naam: "blijft" }, briefjes: [{ id: "b1", tekst: "bestaat" }] };
+const gepland = V.agendeer(bordLeeg, { id: "p-1" }, "Pand · contracten en huur", "2026-12-20");
+eq(gepland.instellingen.naam, "blijft", "agenderen laat de rest van het bord staan");
+eq(gepland.briefjes[0].id, "b1", "bestaand briefje blijft");
+eq(gepland.briefjes[1].plan, { date: "2026-12-20", time: "09:00", dur: 30 }, "het tijdblok heeft dezelfde vorm als Plan");
+eq(V.planDatum(gepland, "p-1"), "2026-12-20", "de herinnering komt uit het tijdblok");
+const weg = V.agendeer(gepland, { id: "p-1" }, "Pand · contracten en huur", "");
+eq(weg.briefjes[1].plan, null, "een lege datum haalt het tijdblok weg");
+eq(V.agendeer(gepland, { id: "p-1" }, "Pand · contracten en huur", "2026-12-21").briefjes.filter(b => b.id === "vg-p-1").length, 1, "hetzelfde onderdeel blijft één briefje");
 ok(/koach\.sync/.test(kaart), "dezelfde sleutel als het bord");
 
 const notion = "https://www.notion.so/voorbeeld#blok-voorbeeld";
