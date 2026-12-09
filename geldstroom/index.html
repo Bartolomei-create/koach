@@ -200,6 +200,10 @@ body.laag-hart .halte[data-laag="hart"],
 body.laag-hart .halte.hart-only { display: flex; }
 body.laag-juridisch .halte[data-laag="juridisch"] { display: flex; }
 body.laag-verzekeren .halte[data-laag="verzekeren"] { display: flex; }
+.groep-blok[data-laag] { display: none; }
+body.laag-hart .groep-blok[data-laag="hart"] { display: block; }
+body.laag-juridisch .groep-blok[data-laag="juridisch"] { display: block; }
+body.laag-verzekeren .groep-blok[data-laag="verzekeren"] { display: block; }
 .rail::before {
   content: "";
   position: absolute;
@@ -466,7 +470,7 @@ body.laag-verzekeren .halte[data-laag="verzekeren"] { display: flex; }
           <span class="laag-naam">Verzekeren</span>
         </span>
         <span class="laag-ond">Onderdeel 7</span>
-        <span class="laag-hint">Onder andere overlijden en arbeidsongeschiktheid.</span>
+        <span class="laag-hint">Het afsluiten van dekkingen. Van inkomen, en van andere zaken.</span>
       </span>
     </label>
     <label class="laag laag-totaal">
@@ -486,6 +490,9 @@ body.laag-verzekeren .halte[data-laag="verzekeren"] { display: flex; }
     <div class="kaart kaal" id="kaart">
       <div class="boom">
         <section class="rail rail-basis rail-binnen" aria-label="Geld binnen">
+          <p class="ond hart-only richting">Onderdeel 3 · Geldmaker</p>
+          <p class="sub hart-only richting">Drie soorten inkomen: nu, later en onvoorzien. Onvoorzien heb je alleen als je het verzekerd hebt, zoals bij een ondernemer. Het inkomen gaat omhoog, naar de huisrekening.</p>
+          <p class="groep lbl hart-only">Nu</p>
           <button type="button" class="halte halte-basis" data-kale="salaris">
             <span class="dot" aria-hidden="true"></span>
             <span class="halte-tekst">
@@ -493,8 +500,6 @@ body.laag-verzekeren .halte[data-laag="verzekeren"] { display: flex; }
               <span class="halte-sub">Hier komt je geld binnen.</span>
             </span>
           </button>
-          <p class="ond hart-only richting">Onderdeel 3 · Geldmaker</p>
-          <p class="sub hart-only richting">Loon, en later pensioen. Het inkomen gaat omhoog, naar de huisrekening.</p>
           <div class="haltes" data-lijn="geldmaker"></div>
         </section>
         <div class="vork-lijnen" aria-hidden="true">
@@ -554,7 +559,7 @@ body.laag-verzekeren .halte[data-laag="verzekeren"] { display: flex; }
       </section>
       <section class="rail rail-verz" data-laag="verzekeren" aria-label="Verzekeren">
         <p class="ond">Onderdeel 7 · Verzekeren</p>
-        <p class="sub">Inkomen bij overlijden of arbeidsongeschiktheid. Aan de geldmaker.</p>
+        <p class="sub">Het afsluiten van een dekking. Van inkomen, en van allerlei andere zaken. Een andere laag dan het inkomen zelf.</p>
         <div class="haltes" data-lijn="verzekeren"></div>
       </section>
       <section class="rail rail-tax" data-laag="hart" aria-label="Belasting">
