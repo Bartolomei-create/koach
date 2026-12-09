@@ -8,7 +8,7 @@ De map `vastgoed` is het bord met objectkaarten.
 
 Elk pand heeft een kaart. Heeft een pand meerdere eenheden, dan heeft elke eenheid ook een kaart. Een klik opent wat erbij hoort: taxatierapport, huurcontract, de taak indexering met een datum, huur en resterende looptijd, betalingen door de verhuurder (waterschapsbelasting, OZB, verzekering) en de financiering.
 
-Op een kaart staan geen documenten. Alleen een link naar één vaste plek: een map, een bestand of een pagina. Daarbij staat van wanneer die plek is bijgewerkt. Een stuk vervangen is alleen die link vervangen. Wijst de link naar een map, dan blijft de plek kloppen als het bestand in die map wisselt.
+Op een kaart staan geen documenten en geen lijst met losse bestanden. Per onderdeel één regel, met één link naar de map. Het alarm zit op dat onderdeel, niet op een bestand. In de map kijk je zelf welk stuk het nieuwste is. De herinneringsdatum mag leeg zijn. Een voorbeeld in de toelichting is geen ingevulde datum. Een later signaal, zoals een rentebeweging, heeft ruimte maar is niet gebouwd.
 
 Een lening, een polis of een aanslag die meerdere panden dekt, staat één keer in de verzameling. Op de kaart staat een verwijzing daarnaar. Niets wordt gekopieerd.
 

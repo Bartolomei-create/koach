@@ -202,6 +202,19 @@ a { text-underline-offset: 2px; }
 .kaartlink a { font-weight: 700; word-break: break-word; }
 .plaat.uitvergroot { border-color: #111; border-width: 2px; }
 .plaat.uitvergroot h2 { font-size: 28px; }
+.overzicht { font-weight: 650; margin: 0 0 10px; }
+.onderdeel { border-top: 1px solid var(--line2); padding: 8px 0; }
+.onderdeel-rij { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.klap {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: 750;
+  text-align: left;
+}
+.onderdeel.open .klap { text-decoration: underline; text-underline-offset: 2px; }
+.onderdeel-open { margin: 6px 0 0; }
+.onderdeel a { font-weight: 700; }
 .werk.praat .objectkaart:not(.on),
 .werk.praat .eenheidkaart:not(.on) { opacity: .55; }
 .laag input:focus-visible, .objectkaart:focus-visible, .eenheidkaart:focus-visible,

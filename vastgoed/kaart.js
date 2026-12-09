@@ -13,6 +13,7 @@
   let voorbeeld = false;
   let bron = "leeg";
   let staat = leesStaatOpslag();
+  let openOnderdeel = null;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -115,27 +116,41 @@
     const sub = open.soort === "eenheid"
       ? `Eenheid van ${esc(plaat.objectNaam)}${plaat.adres ? " · " + esc(plaat.adres) : ""}`
       : esc(plaat.adres);
-    const blokken = V.LAGEN.filter(l => aan.has(l.id)).map(l => {
-      const gs = groepen(plaat, l.id);
-      const gedeeld = l.id === "financiering" ? plaat.gedeeld.financieringen
-        : l.id === "verzekering" ? plaat.gedeeld.polissen
-        : l.id === "belastingen" ? plaat.gedeeld.aanslagen
-        : [];
-      const soort = l.id === "financiering" ? "financiering" : l.id === "verzekering" ? "polis" : "aanslag";
-      const leeg = !gs.length && !gedeeld.length;
-      const binnen = leeg
-        ? `<p class="hint">Nog niets in deze laag.</p>`
-        : gs.map(g => `<div class="groepje"><h4>${esc(g.naam)}</h4>${g.rijen.map(rijHtml).join("")}</div>`).join("") + gedeeldHtml(gedeeld, soort);
-      return `<section class="laagblok" data-laag="${esc(l.id)}" style="--c:${esc(l.kleur)}"><h3><i class="swatch" style="background:${esc(l.kleur)}" aria-hidden="true"></i>${esc(l.naam)}</h3>${binnen}</section>`;
-    }).join("");
-    const lagenTekst = aan.size
-      ? blokken
-      : `<p class="hint">Zet in de legenda een laag aan. Dan komen de regels en de links.</p>`;
+    const gekozen = aan;
+    const rijen = (plaat.onderdelen || []).filter(o => !gekozen.size || gekozen.has(o.laag));
+    const afNamen = rijen.filter(onderdeelAf).map(o => o.onderdeel);
+    const overzicht = afNamen.length
+      ? `Afgevinkt: ${afNamen.map(esc).join(", ")}.`
+      : "Afgevinkt: niets.";
+    const regels = rijen.length
+      ? rijen.map(onderdeelHtml).join("")
+      : `<p class="hint">Nog geen onderdelen. Per onderdeel hoort één map, geen bestanden.</p>`;
     const herinnering = staat.herinnering[open.id]
       ? `<p class="herinnering">Herinnering. Dit kaartje is nog niet af. Het blijft staan tot je het afvinkt.</p>`
       : "";
-    const af = !!staat.af[open.id];
-    return `<article class="plaat uitvergroot" id="plaat"><div class="plaatkop"><div><p class="lbl">${open.soort === "eenheid" ? "Eenheid" : "Pand"} · praatstuk</p><h2>${esc(plaat.titel)}</h2><p class="kaartadres">${sub}</p><p class="praat">Dit is het praatstuk.</p></div><button type="button" class="sluit" data-sluit>Sluit</button></div>${herinnering}<label class="afvink"><input type="checkbox" data-af ${af ? "checked" : ""}> Afvinken. Alleen jij vinkt af.</label>${linksHtml(plaat.links)}${lagenTekst}<p class="noot">Op deze kaart staan geen documenten, alleen links. Een stuk vervangen is de link vervangen. Wijst de link naar een map, dan blijft die plek kloppen. Een Notion-link houdt het blok achter het hekje.</p></article>`;
+    return `<article class="plaat uitvergroot" id="plaat"><div class="plaatkop"><div><p class="lbl">${open.soort === "eenheid" ? "Eenheid" : "Pand"} · praatstuk</p><h2>${esc(plaat.titel)}</h2><p class="kaartadres">${sub}</p><p class="praat">Dit is het praatstuk.</p></div><button type="button" class="sluit" data-sluit>Sluit</button></div>${herinnering}<p class="overzicht">${overzicht} Alleen jij vinkt af.</p><div class="onderdelen">${regels}</div><p class="noot">Eén map per onderdeel. Geen losse bestanden. Het alarm zit op het onderdeel. In de map kijk je zelf welk stuk het nieuwste is.</p></article>`;
+  }
+
+  function onderdeelAf(o) {
+    const sleutel = open.id + ":" + o.id;
+    if (staat.vink && Object.prototype.hasOwnProperty.call(staat.vink, sleutel)) return !!staat.vink[sleutel];
+    return !!o.afgevinkt;
+  }
+  function toelichting(laag) {
+    if (laag === "financiering") return "Toelichting. Bijvoorbeeld ruim voor de einddatum. Hier is ruimte voor een later signaal, zoals een rentebeweging. Dat signaal is nog niet gebouwd.";
+    if (laag === "contracten") return "Toelichting. Bijvoorbeeld bij indexering, of als het contract afloopt.";
+    return "Toelichting. De herinnering zit op dit onderdeel, niet op een bestand.";
+  }
+  function onderdeelHtml(o) {
+    const openNu = openOnderdeel === o.id;
+    const href = o.href
+      ? `<a href="${esc(o.href)}" target="_blank" rel="noopener noreferrer">Map</a>`
+      : `<span class="status">Map nog leeg</span>`;
+    const datum = o.herinneringDatum ? esc(o.herinneringDatum) : "nog leeg";
+    const extra = openNu
+      ? `<div class="onderdeel-open"><p class="meta">Herinnering: ${datum}</p>${o.notitie ? `<p class="meta">Notitie: ${esc(o.notitie)}</p>` : `<p class="meta">Notitie: nog leeg</p>`}<p class="hint">${esc(toelichting(o.laag))}</p></div>`
+      : `<p class="meta">Herinnering: ${datum}</p>`;
+    return `<section class="onderdeel${openNu ? " open" : ""}" data-onderdeel="${esc(o.id)}"><div class="onderdeel-rij"><button type="button" class="klap" data-klap="${esc(o.id)}" aria-expanded="${openNu ? "true" : "false"}">${esc(o.onderdeel)}</button><label class="afvink"><input type="checkbox" data-vink="${esc(o.id)}" ${onderdeelAf(o) ? "checked" : ""}> Af</label>${href}</div>${extra}</section>`;
   }
 
   function linksHtml(links, compact) {
@@ -162,29 +177,56 @@
     const [soort, id] = openSleutel.split(":");
     if (soort !== "object" && soort !== "eenheid") return;
     if (open && open.soort === soort && open.id === id) return;
-    if (open) staat = V.naSluiten(staat, open.id);
+    if (open) sluitZonderTekenen();
+    openOnderdeel = null;
     open = { soort, id };
     bewaarStaat();
     teken();
     const plaat = document.getElementById("plaat");
     if (plaat) plaat.scrollIntoView({ block: "nearest" });
   }
-  function sluit() {
+  function allesAf() {
+    const plaat = V.plaatVoor(bord, open);
+    if (!plaat.onderdelen.length) return !!staat.af[open.id];
+    return plaat.onderdelen.every(onderdeelAf);
+  }
+  function sluitZonderTekenen() {
     if (!open) return;
-    staat = V.naSluiten(staat, open.id);
+    if (allesAf()) staat = V.vinkAf(staat, open.id);
+    else {
+      staat = V.haalAf(staat, open.id);
+      staat = V.naSluiten(staat, open.id);
+    }
     open = null;
+    openOnderdeel = null;
     bewaarStaat();
+  }
+  function sluit() {
+    sluitZonderTekenen();
     teken();
   }
 
   lagenVak.addEventListener("change", teken);
   werk.addEventListener("click", e => {
+    if (e.target.closest("a")) return;
     if (e.target.closest("[data-sluit]")) { sluit(); return; }
+    const klap = e.target.closest("[data-klap]");
+    if (klap && werk.contains(klap)) {
+      openOnderdeel = openOnderdeel === klap.dataset.klap ? null : klap.dataset.klap;
+      teken();
+      return;
+    }
     const knop = e.target.closest("[data-open]");
     if (!knop || !werk.contains(knop)) return;
     kies(knop.dataset.open);
   });
   werk.addEventListener("change", e => {
+    if (e.target.matches("[data-vink]") && open) {
+      staat = V.zetVink(staat, open.id + ":" + e.target.dataset.vink, e.target.checked);
+      bewaarStaat();
+      teken();
+      return;
+    }
     if (!e.target.matches("[data-af]") || !open) return;
     staat = e.target.checked ? V.vinkAf(staat, open.id) : V.haalAf(staat, open.id);
     bewaarStaat();

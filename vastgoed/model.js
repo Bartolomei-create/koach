@@ -73,7 +73,18 @@
     if (s.herinnering && typeof s.herinnering === "object" && !Array.isArray(s.herinnering)) {
       for (const k of Object.keys(s.herinnering)) if (s.herinnering[k]) herinnering[k] = true;
     }
-    return { af, herinnering };
+    const vink = {};
+    if (s.vink && typeof s.vink === "object" && !Array.isArray(s.vink)) {
+      for (const k of Object.keys(s.vink)) vink[k] = !!s.vink[k];
+    }
+    return { af, herinnering, vink };
+  }
+  function zetVink(staat, sleutel, aan) {
+    const s = leesStaat(staat);
+    const id = tekst(sleutel);
+    if (!id) return s;
+    s.vink[id] = !!aan;
+    return s;
   }
   function naSluiten(staat, id) {
     const s = leesStaat(staat);
@@ -116,6 +127,31 @@
     x.objectId = tekst(x.objectId);
     x.naam = tekst(x.naam);
     x.links = normLinks(o && o.links);
+    return x;
+  }
+  function laagVan(naam) {
+    const s = tekst(naam).toLowerCase();
+    if (s.includes("contract")) return "contracten";
+    if (s.includes("belast") || s.includes("water") || s.includes("ozb")) return "belastingen";
+    if (s.includes("verzek")) return "verzekering";
+    if (s.includes("financ")) return "financiering";
+    if (s.includes("taxat")) return "taxatie";
+    return "";
+  }
+  function mapHref(url) {
+    const href = heleUrl(url);
+    if (!href || /\/file\//i.test(href)) return "";
+    return href;
+  }
+  function normOnderdeel(o) {
+    const x = kopie(o);
+    x.id = tekst(x.id);
+    x.doel = tekst(x.doel);
+    x.onderdeel = tekst(x.onderdeel);
+    x.mapLink = tekst(x.mapLink).trim();
+    x.herinneringDatum = datumOfLeeg(x.herinneringDatum);
+    x.notitie = tekst(x.notitie);
+    x.afgevinkt = x.afgevinkt === true;
     return x;
   }
   function normVerwijzing(o) {
@@ -162,6 +198,7 @@
     });
     x.eenheden = samenEenheden(embedded, lijst(bron.eenheden).filter(e => e && typeof e === "object"));
     x.verwijzingen = lijst(bron.verwijzingen).filter(v => v && typeof v === "object" && !Array.isArray(v)).map(normVerwijzing);
+    x.onderdelen = lijst(bron.onderdelen).filter(v => v && typeof v === "object" && !Array.isArray(v)).map(normOnderdeel);
     x.financieringen = lijstGedeeld(bron, "financieringen", "financiering").map(normGedeeld);
     x.polissen = lijstGedeeld(bron, "polissen", "polis").map(normGedeeld);
     x.aanslagen = lijstGedeeld(bron, "aanslagen", "aanslag").map(normGedeeld);
@@ -215,6 +252,17 @@
       if (Object.prototype.hasOwnProperty.call(v, "datum")) rij.datum = v.datum;
       verwijzingen.push(rij);
     }
+    const doelId = sel && sel.soort === "eenheid" ? tekst(sel.id) : objectId;
+    const rang = { contracten: 0, belastingen: 1, verzekering: 2, financiering: 3, taxatie: 4 };
+    const onderdelen = (bord.onderdelen || []).filter(o => o.doel === doelId).map(o => ({
+      id: o.id,
+      onderdeel: o.onderdeel,
+      laag: laagVan(o.onderdeel),
+      href: o.status && o.status !== "gekoppeld" ? "" : mapHref(o.mapLink),
+      herinneringDatum: o.herinneringDatum,
+      notitie: o.notitie,
+      afgevinkt: o.afgevinkt === true
+    })).sort((a, b) => (rang[a.laag] == null ? 9 : rang[a.laag]) - (rang[b.laag] == null ? 9 : rang[b.laag]) || (a.onderdeel < b.onderdeel ? -1 : a.onderdeel > b.onderdeel ? 1 : 0));
     const hoort = lijst => (lijst || []).filter(g => (g.objectIds || []).includes(objectId));
     return {
       soort: sel ? sel.soort : "",
@@ -225,6 +273,7 @@
       objectNaam: object ? object.naam : "",
       eenheden: sel && sel.soort === "object" ? eenheden : [],
       links,
+      onderdelen,
       verwijzingen,
       gedeeld: {
         financieringen: hoort(bord.financieringen),
@@ -234,5 +283,5 @@
     };
   }
 
-  return { LAGEN, LAAG_IDS, PLEKKEN, STATUSSEN, GEDEELD_LAAG, normBord, normObject, normEenheid, normVerwijzing, normGedeeld, heleUrl, delenVanTekst, linkVan, plaatVoor, vindObject, vindEenheid, leesStaat, naSluiten, vinkAf, haalAf };
+  return { LAGEN, LAAG_IDS, PLEKKEN, STATUSSEN, GEDEELD_LAAG, normBord, normObject, normEenheid, normVerwijzing, normGedeeld, heleUrl, delenVanTekst, linkVan, plaatVoor, vindObject, vindEenheid, leesStaat, naSluiten, vinkAf, haalAf, zetVink };
 });

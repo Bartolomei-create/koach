@@ -25,6 +25,7 @@ const leegNorm = V.normBord(leeg);
 eq(leegNorm.objecten, [], "leeg sjabloon heeft geen objecten");
 eq(leegNorm.eenheden, [], "leeg sjabloon heeft geen eenheden");
 eq(leegNorm.verwijzingen, [], "leeg sjabloon heeft geen verwijzingen");
+eq(leegNorm.onderdelen, [], "leeg sjabloon heeft geen onderdelen");
 eq(leegNorm.financieringen, [], "leeg sjabloon heeft geen financieringen");
 eq(leegNorm.polissen, [], "leeg sjabloon heeft geen polissen");
 eq(leegNorm.aanslagen, [], "leeg sjabloon heeft geen aanslagen");
@@ -123,6 +124,23 @@ eq(st.herinnering, {}, "afvinken haalt de herinnering weg");
 eq(V.naSluiten(st, "o").herinnering, {}, "een afgevinkt kaartje krijgt geen nieuwe herinnering");
 st = V.haalAf(st, "o");
 eq(st.af, {}, "het vinkje gaat alleen weg als je het zelf weghaalt");
+
+const compact = V.normBord({
+  objecten: [{ id: "o", naam: "P", adres: "", eenheden: [] }],
+  onderdelen: [
+    { id: "1", doel: "o", onderdeel: "contracten en huur", mapLink: "https://voorbeeld.invalid/folder/pand#blok-voorbeeld", herinneringDatum: "", notitie: "", afgevinkt: false, status: "gekoppeld" },
+    { id: "2", doel: "o", onderdeel: "financiering", mapLink: "https://voorbeeld.invalid/file/oud", herinneringDatum: "geen", notitie: "blijft", afgevinkt: false, status: "gekoppeld", extra: 1 },
+    { id: "3", doel: "ander", onderdeel: "taxatie", mapLink: "https://voorbeeld.invalid/folder/ander", herinneringDatum: "", notitie: "", afgevinkt: false, status: "gekoppeld" }
+  ]
+});
+const cplaat = V.plaatVoor(compact, { soort: "object", id: "o" });
+eq(cplaat.onderdelen.map(x => x.id), ["1", "2"], "alleen de onderdelen van dit pand");
+eq(cplaat.onderdelen[0].href, "https://voorbeeld.invalid/folder/pand#blok-voorbeeld", "de maplink houdt het hekje");
+eq(cplaat.onderdelen[1].href, "", "een bestand is geen map");
+eq(cplaat.onderdelen[1].herinneringDatum, "", "een ongeldige herinneringsdatum blijft leeg");
+eq(compact.onderdelen[1].extra, 1, "onbekend veld op een onderdeel blijft");
+eq(compact.onderdelen[1].notitie, "blijft", "notitie blijft");
+ok(!JSON.stringify(cplaat.onderdelen).includes("oud"), "de kaart noemt het bestand niet");
 
 const enkel = V.normBord({
   financiering: [{ id: "f", label: "Lening", objectIds: ["o1"], extra: 1 }],
