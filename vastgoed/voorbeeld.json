@@ -1,0 +1,171 @@
+{
+  "schema": "vastgoed/1",
+  "uitleg": "Leeg voorbeeld. Geen echt pand, geen huur, geen bedrag, geen document. De plek is nog onbekend.",
+  "objecten": [
+    {
+      "id": "obj-voorbeeldpand",
+      "naam": "Voorbeeldpand",
+      "adres": "Voorbeeldstraat 1",
+      "eenheden": ["enh-beneden", "enh-boven"],
+      "links": [
+        { "label": "Uitgebreide beschrijving", "url": "https://www.notion.so/voorbeeld#blok-voorbeeld" },
+        { "label": "Wat je nog moet controleren", "url": "" }
+      ]
+    },
+    {
+      "id": "obj-tweede",
+      "naam": "Tweede voorbeeld",
+      "adres": "Voorbeeldlaan 2",
+      "eenheden": []
+    }
+  ],
+  "eenheden": [
+    { "id": "enh-beneden", "objectId": "obj-voorbeeldpand", "naam": "Beneden", "links": [{ "label": "Beschrijving van deze eenheid", "url": "https://www.notion.so/voorbeeld-eenheid#blok-eenheid" }] },
+    { "id": "enh-boven", "objectId": "obj-voorbeeldpand", "naam": "Boven" }
+  ],
+  "verwijzingen": [
+    {
+      "id": "v-huur-beneden",
+      "doel": "enh-beneden",
+      "laag": "contracten",
+      "label": "Huurcontract",
+      "plek": "map",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    },
+    {
+      "id": "v-index-beneden",
+      "doel": "enh-beneden",
+      "laag": "contracten",
+      "label": "Indexering",
+      "plek": "pagina",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend",
+      "datum": ""
+    },
+    {
+      "id": "v-looptijd-beneden",
+      "doel": "enh-beneden",
+      "laag": "contracten",
+      "label": "Huur en resterende looptijd",
+      "plek": "pagina",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    },
+    {
+      "id": "v-huur-boven",
+      "doel": "enh-boven",
+      "laag": "contracten",
+      "label": "Huurcontract",
+      "plek": "map",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    },
+    {
+      "id": "v-index-boven",
+      "doel": "enh-boven",
+      "laag": "contracten",
+      "label": "Indexering",
+      "plek": "pagina",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend",
+      "datum": ""
+    },
+    {
+      "id": "v-looptijd-boven",
+      "doel": "enh-boven",
+      "laag": "contracten",
+      "label": "Huur en resterende looptijd",
+      "plek": "pagina",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    },
+    {
+      "id": "v-water",
+      "doel": "obj-voorbeeldpand",
+      "laag": "belastingen",
+      "label": "Waterschapsbelasting. Zie https://www.notion.so/voorbeeld#blok-controle",
+      "plek": "map",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    },
+    {
+      "id": "v-ozb",
+      "doel": "obj-voorbeeldpand",
+      "laag": "belastingen",
+      "label": "OZB",
+      "plek": "bestand",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    },
+    {
+      "id": "v-verzekering",
+      "doel": "obj-voorbeeldpand",
+      "laag": "verzekering",
+      "label": "Verzekering, betaling verhuurder",
+      "plek": "map",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    },
+    {
+      "id": "v-lening",
+      "doel": "obj-voorbeeldpand",
+      "laag": "financiering",
+      "label": "Leningstukken",
+      "plek": "map",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    },
+    {
+      "id": "v-taxatie",
+      "doel": "obj-voorbeeldpand",
+      "laag": "taxatie",
+      "label": "Taxatierapport",
+      "plek": "bestand",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    },
+    {
+      "id": "v-taxatie-twee",
+      "doel": "obj-tweede",
+      "laag": "taxatie",
+      "label": "Taxatierapport",
+      "plek": "bestand",
+      "url": "",
+      "bijgewerkt": "",
+      "status": "plek nog onbekend"
+    }
+  ],
+  "financieringen": [
+    {
+      "id": "fin-voorbeeld",
+      "label": "Voorbeeldlening",
+      "objectIds": ["obj-voorbeeldpand", "obj-tweede"]
+    }
+  ],
+  "polissen": [
+    {
+      "id": "pol-voorbeeld",
+      "label": "Voorbeeldpolis",
+      "objectIds": ["obj-voorbeeldpand", "obj-tweede"]
+    }
+  ],
+  "aanslagen": [
+    {
+      "id": "aan-voorbeeld",
+      "label": "Voorbeeldaanslag",
+      "objectIds": ["obj-voorbeeldpand", "obj-tweede"]
+    }
+  ]
+}
