@@ -149,6 +149,10 @@ a.botpill:hover{border-color:var(--ink)}
 .tag.plan{background:#E6EEF8;color:#1F3A5F}
 .tag.blad{background:#FFF4D6;color:#5A4300}
 .tag.blok{background:#E7F5EE;color:#145C38}
+.tag.herinner{background:#FDECEC;color:#8A1C1C}
+.kaartlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.kaartlinks a,.note a,.toel .tl a{color:#1F3A5F;text-decoration:underline;word-break:break-all;cursor:pointer}
+.kaartlinks span{color:var(--ink2);font-size:12px}
 .pi .r1 .sp{flex:1}
 .pi .t{font-size:13.5px;font-weight:500;outline:none;white-space:pre-wrap;word-break:break-word;cursor:pointer;border-radius:2px}
 .pi button.t,.tp button.t{display:block;width:100%;text-align:left;border:0;background:transparent;padding:0;font:inherit;color:inherit}
@@ -444,6 +448,9 @@ dialog.bladfocus .lblrij{display:flex;flex-wrap:wrap;gap:6px;align-items:center;
 dialog.bladfocus .waar{background:#fff;border:1px solid #E6D3A1;border-radius:8px;padding:10px 12px;margin:0 0 12px}
 dialog.bladfocus .waar p{margin:0 0 6px}
 dialog.bladfocus .bronnen{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+dialog.bladfocus .herinner{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#FDECEC;color:#8A1C1C;font-weight:650}
+dialog.bladfocus .kaartlinks.groot{margin:0 0 12px}
+dialog.bladfocus .kaartlinks.groot a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;background:#111;color:#fff;font-weight:700;text-decoration:none;word-break:break-word}
 dialog.bladfocus .bronnen a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;background:#111;color:#fff;font-weight:700;text-decoration:none}
 dialog.bladfocus .bronnen a.drive{background:#1F3A5F}
 dialog.bladfocus .bronnen a.box{background:#0E4D92}
@@ -477,6 +484,7 @@ dialog.bladfocus .meta{color:var(--soft);font-size:12.5px;margin:0 0 10px}
   .bvl{min-width:0}.bv2{margin-left:0}.bordh #btnBoven{order:5}
   .feiten{grid-template-columns:repeat(3,1fr)}
   dialog.bladfocus[open]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+  dialog.bladfocus .dh h2{flex:1 0 100%}
   dialog.bladfocus .rij input,dialog.bladfocus .rij select{min-width:0;flex:1 1 140px}
 }
 </style>
@@ -690,6 +698,8 @@ const isZelf=b=>!b||/^zelf$/i.test(b.trim());
    blaadjes[]: één per onderwerpId. Bestaand: id, onderwerpId, open, door (bart|collega), tekst, geopendOp, geslotenOp, bron, bijgewerkt,
    via ("grok-chat" of ""), bronRef, bronLink (tekst). Optioneel: eigenaar, label, aanvulling {tekst, datum},
    bronLinks [{url, soort: notion|drive|box}], archief. Onbekende velden blijven.
+   briefje.links: [{label, url}] — de url blijft zoals hij is, inclusief een Notion-hekje (#blok-id)
+   briefje.herinnering: {tekst, op} als Bart een onaf uitvergroot kaartje sluit. Alleen Bart vinkt af.
    briefje.blok: null of {geschatMin, werkelijkMin, alarmMin} — alleen onthouden, geen alarm
    instellingen.actiefOnderwerp: id van het onderwerp in de focus */
 function isPlain(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
@@ -735,8 +745,13 @@ function normBlaadje(b){const src=isPlain(b)?b:{};const x=Object.assign({},src);
 function leeg(){return{schema:"koach/4",instellingen:{naam:"",ritme:3,periode:"dag",toon:2,rol:"wortel",weergave:"alles",eigenaren:{},actiefOnderwerp:"",bijgewerkt:0},lijnen:standaardLijnen(),briefjes:[],planning:{},kompas:[],cirqllAfgevinkt:{},geheugen:[],blaadjes:[]}}
 function hsh(s){let h=5381;for(const c of String(s))h=(h*33+c.charCodeAt(0))>>>0;return h.toString(36)}
 // Standaardwaarden zijn vast (geen tijd of toeval), zodat twee apparaten exact hetzelfde bestand maken.
+function normLinkItem(it){if(!isPlain(it))return it;const x=Object.assign({},it);
+  if(typeof x.label==="string")x.label=x.label.slice(0,160);
+  if(typeof x.url==="string")x.url=x.url.slice(0,2000);return x}
 function normBriefje(b){const x=Object.assign({tekst:"",lijn:"",prio:2,status:"open",archief:false,weg:false,bron:"bart",nieuw:false,notitie:"",notitieVan:"",toelichting:"",gemaakt:0,klaarOp:null},b);
   if(!x.id)x.id="b-"+hsh(x.tekst+"|"+x.gemaakt);if(x.bijgewerkt==null)x.bijgewerkt=x.gemaakt||0;x.prio=[1,2,3].includes(+x.prio)?+x.prio:2;if(!["open","bot","klaar"].includes(x.status))x.status="open";if(OUDE_LIJN[x.lijn]!=null)x.lijn=OUDE_LIJN[x.lijn];if(x.soort!=="onderwerp"&&x.soort!=="bak")x.soort=kiesSoort(x.tekst);if(x.plan===undefined)x.plan=null;
+  if(Array.isArray(x.links))x.links=x.links.map(normLinkItem);
+  if(isPlain(x.herinnering)){const h=Object.assign({},x.herinnering);if(typeof h.tekst==="string")h.tekst=h.tekst.slice(0,200);if(h.op!=null)h.op=+h.op||0;x.herinnering=h}
   // Volgorde in de stapel: lager = hoger op de stapel = belangrijker. Zonder pos (oude of door een bot geschreven briefjes) volgt hij prio en dan tijd.
   if(typeof x.pos!=="number"||!isFinite(x.pos))x.pos=x.prio*1e13+(+x.gemaakt||0);x.blok=normBlok(x.blok);return x}
 function norm(x){
@@ -845,7 +860,7 @@ function zetBlok(b,patch){if(!b||!isBak(b))return;const eerste=!b.blok;const bas
 function wisBlok(b){if(!b||!b.blok)return;onthoud({soort:"handeling",tekst:"Blok van het kaartje gehaald: "+b.tekst,datum:todayStr(),bron:"bord",onderwerpId:b.id});blokOpen.delete(b.id);raak(b,{blok:null})}
 
 /* ============ Focus: het vergrote blaadje ============ */
-let focusId="";
+let focusId="",focusTonen=false,focusSluitId="",focusSluitReden="",focusGeneratie=0,focusSluitGeneratie=0;
 function httpsUrl(url){try{const u=new URL(String(url||"").trim());return u.protocol==="https:"?u.href:""}catch(e){return ""}}
 const bronNaam=s=>s==="notion"?"Notion":s==="drive"?"Drive":s==="box"?"Box":"";
 function bronKnoppen(blad){const uit=[],gezien=new Set();const voeg=(url,soort)=>{if(!soort||gezien.has(url))return;gezien.add(url);uit.push({url,soort})};
@@ -853,7 +868,8 @@ function bronKnoppen(blad){const uit=[],gezien=new Set();const voeg=(url,soort)=
   if(Array.isArray(blad.bronLinks))for(const it of blad.bronLinks){if(!isPlain(it))continue;const url=httpsUrl(it.url);if(!url)continue;voeg(url,(it.soort==="notion"||it.soort==="drive"||it.soort==="box")?it.soort:soortVanUrl(url))}
   return uit}
 function plekVan(b){if(!b.lijn)return "Op tafel";const l=lijnVan(b.lijn);const naam=l?l.naam:"";return (isOnd(b)?"Stapel":"Bak")+(naam?" · "+naam:"")}
-function zetKlaar(b,aan){if(!b)return false;if(wieBenIk()!=="bart"){toast("Alleen Bart vinkt af");return false}raak(b,{status:aan?"klaar":"open",klaarOp:aan?now():null,nieuw:false});return true}
+function zetKlaar(b,aan){if(!b)return false;if(wieBenIk()!=="bart"){toast("Alleen Bart vinkt af");return false}const patch={status:aan?"klaar":"open",klaarOp:aan?now():null,nieuw:false};if(aan)patch.herinnering=null;raak(b,patch);return true}
+function pasHerinnering(id){const b=briefje(id);if(!b||b.status==="klaar"||b.archief||b.weg||wieBenIk()!=="bart")return false;const vorig=isPlain(b.herinnering)?b.herinnering:{};b.herinnering=Object.assign({},vorig,{tekst:vorig.tekst||"Nog niet af",op:now()});b.bijgewerkt=now();save();return true}
 function schrijfKern(id,tekst){const blad=bladVan(id);if(!blad)return;const t=String(tekst||"");if(t===(blad.tekst||""))return;blad.tekst=t;blad.bijgewerkt=now();save()}
 function schrijfTitel(id,tekst){const b=briefje(id);if(!b)return;const t=String(tekst||"").trim();if(!t||t===b.tekst)return;raak(b,{tekst:t})}
 function schrijfAanvulling(id,tekst,datum){const blad=bladVan(id);if(!blad)return;const vorig=isPlain(blad.aanvulling)?blad.aanvulling:{};const extra=Object.keys(vorig).some(k=>k!=="tekst"&&k!=="datum");
@@ -865,11 +881,14 @@ function archiveerFocus(id){const o=onderwerpVan(id);if(!o)return;const blad=S.b
   if(o.soort==="briefje"){const b=briefje(id);if(b)raak(b,{archief:true})}
   if(blad){blad.archief=true;blad.open=false;blad.geslotenOp=t;blad.bijgewerkt=t;save()}
   focusId="";toast("In het archief. Niets is verwijderd.")}
-function toonFocus(id){if(!onderwerpVan(id)){toast("Dit onderwerp staat niet op het bord");return}const m=openBlaadje(id);focusId=id;render();if(m)toast(m)}
+function toonFocus(id){if(!onderwerpVan(id)){toast("Dit onderwerp staat niet op het bord");return}if(focusId&&focusId!==id)pasHerinnering(focusId);const m=openBlaadje(id);focusGeneratie++;focusId=id;focusTonen=true;render();if(m)toast(m)}
+function vraagDicht(reden){const dlg=$("#dlgBlad");if(!dlg||!dlg.open)return;focusSluitId=focusId;focusSluitReden=reden||"dicht";focusSluitGeneratie=focusGeneratie;focusId="";focusTonen=false;dlg.close()}
 function focusHtml(o,blad,b){const bart=wieBenIk()==="bart";const aanv=isPlain(blad.aanvulling)?blad.aanvulling:{};const knoppen=bronKnoppen(blad);
   const bronTekst=typeof blad.bronLink==="string"&&blad.bronLink&&!knoppen.some(k=>k.url===blad.bronLink.trim())?`<p class="meta">${esc(blad.bronLink)}</p>`:"";
   const links=knoppen.length?`<div class="bronnen">${knoppen.map(k=>`<a class="${esc(k.soort)}" href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">${esc(bronNaam(k.soort))}</a>`).join("")}</div>`:"";
   const eigenaar=blad.eigenaar?`Volledige details bij ${esc(blad.eigenaar)}.`:"Geen eigenaar. De volledige tekst staat niet op dit blaadje.";
+  const direct=b?kaartLinksHtml(b,true):"";
+  const herinner=b&&isPlain(b.herinnering)&&b.herinnering.tekst&&b.status!=="klaar"?`<p class="herinner">Herinnering: ${esc(b.herinnering.tekst)}. Dit kaartje is nog niet af.</p>`:"";
   const titel=b?`<input id="bladTitel" value="${esc(b.tekst)}" aria-label="Titel" autocomplete="off">`:`<span>${esc(o.naam)}</span>`;
   const acties=b?`<div class="waar"><p><b>Plan</b></p><div class="rij"><input type="date" id="bladPlanDatum" value="${esc((b.plan&&b.plan.date)||"")}" aria-label="Plandatum"><input type="time" id="bladPlanTijd" value="${esc((b.plan&&b.plan.time)||"")}" aria-label="Plantijd"><button class="btn" type="button" data-act="plan">Plan</button></div>
     <p style="margin-top:10px"><b>Op stapel</b></p><div class="rij"><select id="bladStapel" aria-label="Stapel">${lijnOpties(b.lijn,"Kies een stapel")}</select><button class="btn" type="button" data-act="stapel">Op stapel</button><button class="btn" type="button" data-act="bovenop">Bovenop</button></div>
@@ -877,15 +896,18 @@ function focusHtml(o,blad,b){const bart=wieBenIk()==="bart";const aanv=isPlain(b
     <div class="acties"><button class="btn" type="button" data-act="archief">Archief</button><button class="btn ghost" type="button" data-act="sluit">Sluit blaadje</button></div>`
     :`<div class="acties"><button class="btn" type="button" data-act="archief">Archief blaadje</button><button class="btn ghost" type="button" data-act="sluit">Sluit blaadje</button></div>`;
   return `<div class="dh"><h2>${titel}</h2><span class="bladsync" id="bladSync"><i></i><span></span></span><button class="iconbtn" type="button" data-act="dicht" aria-label="Terug">${icon("x")}</button></div>
-   <div class="db"><div class="lblrij">${blad.label?`<span class="tag blad">${esc(blad.label)}</span>`:""}<span class="meta">${esc(b?plekVan(b):"Kaart")}</span></div>
+   <div class="db">${herinner}<div class="lblrij">${blad.label?`<span class="tag blad">${esc(blad.label)}</span>`:""}<span class="meta">${esc(b?plekVan(b):"Kaart")}</span></div>
    <label class="lbl" for="bladKern">Korte tekst</label><textarea id="bladKern" aria-label="Korte tekst">${esc(blad.tekst||"")}</textarea>
    <p class="kern">${eigenaar}</p>
+   ${direct}
    ${blad.via?`<p class="meta">Via ${esc(blad.via)}</p>`:""}${blad.bronRef?`<p class="meta">${esc(blad.bronRef)}</p>`:""}${bronTekst}${links}
    <div class="waar"><p><b>Aanvulling</b></p><div class="rij"><input type="date" id="bladAanvDatum" value="${esc(aanv.datum||"")}" aria-label="Datum van de aanvulling"></div><textarea id="bladAanv" aria-label="Aanvulling">${esc(aanv.tekst||"")}</textarea></div>
    ${acties}<p class="meta">Niets wordt verwijderd. Archief blijft bewaard.</p></div>`}
 function renderFocus(){const dlg=$("#dlgBlad");if(!dlg)return;const o=focusId&&onderwerpVan(focusId);const blad=o&&bladVan(focusId);
-  if(!o||!blad){focusId="";if(dlg.open)dlg.close();return}
-  const b=o.soort==="briefje"?briefje(focusId):null;dlg.innerHTML=focusHtml(o,blad,b);zetBladSync();if(!dlg.open)dlg.showModal()}
+  if(!o||!blad){focusTonen=false;focusId="";if(dlg.open)dlg.close();return}
+  // Alleen opendoen als Bart het kaartje net aanklikte. Een tekening ná sluiten mag het niet terugzetten.
+  if(!dlg.open&&!focusTonen)return;
+  const b=o.soort==="briefje"?briefje(focusId):null;dlg.innerHTML=focusHtml(o,blad,b);zetBladSync();if(!dlg.open)dlg.showModal();focusTonen=false}
 function zetBladSync(){const el=$("#bladSync");if(!el)return;el.className="bladsync "+({lokaal:"",bezig:"busy",ok:"ok",warn:"warn",err:"err"}[Sync.stand]||"");const t=el.querySelector("span");if(t)t.textContent=syncTekst()}
 
 /* ============ Onttaal: fluf eraf, negatief wordt positief. Geen therapietaal. ============ */
@@ -994,7 +1016,14 @@ function bovenste(lijn,soort){return sorteerBord(stapelVan(lijn,soort)).find(b=>
 // Toelichting: klein onder de titel, ingeklapt als hij lang is; klikken = bewerken.
 const LANG_TOEL=t=>t.length>90||t.split("\n").length>2;
 function toelHtml(b,plus){const t=b.toelichting||"";if(!t)return plus?`<button class="toelplus" data-a="toelnieuw" title="Context voor GroBot en de bots">+ toelichting</button>`:"";
-  return `<div class="toel ${LANG_TOEL(t)?"lang":""}"><div class="tl" contenteditable="true" spellcheck="false" data-a="toel" aria-label="Toelichting">${esc(t)}</div>${LANG_TOEL(t)?`<button class="meer" data-a="meer">meer</button>`:""}</div>`}
+  return `<div class="toel ${LANG_TOEL(t)?"lang":""}"><div class="tl" contenteditable="true" spellcheck="false" data-a="toel" aria-label="Toelichting">${linkify(t,true)}</div>${LANG_TOEL(t)?`<button class="meer" data-a="meer">meer</button>`:""}</div>`}
+function herinnerTag(b){return isPlain(b.herinnering)&&b.herinnering.tekst&&b.status!=="klaar"?`<span class="tag herinner" title="${esc(b.herinnering.tekst)}">HERINNERING</span>`:""}
+function kaartLinksHtml(b,groot){if(!Array.isArray(b.links)||!b.links.length)return"";
+  const items=b.links.map(it=>{if(!isPlain(it))return"";const url=typeof it.url==="string"?it.url:"";const label=(typeof it.label==="string"&&it.label.trim())?it.label.trim():(url||"Link");
+    if(/^https?:\/\//i.test(url.trim()))return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(url)}">${esc(label)}</a>`;
+    return url?`<span title="${esc(url)}">${esc(label)}</span>`:`<span>${esc(label)}</span>`}).filter(Boolean);
+  return items.length?`<div class="kaartlinks${groot?" groot":""}">${items.join("")}</div>`:""}
+function notitieHtml(b,botNaam){if(!b.notitie)return"";return `<div class="note"><b>${esc(b.notitieVan||botNaam||"Bot")}:</b> ${linkify(b.notitie,true)}</div>`}
 const GRIP=`<span class="grip" title="Slepen" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>`;
 function planRij(b,p){const l=lijnVan(b.lijn);const botNaam=l&&!isZelf(l.bot)?l.bot:"";return `<div class="r2"><input type="date" class="bDate" value="${esc(p.date)}" aria-label="Datum"><input type="time" class="bTime" value="${esc(p.time)}" step="900" aria-label="Tijd"><select class="bDur" aria-label="Duur">${duurOpties(p.dur)}</select>
     <button class="lk" data-a="ics" title="Download als afspraak (.ics)">.ics</button><a class="lk" target="_blank" rel="noopener noreferrer" href="${esc(outlookUrl(b,p))}">Outlook</a>
@@ -1018,10 +1047,11 @@ function renderLijnen(){
 
 function piHtml(b,nr){const l=lijnVan(b.lijn);const pl=planIds().includes(b.id);const botNaam=l&&!isZelf(l.bot)?l.bot:"";const gp=isGepland(b);
   return `<div class="pi ${b.status==="klaar"?"klaar":""} ${gp?"gepland":""} ${nr===1?"boven":""}" style="--c:${esc(kleur(b.lijn))}" data-id="${esc(b.id)}">
-  <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek op de stapel">${nr}</span>`:""}<button class="prio p${b.prio}" data-a="prio" title="Prioriteit: klik om te wisselen">P${b.prio}</button>${b.nieuw?`<span class="tag new">NIEUW · ${esc(b.bron||"bot")}</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${pl?`<span class="tag plan">${I().periode==="week"?"DEZE WEEK":"VANDAAG"}</span>`:""}${gp?`<span class="tag gepl" title="Gepland: ${esc(wanneer(b.plan))}">✓ ${esc(wanneerKort(b.plan).toUpperCase())}</span>`:""}${bladOpen(b.id)?`<span class="tag blad">BLAD OPEN</span>`:""}<span class="sp"></span><input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken" title="Afvinken"></div>
+  <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek op de stapel">${nr}</span>`:""}<button class="prio p${b.prio}" data-a="prio" title="Prioriteit: klik om te wisselen">P${b.prio}</button>${b.nieuw?`<span class="tag new">NIEUW · ${esc(b.bron||"bot")}</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${pl?`<span class="tag plan">${I().periode==="week"?"DEZE WEEK":"VANDAAG"}</span>`:""}${gp?`<span class="tag gepl" title="Gepland: ${esc(wanneer(b.plan))}">✓ ${esc(wanneerKort(b.plan).toUpperCase())}</span>`:""}${bladOpen(b.id)?`<span class="tag blad">BLAD OPEN</span>`:""}${herinnerTag(b)}<span class="sp"></span><input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken" title="Afvinken"></div>
   <button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>
   ${toelHtml(b,true)}
-  ${b.notitie?`<div class="note"><b>${esc(b.notitieVan||botNaam||"Bot")}:</b> ${esc(b.notitie)}</div>`:""}
+  ${notitieHtml(b,botNaam)}
+  ${kaartLinksHtml(b)}
   <div class="ft">${botNaam&&b.status!=="klaar"?`<button data-a="bot" class="${b.status==="bot"?"on":""}" title="${b.status==="bot"?"Terug naar jou":"Laat "+esc(botNaam)+" dit uitvoeren"}">${b.status==="bot"?"Bij "+esc(botNaam):"→ "+esc(botNaam)}</button>`:""}${b.nieuw?`<button data-a="gezien">Gezien</button>`:""}<button data-a="blaadje" class="${bladOpen(b.id)?"on":""}" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button>${b.status!=="klaar"?`<button data-a="plan" class="${gp?"on":""}" title="Tijdblok in je agenda">${gp?"Gepland":"Plan"}</button>`:""}<span class="sp"></span>${nr>1?`<button data-a="top" title="Bovenop de stapel">⤒</button>`:""}<button data-a="omlaag" title="Geen onderwerp: naar de bak">↓ bak</button><button data-a="arch" title="Naar archief">${icon("arch")}</button></div>
   ${planOpen.has(b.id)?planRij(b,b.plan||standaardBakSlot(60)):""}</div>`}
 
@@ -1032,10 +1062,11 @@ function biHtml(b,nr){const l=lijnVan(b.lijn);const botNaam=l&&!isZelf(l.bot)?l.
   return `<div class="bi ${b.status==="klaar"?"klaar":""} ${gp?"gepland":""} ${nr===1?"boven":""}" data-id="${esc(b.id)}">
    <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek in de bak">${nr}</span>`:""}<input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken"><button class="prio p${b.prio}" data-a="prio" title="Prioriteit">P${b.prio}</button>
    <button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>
-   ${b.nieuw?`<span class="tag new" data-a="gezien" title="Gezien">NIEUW</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${b.blok?`<span class="tag blok" title="Alleen onthouden, nog niet in een agenda">BLOK ${esc(b.blok.geschatMin)}′</span>`:""}
+   ${b.nieuw?`<span class="tag new" data-a="gezien" title="Gezien">NIEUW</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${herinnerTag(b)}${b.blok?`<span class="tag blok" title="Alleen onthouden, nog niet in een agenda">BLOK ${esc(b.blok.geschatMin)}′</span>`:""}
    ${nr>1&&b.status!=="klaar"?`<button class="up" data-a="top" title="Bovenop de bak">⤒</button>`:""}<button class="pl bladje ${bladOpen(b.id)?"on":""}" data-a="blaadje" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><button class="pl ${b.blok?"on":""}" data-a="blok" title="Onthouden als blok. Nog geen agenda en geen alarm.">Blok</button><button class="pl ${gp?"on":""}" data-a="plan" title="In je agenda zetten">${b.plan?(gp?"✓ "+esc(wanneerKort(b.plan)):"was "+esc(wanneer(b.plan))):"Plan"}</button></div>
    ${toelHtml(b,false)}
-   ${b.notitie?`<div class="note"><b>${esc(b.notitieVan||botNaam||"Bot")}:</b> ${esc(b.notitie)}</div>`:""}
+   ${notitieHtml(b,botNaam)}
+   ${kaartLinksHtml(b)}
    ${open?planRij(b,p):""}
    ${blokOpen.has(b.id)?blokRij(b):""}
   </div>`}
@@ -1069,7 +1100,7 @@ function tegelHtml(l,live){const ids=new Set([l.id,...nakomelingen(l.id).map(k=>
    <div class="tb ${top?"":"leeg"}">${top?`<span class="lbl">Bovenop${tl&&tl.id!==l.id?" · "+esc(tl.naam):""}</span>${esc(top.tekst)}`:"Nog leeg"}</div>
    <div class="tv">${botLabel(l)}<span class="pijl">▸</span></div></section>`}
 const bordVorm=()=>I().bordvorm==="stapels"?"stapels":"tegels";
-const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u.length>48?u.slice(0,47)+"…":u}</a>`);
+function linkify(t,volledig){return esc(t).replace(/https?:\/\/[^\s<]+/g,u=>{const zicht=!volledig&&u.length>64?u.slice(0,63)+"…":u;return `<a href="${u}" target="_blank" rel="noopener noreferrer">${zicht}</a>`})}
 function renderBord(){
   const w=I().weergave||"alles";$$("#weergave [data-w]").forEach(x=>x.classList.toggle("on",x.dataset.w===w));
   const vorm=bordVorm();$$("#bordvorm [data-vorm]").forEach(x=>x.classList.toggle("on",x.dataset.vorm===vorm));$("#weergave").hidden=vorm==="tegels";
@@ -1086,7 +1117,7 @@ function renderBord(){
 }
 // De tafel: losse briefjes, nog op geen stapel. Iets scheef, zoals op een echte tafel.
 function renderLos(){const los=levend().filter(b=>!b.lijn&&b.status!=="klaar").sort((a,b)=>(a.gemaakt-b.gemaakt)||(a.id<b.id?-1:1));$("#nLos").textContent=los.length||"";$("#tafel").classList.toggle("leeg",!los.length);
-  $("#los").innerHTML=los.length?los.map(b=>`<div class="tp" data-id="${esc(b.id)}" style="--r:${(parseInt(hsh(b.id),36)%5-2)*0.6}deg">${GRIP}<button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>${toelHtml(b,true)}
+  $("#los").innerHTML=los.length?los.map(b=>`<div class="tp" data-id="${esc(b.id)}" style="--r:${(parseInt(hsh(b.id),36)%5-2)*0.6}deg">${GRIP}<button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>${herinnerTag(b)}${toelHtml(b,true)}${notitieHtml(b,"")}${kaartLinksHtml(b)}
    <div class="ft"><button data-a="blaadje" class="bladje ${bladOpen(b.id)?"on":""}" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><select data-a="lijn" aria-label="Leg op stapel">${lijnOpties("","Leg op…")}</select><button data-a="arch" title="Naar archief">${icon("arch")}</button></div></div>`).join(""):`<div class="leegtxt">Tafel is leeg. Spui in het kladblok en klik Op tafel.</div>`}
 function renderNieuw(){const n=levend().filter(b=>b.nieuw);const c=$("#nNieuw");c.textContent=n.length;c.classList.toggle("z",!n.length);
   $("#nieuw").innerHTML=n.length?n.map(b=>{const l=lijnVan(b.lijn);return `<li data-id="${esc(b.id)}" style="--c:${esc(kleur(b.lijn))}"><span class="cb"></span><span>${esc(b.tekst)}<div class="meta">${esc(b.bron||"bot")} → ${esc(l?l.naam:"nog te sorteren")}${l?(isOnd(b)?" · bord":" · bak"):""}${b.notitie?" · "+esc(b.notitie):""}</div></span><button class="btn sm" data-a="gezien">Gezien</button></li>`}).join(""):`<li style="display:block;border-style:dashed;background:transparent" class="leegtxt">Niets nieuws. Wat GroBot of een bot voor je neerzet, verschijnt hier eerst.</li>`}
@@ -1100,10 +1131,11 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(render.uitgesteld&&!
 
 /* ============ Interactie op het bord en in de bakken ============ */
 const PRIO_NEXT={1:2,2:3,3:1};
-function bordKlik(e){const bl=e.target.closest("[data-blaadje-lijn]");if(bl){e.stopPropagation();toonFocus(bl.dataset.blaadjeLijn);return}
+function bordKlik(e){const link=e.target.closest("a[href]");if(link&&link.closest(".pi,.bi,.tp")){e.stopPropagation();const href=link.getAttribute("href")||"";if(/^https?:\/\//i.test(href)){e.preventDefault();window.open(href,"_blank","noopener,noreferrer")}return}
+  const bl=e.target.closest("[data-blaadje-lijn]");if(bl){e.stopPropagation();toonFocus(bl.dataset.blaadjeLijn);return}
   const bk=e.target.closest("[data-bak]");if(bk){const id=bk.dataset.bak;bakOpen.has(id)?bakOpen.delete(id):bakOpen.add(id);bewaarBakOpen();render();return}
   const pk=e.target.closest("[data-pak]");if(pk){openBoven(pk.dataset.pak,pk.dataset.pakSoort||null);return}
-  const pi=e.target.closest(".pi,.bi,.tp");if(!pi)return;const b=briefje(pi.dataset.id);const a=e.target.closest("[data-a]");if(!a||!b)return;const l=lijnVan(b.lijn);
+  const pi=e.target.closest(".pi,.bi,.tp");if(!pi)return;const b=briefje(pi.dataset.id);const a=e.target.closest("[data-a]");if(!b)return;if(!a){if(e.target.closest("button,input,select,textarea,label,.grip,[contenteditable]"))return;toonFocus(b.id);return}const l=lijnVan(b.lijn);
   switch(a.dataset.a){
   case"meer":{const w=a.closest(".toel");const o=w.classList.toggle("open");a.textContent=o?"minder":"meer";return}
   case"toelnieuw":{const w=document.createElement("div");w.className="toel";w.innerHTML=`<div class="tl" contenteditable="true" spellcheck="false" data-a="toel" aria-label="Toelichting"></div>`;a.replaceWith(w);w.firstChild.focus();return}
@@ -1595,12 +1627,12 @@ function renderLive(){const box=$("#live");if(!box||!isLive()){if(box&&!isLive()
    <button class="btn ghost sm" type="button" data-live="bord">Hele bord</button>`}
 $("#tbLive").onclick=()=>gaLive(!isLive());
 $("#melding").addEventListener("click",e=>{if(e.target.id==="meldingWeg"){meldingTekst="";render()}});
-$("#bladbalk").addEventListener("click",e=>{const s=e.target.closest("[data-sluit]");if(s){if(focusId===s.dataset.sluit)focusId="";sluitBlaadje(s.dataset.sluit);render();return}const g=e.target.closest("[data-blad]");if(g)toonFocus(g.dataset.blad)});
-$("#dlgBlad").addEventListener("close",()=>{focusId=""});
+$("#bladbalk").addEventListener("click",e=>{const s=e.target.closest("[data-sluit]");if(s){const id=s.dataset.sluit;const openNu=focusId===id&&$("#dlgBlad").open;if(openNu)vraagDicht("dicht");sluitBlaadje(id);if(!openNu)render();return}const g=e.target.closest("[data-blad]");if(g)toonFocus(g.dataset.blad)});
+$("#dlgBlad").addEventListener("close",()=>{const id=focusSluitId||focusId,reden=focusSluitReden,gen=focusSluitGeneratie;focusSluitId="";focusSluitReden="";focusSluitGeneratie=0;if(!gen||gen===focusGeneratie){focusId="";focusTonen=false}const act=document.activeElement,dlg=$("#dlgBlad");if(act&&dlg&&dlg.contains(act)&&(!gen||gen===focusGeneratie))act.blur();if(reden!=="archief"&&pasHerinnering(id))render()});
 $("#dlgBlad").addEventListener("click",e=>{const act=e.target.closest("[data-act]");if(!act||!focusId)return;const id=focusId,b=briefje(id);
-  if(act.dataset.act==="dicht"){focusId="";$("#dlgBlad").close();render();return}
-  if(act.dataset.act==="sluit"){sluitBlaadje(id);focusId="";$("#dlgBlad").close();render();return}
-  if(act.dataset.act==="archief"){archiveerFocus(id);$("#dlgBlad").close();render();return}
+  if(act.dataset.act==="dicht"){vraagDicht("dicht");return}
+  if(act.dataset.act==="sluit"){sluitBlaadje(id);vraagDicht("dicht");return}
+  if(act.dataset.act==="archief"){focusSluitId=id;focusSluitReden="archief";focusSluitGeneratie=focusGeneratie;archiveerFocus(id);focusTonen=false;if($("#dlgBlad").open)$("#dlgBlad").close();render();return}
   if(act.dataset.act==="plan"){if(b)zetPlanFocus(b,$("#bladPlanDatum").value,$("#bladPlanTijd").value);render();return}
   if(act.dataset.act==="stapel"){if(b)opStapel(b,$("#bladStapel").value);render();return}
   if(act.dataset.act==="bovenop"){if(b)bovenop(b);render();return}
