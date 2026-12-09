@@ -278,6 +278,246 @@ body.laag-verzekeren .groep-blok[data-laag="verzekeren"] { display: block; }
 .richting { margin-top: 4px; }
 .zandloper-grond { display: none; }
 .zandloper-grond svg { width: min(160px, 70%); height: auto; color: var(--hart); }
+
+.matrix { width: 100%; min-width: 0; }
+.matrix-blad {
+  position: relative;
+  background-color: #fbfcfe;
+  background-image: radial-gradient(#d5dde8 1.1px, transparent 1.2px);
+  background-size: 16px 16px;
+  border-radius: 4px;
+  color: #386088;
+}
+.matrix-veld { position: relative; padding: 22px 16px 18px; }
+.hoek-blad {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #386088;
+  opacity: .55;
+}
+.hoek-blad.hl { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+.hoek-blad.hr { top: 8px; right: 8px; border-left: 0; border-bottom: 0; }
+.hoek-blad.ol { bottom: 8px; left: 8px; border-right: 0; border-top: 0; }
+.hoek-blad.or { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
+.arm-boven, .arm-onder { display: flex; flex-direction: column; align-items: center; }
+.dubbel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: min(100%, 460px);
+  gap: 22px;
+  border: 2.5px solid #386088;
+  border-radius: 999px;
+  background: #fff;
+  padding: 8px 18px;
+  font-size: 14px;
+}
+.steel-staand {
+  width: 3px;
+  height: 34px;
+  background: #386088;
+  position: relative;
+}
+.steel-kort { height: 28px; }
+.arm-midden {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+.pil {
+  border: 2.5px solid #386088;
+  border-radius: 999px;
+  background: #fff;
+  color: #386088;
+  padding: 7px 12px;
+  font-size: 13.5px;
+  line-height: 1.15;
+  text-align: center;
+}
+.steel-liggend {
+  position: relative;
+  width: 28px;
+  height: 3px;
+  background: #386088;
+  flex: none;
+}
+.knoop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid #386088;
+  border-radius: 50%;
+  background: #fff;
+}
+.knoop::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #386088;
+}
+.bedrag {
+  position: absolute;
+  color: #386088;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.bedrag-pct { left: 0; bottom: calc(100% + 8px); transform: translateX(-80%); }
+.bedrag-pct::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 8px;
+  background: #386088;
+}
+.bedrag-euro { left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+.bedrag-euro::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 8px;
+  height: 2px;
+  background: #386088;
+}
+.ico {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #F8F0E0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.ico svg { width: 30px; height: 30px; display: block; }
+.ico-huis { left: 10px; top: 34%; }
+.ico-schip { right: 16px; top: 36px; }
+.ico-biljet { left: 18%; bottom: 10px; }
+.ico-reken { right: 8px; bottom: 18px; }
+.ico .bedrag { position: absolute; top: 4px; left: calc(100% + 8px); font-size: 12px; }
+.ico-schip .bedrag { left: auto; right: calc(100% + 8px); }
+.ico-huis .bedrag::before,
+.ico-schip .bedrag::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 10px;
+  height: 2px;
+  background: #386088;
+}
+.matrix-balk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  background: #386088;
+  color: #fff;
+  padding: 10px 12px;
+}
+.matrix-balk .veld {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  color: #386088;
+  border-radius: 3px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.matrix-balk input {
+  border: 0;
+  background: transparent;
+  width: 88px;
+  height: 22px;
+  padding: 0;
+  color: #111;
+}
+.matrix-balk .veld-datum input { width: 28px; text-align: center; }
+.matrix-balk .streep { color: #386088; }
+.logo-blauw {
+  position: relative;
+  margin-left: auto;
+  padding: 4px 12px;
+  font-weight: 750;
+  letter-spacing: .01em;
+}
+.logo-hoek {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#fff, #fff) left top / 8px 2px no-repeat,
+    linear-gradient(#fff, #fff) left top / 2px 8px no-repeat,
+    linear-gradient(#fff, #fff) right top / 8px 2px no-repeat,
+    linear-gradient(#fff, #fff) right top / 2px 8px no-repeat,
+    linear-gradient(#fff, #fff) left bottom / 8px 2px no-repeat,
+    linear-gradient(#fff, #fff) left bottom / 2px 8px no-repeat,
+    linear-gradient(#fff, #fff) right bottom / 8px 2px no-repeat,
+    linear-gradient(#fff, #fff) right bottom / 2px 8px no-repeat;
+}
+.leuze { font-size: 13px; }
+@media (max-width: 520px) {
+  .matrix-veld {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+    padding: 8px;
+  }
+  .hoek-blad { display: none; }
+  .ico {
+    position: static;
+    width: calc(50% - 8px);
+    height: auto;
+    background: transparent;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .ico svg {
+    width: 36px;
+    height: 36px;
+    background: #F8F0E0;
+    border-radius: 50%;
+    padding: 6px;
+    box-sizing: border-box;
+    flex: none;
+  }
+  .ico .bedrag,
+  .ico-schip .bedrag {
+    position: static;
+    left: auto;
+    right: auto;
+    top: auto;
+    transform: none;
+    font-size: 12px;
+  }
+  .ico-huis .bedrag::before,
+  .ico-schip .bedrag::before { display: none; }
+  .ico-huis, .ico-schip { order: 1; }
+  .arm-boven, .arm-midden, .arm-onder { order: 2; width: 100%; }
+  .ico-biljet, .ico-reken { order: 3; }
+  .dubbel { width: 100%; gap: 8px; padding: 6px 10px; font-size: 13px; }
+  .pil { font-size: 12px; padding: 5px 7px; }
+  .pil-midden,
+  .arm-midden .pil:last-child { white-space: normal; max-width: 6.2rem; }
+  .steel-liggend { width: 14px; }
+  .logo-blauw { margin-left: 0; }
+  .leuze { width: 100%; font-size: 13px; }
+}
 #rail-rest[hidden] { display: none !important; }
 
 .paneel {
@@ -364,6 +604,7 @@ body.laag-verzekeren .groep-blok[data-laag="verzekeren"] { display: block; }
     display: grid;
     grid-template-columns: minmax(220px, .95fr) minmax(240px, 1.2fr) minmax(200px, .9fr) minmax(230px, 1fr);
     grid-template-areas:
+      "matrix matrix matrix matrix"
       ".    aflos .   tax"
       "bank huis  pot tax"
       "verz geld  .   tax"
@@ -371,6 +612,7 @@ body.laag-verzekeren .groep-blok[data-laag="verzekeren"] { display: block; }
     gap: 10px 14px;
     align-items: stretch;
   }
+  .kaart.vol .matrix { grid-area: matrix; }
   .rail-aflos { grid-area: aflos; }
   .rail-heen { grid-area: huis; }
   .rail-ander { grid-area: pot; }
@@ -379,12 +621,12 @@ body.laag-verzekeren .groep-blok[data-laag="verzekeren"] { display: block; }
   .rail-verz { grid-area: verz; }
   .rail-binnen { grid-area: geld; }
   .rail-jur { grid-area: jur; }
-  .rail-rest { grid-column: 1 / -1; grid-row: 5; }
+  .rail-rest { grid-column: 1 / -1; grid-row: 6; }
   body.laag-hart .kaart.vol .zandloper-grond {
     display: grid;
     place-items: center;
     grid-column: 2 / 4;
-    grid-row: 1 / 4;
+    grid-row: 2 / 5;
     pointer-events: none;
     z-index: 0;
     opacity: .12;
@@ -488,6 +730,58 @@ body.laag-verzekeren .groep-blok[data-laag="verzekeren"] { display: block; }
   <main>
     <p class="inleiding" id="inleiding">Een paar lijnen. Hier komt je geld binnen. Hier gaat het heen. Ken je een halte niet, klik hem aan.</p>
     <div class="kaart kaal" id="kaart">
+      <section class="matrix hart-only" aria-label="Blauwdruk">
+        <div class="matrix-blad">
+          <div class="matrix-veld">
+            <span class="hoek-blad hl" aria-hidden="true"></span>
+            <span class="hoek-blad hr" aria-hidden="true"></span>
+            <span class="hoek-blad ol" aria-hidden="true"></span>
+            <span class="hoek-blad or" aria-hidden="true"></span>
+            <div class="ico ico-huis" aria-label="huis">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15 L16 5 L27 15 V27 H5 Z" fill="none" stroke="#FC7038" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 27 V19 H19 V27" fill="none" stroke="#FC7038" stroke-width="1.8"/></svg>
+              <span class="bedrag">€……….</span>
+            </div>
+            <div class="ico ico-schip" aria-label="schip">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 18 L16 8 H18 V18" fill="none" stroke="#FC7038" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 20 H28 L24 25 H8 Z" fill="none" stroke="#FC7038" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 28 Q11 25 16 28 T25 28" fill="none" stroke="#FC7038" stroke-width="1.8"/></svg>
+              <span class="bedrag">€……….</span>
+            </div>
+            <div class="ico ico-biljet" aria-label="bankbiljet">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="14" rx="2" fill="none" stroke="#FC7038" stroke-width="1.8"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="#FC7038" stroke-width="1.8"/></svg>
+            </div>
+            <div class="ico ico-reken" aria-label="rekenmachine">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="26" rx="2" fill="none" stroke="#FC7038" stroke-width="1.8"/><rect x="10" y="6" width="12" height="5" fill="none" stroke="#FC7038" stroke-width="1.6"/><path d="M11 15 H14 M18 15 H21 M11 19 H14 M18 19 H21 M11 23 H14 M18 23 H21" stroke="#FC7038" stroke-width="1.6"/></svg>
+            </div>
+            <div class="arm-boven">
+              <div class="dubbel">
+                <span>aflossing</span>
+                <span>toekomst</span>
+              </div>
+              <div class="steel-staand">
+                <span class="knoop"><span class="bedrag bedrag-euro">€……….</span></span>
+              </div>
+            </div>
+            <div class="arm-midden">
+              <span class="pil">hypotheek</span>
+              <span class="steel-liggend">
+                <span class="knoop"><span class="bedrag bedrag-pct">……… %</span></span>
+              </span>
+              <span class="pil pil-midden">lopende rekening</span>
+              <span class="steel-liggend"></span>
+              <span class="pil">voorlopige teruggaaf</span>
+            </div>
+            <div class="arm-onder">
+              <div class="steel-staand steel-kort"></div>
+              <span class="pil">inkomen</span>
+            </div>
+          </div>
+          <div class="matrix-balk">
+            <label class="veld veld-naam">Naam <input type="text" aria-label="Naam" autocomplete="off"></label>
+            <label class="veld veld-datum">Datum <input type="text" aria-label="Datum, eerste vak" autocomplete="off"> <span class="streep">-</span> <input type="text" aria-label="Datum, tweede vak" autocomplete="off"></label>
+            <div class="logo-blauw">blouwdruk<span class="logo-hoek" aria-hidden="true"></span></div>
+            <p class="leuze">jouw vermogen om te leven</p>
+          </div>
+        </div>
+      </section>
       <div class="boom">
         <section class="rail rail-basis rail-binnen" aria-label="Geld binnen">
           <p class="ond hart-only richting">Onderdeel 3 · Geldmaker</p>
