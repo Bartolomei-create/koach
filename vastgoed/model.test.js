@@ -93,6 +93,37 @@ ok(!/€|app\.box\.com|account\.box\.com/i.test(index + kaart), "pagina bevat ge
 ok(/vastgoed\/lennepstraat\.json/.test(kaart), "de pagina wijst naar het bestand in koach-data");
 ok(/koach\.sync/.test(kaart), "dezelfde sleutel als het bord");
 
+const notion = "https://www.notion.so/voorbeeld#blok-voorbeeld";
+eq(V.heleUrl(notion), notion, "het hekje van een Notion-blok blijft");
+ok(V.heleUrl(notion) !== "https://www.notion.so/voorbeeld", "niet ingekort tot de pagina");
+eq(V.heleUrl("  " + notion + "  "), notion, "spaties gaan eraf, het blok blijft");
+eq(V.linkVan({ status: "gekoppeld", url: notion }), notion, "gekoppelde link houdt het blok");
+const delen = V.delenVanTekst("Zie " + notion + ".");
+eq(delen[1], { soort: "link", tekst: notion, url: notion }, "url in tekst wordt een link met het blok");
+eq(delen[2].tekst, ".", "de punt hoort niet bij de link");
+eq(V.delenVanTekst("javascript:alert(1)")[0].soort, "tekst", "javascript in tekst is geen link");
+
+const metLinks = V.normBord({
+  objecten: [{ id: "o", naam: "P", adres: "", links: [{ label: "Beschrijving", url: notion, extra: 1 }] }],
+  eenheden: [{ id: "e", objectId: "o", naam: "Deel", links: [{ label: "Controleren", url: "" }] }]
+});
+eq(metLinks.objecten[0].links[0].url, notion, "links-veld houdt de hele url");
+eq(metLinks.objecten[0].links[0].extra, 1, "onbekend veld op een link blijft");
+eq(V.plaatVoor(metLinks, { soort: "object", id: "o" }).links[0].href, notion, "de kaart toont de hele link");
+eq(V.plaatVoor(metLinks, { soort: "eenheid", id: "e" }).links[0].href, "", "lege link is nog niet aanklikbaar");
+eq(vb.objecten[0].links[0].url, notion, "het lege voorbeeld wijst met een verzonnen blok");
+ok(vb.verwijzingen.every(v => v.url === ""), "voorbeeld-verwijzingen hebben nog geen documentadres");
+
+let st = V.naSluiten({ af: {}, herinnering: {} }, "o");
+eq(st.af, {}, "sluiten vinkt niet af");
+eq(st.herinnering, { o: true }, "sluiten van een kaartje dat niet af is, herinnert");
+st = V.vinkAf(st, "o");
+eq(st.af.o, true, "afvinken zet het vinkje");
+eq(st.herinnering, {}, "afvinken haalt de herinnering weg");
+eq(V.naSluiten(st, "o").herinnering, {}, "een afgevinkt kaartje krijgt geen nieuwe herinnering");
+st = V.haalAf(st, "o");
+eq(st.af, {}, "het vinkje gaat alleen weg als je het zelf weghaalt");
+
 const enkel = V.normBord({
   financiering: [{ id: "f", label: "Lening", objectIds: ["o1"], extra: 1 }],
   polis: [{ id: "p", label: "Polis", objectIds: ["o1"] }],

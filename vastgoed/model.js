@@ -29,6 +29,72 @@
     return x;
   }
   function datumOfLeeg(v) { const s = tekst(v); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ""; }
+  function heleUrl(v) {
+    const url = tekst(v).trim();
+    if (!/^https?:\/\//i.test(url)) return "";
+    if (/[\s<>"']/.test(url)) return "";
+    return url;
+  }
+  function delenVanTekst(s) {
+    const bron = tekst(s);
+    const re = /https?:\/\/[^\s<>"']+/gi;
+    const out = [];
+    let i = 0;
+    for (const m of bron.matchAll(re)) {
+      if (m.index > i) out.push({ soort: "tekst", tekst: bron.slice(i, m.index) });
+      const rauw = m[0];
+      const url = rauw.replace(/[.,);:]+$/, "");
+      const href = heleUrl(url);
+      if (href) {
+        out.push({ soort: "link", tekst: href, url: href });
+        if (rauw.length > url.length) out.push({ soort: "tekst", tekst: rauw.slice(url.length) });
+      } else out.push({ soort: "tekst", tekst: rauw });
+      i = m.index + rauw.length;
+    }
+    if (i < bron.length) out.push({ soort: "tekst", tekst: bron.slice(i) });
+    if (!out.length) out.push({ soort: "tekst", tekst: "" });
+    return out;
+  }
+  function normLinks(v) {
+    return lijst(v).filter(item => item && typeof item === "object" && !Array.isArray(item)).map(item => {
+      const x = kopie(item);
+      x.label = tekst(item.label);
+      x.url = tekst(item.url).trim();
+      return x;
+    });
+  }
+  function leesStaat(ruw) {
+    const s = ruw && typeof ruw === "object" && !Array.isArray(ruw) ? ruw : {};
+    const af = {};
+    const herinnering = {};
+    if (s.af && typeof s.af === "object" && !Array.isArray(s.af)) {
+      for (const k of Object.keys(s.af)) if (s.af[k]) af[k] = true;
+    }
+    if (s.herinnering && typeof s.herinnering === "object" && !Array.isArray(s.herinnering)) {
+      for (const k of Object.keys(s.herinnering)) if (s.herinnering[k]) herinnering[k] = true;
+    }
+    return { af, herinnering };
+  }
+  function naSluiten(staat, id) {
+    const s = leesStaat(staat);
+    const sleutel = tekst(id);
+    if (!sleutel || s.af[sleutel]) return s;
+    s.herinnering[sleutel] = true;
+    return s;
+  }
+  function vinkAf(staat, id) {
+    const s = leesStaat(staat);
+    const sleutel = tekst(id);
+    if (!sleutel) return s;
+    s.af[sleutel] = true;
+    delete s.herinnering[sleutel];
+    return s;
+  }
+  function haalAf(staat, id) {
+    const s = leesStaat(staat);
+    delete s.af[tekst(id)];
+    return s;
+  }
   function lijst(v) { return Array.isArray(v) ? v : []; }
   function lijstGedeeld(bron, meervoud, enkelvoud) {
     const bronLijst = Array.isArray(bron[meervoud]) ? bron[meervoud] : (Array.isArray(bron[enkelvoud]) ? bron[enkelvoud] : []);
@@ -41,6 +107,7 @@
     x.naam = tekst(x.naam);
     x.adres = tekst(x.adres);
     x.eenheden = lijst(o && o.eenheden).map(e => typeof e === "string" ? e : (e && typeof e === "object" ? tekst(e.id) : "")).filter(id => id !== "");
+    x.links = normLinks(o && o.links);
     return x;
   }
   function normEenheid(o) {
@@ -48,6 +115,7 @@
     x.id = tekst(x.id);
     x.objectId = tekst(x.objectId);
     x.naam = tekst(x.naam);
+    x.links = normLinks(o && o.links);
     return x;
   }
   function normVerwijzing(o) {
@@ -67,6 +135,7 @@
     x.id = tekst(x.id);
     x.label = tekst(x.label);
     x.objectIds = lijst(o && o.objectIds).map(tekst).filter(id => id !== "");
+    x.links = normLinks(o && o.links);
     return x;
   }
   function samenEenheden(embedded, los) {
@@ -100,10 +169,8 @@
   }
 
   function linkVan(v) {
-    const url = typeof v.url === "string" ? v.url.trim() : "";
     if (!v || v.status !== "gekoppeld") return "";
-    if (!/^https?:\/\//i.test(url)) return "";
-    return url;
+    return heleUrl(v.url);
   }
 
   function vindObject(bord, id) { return (bord.objecten || []).find(o => o.id === id) || null; }
@@ -127,6 +194,8 @@
       const e = eenheden.find(x => x.id === id);
       return e ? e.naam : id;
     };
+    const bronKaart = sel && sel.soort === "eenheid" ? eenheid : object;
+    const links = normLinks(bronKaart && bronKaart.links).map(l => ({ label: l.label, url: l.url, href: heleUrl(l.url) }));
     const gezien = new Set();
     const verwijzingen = [];
     for (const v of bord.verwijzingen || []) {
@@ -155,6 +224,7 @@
       adres: object ? object.adres : "",
       objectNaam: object ? object.naam : "",
       eenheden: sel && sel.soort === "object" ? eenheden : [],
+      links,
       verwijzingen,
       gedeeld: {
         financieringen: hoort(bord.financieringen),
@@ -164,5 +234,5 @@
     };
   }
 
-  return { LAGEN, LAAG_IDS, PLEKKEN, STATUSSEN, GEDEELD_LAAG, normBord, normObject, normEenheid, normVerwijzing, normGedeeld, linkVan, plaatVoor, vindObject, vindEenheid };
+  return { LAGEN, LAAG_IDS, PLEKKEN, STATUSSEN, GEDEELD_LAAG, normBord, normObject, normEenheid, normVerwijzing, normGedeeld, heleUrl, delenVanTekst, linkVan, plaatVoor, vindObject, vindEenheid, leesStaat, naSluiten, vinkAf, haalAf };
 });

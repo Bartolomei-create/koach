@@ -6,7 +6,11 @@
       "id": "obj-voorbeeldpand",
       "naam": "Voorbeeldpand",
       "adres": "Voorbeeldstraat 1",
-      "eenheden": ["enh-beneden", "enh-boven"]
+      "eenheden": ["enh-beneden", "enh-boven"],
+      "links": [
+        { "label": "Uitgebreide beschrijving", "url": "https://www.notion.so/voorbeeld#blok-voorbeeld" },
+        { "label": "Wat je nog moet controleren", "url": "" }
+      ]
     },
     {
       "id": "obj-tweede",
@@ -16,7 +20,7 @@
     }
   ],
   "eenheden": [
-    { "id": "enh-beneden", "objectId": "obj-voorbeeldpand", "naam": "Beneden" },
+    { "id": "enh-beneden", "objectId": "obj-voorbeeldpand", "naam": "Beneden", "links": [{ "label": "Beschrijving van deze eenheid", "url": "https://www.notion.so/voorbeeld-eenheid#blok-eenheid" }] },
     { "id": "enh-boven", "objectId": "obj-voorbeeldpand", "naam": "Boven" }
   ],
   "verwijzingen": [
@@ -86,7 +90,7 @@
       "id": "v-water",
       "doel": "obj-voorbeeldpand",
       "laag": "belastingen",
-      "label": "Waterschapsbelasting",
+      "label": "Waterschapsbelasting. Zie https://www.notion.so/voorbeeld#blok-controle",
       "plek": "map",
       "url": "",
       "bijgewerkt": "",

@@ -7,13 +7,30 @@
   const DATA_REPO = "Bartolomei-create/koach-data";
   const DATA_PAD = "vastgoed/lennepstraat.json";
   const DATA_TAK = "cursor/lennepstraat-vastgoed-414e";
+  const STAAT_SLEUTEL = "koach.vastgoed.kaart";
   let bord = null;
   let open = null;
   let voorbeeld = false;
   let bron = "leeg";
+  let staat = leesStaatOpslag();
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function leesStaatOpslag() {
+    try { return V.leesStaat(JSON.parse(localStorage.getItem(STAAT_SLEUTEL) || "null")); }
+    catch (e) { return V.leesStaat(null); }
+  }
+  function bewaarStaat() {
+    localStorage.setItem(STAAT_SLEUTEL, JSON.stringify(staat));
+  }
+  function htmlTekst(s) {
+    return V.delenVanTekst(s).map(d => d.soort === "link"
+      ? `<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.tekst)}</a>`
+      : esc(d.tekst)).join("");
+  }
+  function herinneringKlein(id) {
+    return staat.herinnering[id] ? `<span class="herinnering-klein">Herinnering: nog niet af</span>` : "";
   }
   function lagenAan() {
     return new Set([...lagenVak.querySelectorAll("input:checked")].map(i => i.dataset.laag));
@@ -38,17 +55,18 @@
       const aan = open && open.soort === "object" && open.id === o.id;
       const eenheidHtml = eenheden.length ? `<div class="eenheden">${eenheden.map(e => {
         const eAan = open && open.soort === "eenheid" && open.id === e.id;
-        return `<button type="button" class="eenheidkaart${eAan ? " on" : ""}" data-open="eenheid:${esc(e.id)}" aria-pressed="${eAan ? "true" : "false"}"><span class="lbl">Eenheid</span><span class="kaartnaam">${esc(e.naam)}</span></button>`;
+        return `<button type="button" class="eenheidkaart${eAan ? " on" : ""}" data-open="eenheid:${esc(e.id)}" aria-pressed="${eAan ? "true" : "false"}"><span class="lbl">Eenheid</span><span class="kaartnaam">${esc(e.naam)}</span>${herinneringKlein(e.id)}</button>`;
       }).join("")}</div>` : "";
-      return `<section class="groep"><button type="button" class="objectkaart${aan ? " on" : ""}" data-open="object:${esc(o.id)}" aria-pressed="${aan ? "true" : "false"}"><span class="kaartnaam">${esc(o.naam)}</span><span class="kaartadres">${esc(o.adres)}</span><span class="kaartmeta">${eenheden.length ? eenheden.length + (eenheden.length === 1 ? " eenheid" : " eenheden") : "geen eenheden"}</span></button>${eenheidHtml}</section>`;
+      const aantalLinks = (o.links || []).length;
+      return `<section class="groep"><button type="button" class="objectkaart${aan ? " on" : ""}" data-open="object:${esc(o.id)}" aria-pressed="${aan ? "true" : "false"}"><span class="kaartnaam">${esc(o.naam)}</span><span class="kaartadres">${esc(o.adres)}</span><span class="kaartmeta">${eenheden.length ? eenheden.length + (eenheden.length === 1 ? " eenheid" : " eenheden") : "geen eenheden"}${aantalLinks ? " · " + aantalLinks + (aantalLinks === 1 ? " link" : " links") : ""}</span>${herinneringKlein(o.id)}</button>${eenheidHtml}</section>`;
     }).join("")}</div>`;
   }
 
   function rijHtml(r) {
     const plek = V.PLEKKEN.includes(r.plek) ? r.plek : (r.plek || "—");
     const titel = r.href
-      ? `<a href="${esc(r.href)}" rel="noopener noreferrer">${esc(r.label)}</a>`
-      : `<span class="rijnaam">${esc(r.label)}</span>`;
+      ? `<a href="${esc(r.href)}" target="_blank" rel="noopener noreferrer">${esc(r.label)}</a>`
+      : htmlTekst(r.label);
     const datum = Object.prototype.hasOwnProperty.call(r, "datum")
       ? `<span class="meta">datum: ${r.datum ? esc(r.datum) : "nog leeg"}</span>`
       : "";
@@ -71,7 +89,7 @@
     if (!items.length) return "";
     const verzameling = soort === "financiering" ? "financieringen" : soort === "polis" ? "polissen" : "aanslagen";
     return items.map(g =>
-      `<div class="gedeeld" data-gedeeld="${esc(g.id)}" data-soort="${esc(soort)}"><p class="gedeeld-kop">Verwijzing naar ${esc(g.label)}</p><p class="meta">Staat één keer bij de ${esc(verzameling)}. Niet gekopieerd. Dekt: ${dektHtml(g)}</p></div>`
+      `<div class="gedeeld" data-gedeeld="${esc(g.id)}" data-soort="${esc(soort)}"><p class="gedeeld-kop">Verwijzing naar ${htmlTekst(g.label)}</p><p class="meta">Staat één keer bij de ${esc(verzameling)}. Niet gekopieerd. Dekt: ${dektHtml(g)}</p>${linksHtml(g.links, true)}</div>`
     ).join("");
   }
 
@@ -113,35 +131,67 @@
     const lagenTekst = aan.size
       ? blokken
       : `<p class="hint">Zet in de legenda een laag aan. Dan komen de regels en de links.</p>`;
-    return `<article class="plaat" id="plaat"><div class="plaatkop"><div><p class="lbl">${open.soort === "eenheid" ? "Eenheid" : "Pand"}</p><h2>${esc(plaat.titel)}</h2><p class="kaartadres">${sub}</p></div><button type="button" class="sluit" data-sluit>Sluit</button></div>${lagenTekst}<p class="noot">Op deze kaart staan geen documenten, alleen links. Een stuk vervangen is de link vervangen. Wijst de link naar een map, dan blijft die plek kloppen.</p></article>`;
+    const herinnering = staat.herinnering[open.id]
+      ? `<p class="herinnering">Herinnering. Dit kaartje is nog niet af. Het blijft staan tot je het afvinkt.</p>`
+      : "";
+    const af = !!staat.af[open.id];
+    return `<article class="plaat uitvergroot" id="plaat"><div class="plaatkop"><div><p class="lbl">${open.soort === "eenheid" ? "Eenheid" : "Pand"} · praatstuk</p><h2>${esc(plaat.titel)}</h2><p class="kaartadres">${sub}</p><p class="praat">Dit is het praatstuk.</p></div><button type="button" class="sluit" data-sluit>Sluit</button></div>${herinnering}<label class="afvink"><input type="checkbox" data-af ${af ? "checked" : ""}> Afvinken. Alleen jij vinkt af.</label>${linksHtml(plaat.links)}${lagenTekst}<p class="noot">Op deze kaart staan geen documenten, alleen links. Een stuk vervangen is de link vervangen. Wijst de link naar een map, dan blijft die plek kloppen. Een Notion-link houdt het blok achter het hekje.</p></article>`;
+  }
+
+  function linksHtml(links, compact) {
+    const lijst = (links || []).filter(l => l && (l.label || l.url));
+    if (!lijst.length) return "";
+    const items = lijst.map(l => {
+      const href = V.heleUrl(l.url || l.href || "");
+      const naam = l.label || href || "Link";
+      if (!href) return `<li class="kaartlink"><span class="rijnaam">${htmlTekst(naam)}</span> <span class="status">nog leeg</span></li>`;
+      return `<li class="kaartlink"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(l.label || href)}</a>${compact ? "" : `<p class="meta">${esc(href)}</p>`}</li>`;
+    }).join("");
+    return `<section class="kaartlinks"><h3>Links</h3><ul>${items}</ul></section>`;
   }
 
   function teken() {
     const banner = voorbeeld
       ? `<p class="banner">Leeg voorbeeld. Geen echt pand, geen huur, geen bedrag, geen document. De plek is nog onbekend. <a href="./">Terug naar het lege sjabloon</a></p>`
       : "";
+    werk.classList.toggle("praat", !!open);
     werk.innerHTML = banner + kaartenHtml() + (bord.objecten.length ? plaatHtml() : "");
   }
 
   function kies(openSleutel) {
     const [soort, id] = openSleutel.split(":");
     if (soort !== "object" && soort !== "eenheid") return;
+    if (open && open.soort === soort && open.id === id) return;
+    if (open) staat = V.naSluiten(staat, open.id);
     open = { soort, id };
+    bewaarStaat();
     teken();
     const plaat = document.getElementById("plaat");
     if (plaat) plaat.scrollIntoView({ block: "nearest" });
   }
+  function sluit() {
+    if (!open) return;
+    staat = V.naSluiten(staat, open.id);
+    open = null;
+    bewaarStaat();
+    teken();
+  }
 
   lagenVak.addEventListener("change", teken);
   werk.addEventListener("click", e => {
-    const sluit = e.target.closest("[data-sluit]");
-    if (sluit) { open = null; teken(); return; }
+    if (e.target.closest("[data-sluit]")) { sluit(); return; }
     const knop = e.target.closest("[data-open]");
     if (!knop || !werk.contains(knop)) return;
     kies(knop.dataset.open);
   });
+  werk.addEventListener("change", e => {
+    if (!e.target.matches("[data-af]") || !open) return;
+    staat = e.target.checked ? V.vinkAf(staat, open.id) : V.haalAf(staat, open.id);
+    bewaarStaat();
+    teken();
+  });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && open) { open = null; teken(); }
+    if (e.key === "Escape" && open) sluit();
   });
 
   function leesKoppeling() {

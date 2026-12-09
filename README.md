@@ -18,6 +18,10 @@ De legenda zet lagen aan en uit: contracten en huur, belastingen, verzekering, f
 
 Staat het bord gekoppeld, dan leest deze pagina het vastgoedbestand uit dezelfde koach-data, met dezelfde sleutel als `board.json`. De sleutel blijft op dit apparaat. De inhoud komt niet in deze repository.
 
+Een kaart heeft zelf links, in dezelfde vorm als op het bord: een naam en een adres. Een adres dat in een tekst staat, wordt een link. Een link naar een Notion-tabblad of een sectie houdt het blok achter het hekje. Dat wordt niet ingekort tot alleen de pagina.
+
+Een klik vergroot de kaart. Dat is het praatstuk van dat moment. Sluit je een kaart die nog niet af is, dan komt er een herinnering op het bord, en die staat er weer als je de kaart de volgende keer opent. Alleen jij vinkt af. Dat vinkje blijft op dit apparaat.
+
 Open de map via een webserver op deze computer, bijvoorbeeld vanuit de repository:
 
 ```

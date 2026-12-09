@@ -173,6 +173,37 @@ a { text-underline-offset: 2px; }
   text-underline-offset: 2px;
 }
 .noot { margin-top: 4px; }
+.herinnering, .herinnering-klein {
+  color: var(--ink);
+  background: #F3F2EF;
+  border-left: 3px solid var(--ink);
+}
+.herinnering { padding: 8px 10px; margin: 0 0 10px; }
+.herinnering-klein {
+  display: block;
+  margin-top: 6px;
+  padding: 3px 6px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.afvink {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 14px;
+  font-weight: 650;
+}
+.afvink input { width: 18px; height: 18px; accent-color: #111; }
+.praat { margin-top: 4px; font-weight: 650; }
+.kaartlinks { margin: 0 0 14px; }
+.kaartlinks h3 { font-size: 15px; margin: 0 0 6px; }
+.kaartlinks ul { list-style: none; margin: 0; padding: 0; }
+.kaartlink { padding: 6px 0; border-top: 1px solid var(--line2); }
+.kaartlink a { font-weight: 700; word-break: break-word; }
+.plaat.uitvergroot { border-color: #111; border-width: 2px; }
+.plaat.uitvergroot h2 { font-size: 28px; }
+.werk.praat .objectkaart:not(.on),
+.werk.praat .eenheidkaart:not(.on) { opacity: .55; }
 .laag input:focus-visible, .objectkaart:focus-visible, .eenheidkaart:focus-visible,
 .sluit:focus-visible, .tekstknop:focus-visible, a:focus-visible {
   outline: 2px solid var(--ink);
