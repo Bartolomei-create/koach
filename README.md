@@ -2,6 +2,35 @@
 
 Koach is het bord. In deze repository staat alleen de pagina. Geen gegevens.
 
+Bovenaan staan twee knoppen, ook als het scherm smal is.
+
+**Memento & skelet** opent een blad. Bovenaan een knop naar het Memento. Daaronder I GroBot als aanspreekpunt, en daarna de onderdelen, van boven naar beneden, elk uit te klappen. Tekst en links komen uit `board.json` in koach-data, de velden `memento` en `skelet`. Staan die er niet, dan werkt de Memento-knop nog en blijft de rest leeg. Een veld dat dit bord niet kent, blijft bij het bewaren staan. `?voorbeeld=1` toont verzonnen namen en voorbeeldlinks. Die worden niet opgeslagen.
+
+**+ Kaartje** (uit chat) zet direct een kaartje op het bord: titel, korte notitie, lijn, een optionele link en een optionele herinneringsdatum. Lokaal, en via de bestaande koppeling ook in `board.json`. Alleen Bart vinkt af. Niets wordt verwijderd.
+
+De vorm, met verzonnen inhoud:
+
+```json
+{
+  "memento": { "titel": "GroBot Memento — lees dit eerst", "url": "https://example.com/memento" },
+  "skelet": {
+    "aanspreekpunt": { "naam": "I GroBot", "rol": "Aanspreekpunt", "tekst": "Eerst het Memento.", "url": "" },
+    "onderdelen": [
+      {
+        "naam": "Voorbeeldonderdeel",
+        "tekst": "Korte zin. Geen klant.",
+        "links": [
+          { "label": "Mastertekst", "url": "https://example.com/mastertekst" },
+          { "label": "Huisstijl", "url": "https://example.com/huisstijl" },
+          { "label": "Look & feel", "url": "https://example.com/look" },
+          { "label": "Kernpagina", "url": "https://example.com/kern" }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Vastgoed
 
 De map `vastgoed` is het bord met objectkaarten.
