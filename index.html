@@ -36,7 +36,9 @@ svg.i{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff;color:var(--soft)}
 
 /* topbar */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;height:52px;padding:0 18px;background:var(--ink);color:#fff}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;min-height:52px;height:52px;padding:0 18px;background:var(--ink);color:#fff}
+.toprij{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+.topacties{display:flex;align-items:center;gap:8px;flex:none}
 .logo{font-weight:800;font-size:17px;letter-spacing:.14em}
 .top .who{font-size:13px;color:#BDBDB8}
 .sync{white-space:nowrap;max-width:46vw;overflow:hidden;display:inline-flex;align-items:center;gap:7px;border:1px solid #3A3A3A;border-radius:999px;padding:4px 10px;font-size:12px;color:#D6D6D2;background:transparent}
@@ -50,6 +52,11 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
 .top .tb.hl{background:#fff;color:var(--ink)}
 .top .tb .n{font-family:var(--mono);font-size:11px;background:#E5484D;color:#fff;border-radius:999px;padding:0 6px;min-width:18px;text-align:center}
 .top .tb .n.z{display:none}
+.top .tb.actie{background:#fff;color:var(--ink);min-height:36px;flex-shrink:0}
+.top .tb.actie:hover{background:#F3F2EF}
+.top .tb.actie .sub{margin-left:6px;font-weight:500;color:#6B6B68;font-size:12px}
+.top .tb.actie.hl{box-shadow:inset 0 0 0 2px #111}
+.top .tb{flex-shrink:0}
 
 /* metro */
 .metro{background:var(--paper);border-bottom:1px solid var(--line);padding:10px 18px 12px}
@@ -109,11 +116,12 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
 .leegtxt{font-size:12.5px;color:var(--mute);padding:4px 0}
 
 /* bord */
-.bordh{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.bordh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 12px}
 .bordh h1{font-size:20px;letter-spacing:-.01em;margin:0}
 .bordh .stats{font-size:12.5px;color:var(--soft)}
 .bordh .sp{flex:1}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.seg[hidden]{display:none!important}
 .seg button{border:0;background:transparent;padding:5px 10px;font-size:12px;font-weight:600;color:var(--soft)}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--ink);color:#fff}
@@ -470,11 +478,46 @@ dialog.bladfocus .bladsync.warn i{background:#E3B341}
 dialog.bladfocus .bladsync.err i{background:#E5484D}
 dialog.bladfocus .meta{color:var(--soft);font-size:12.5px;margin:0 0 10px}
 
+/* memento, skelet, kaartje uit de chat */
+dialog.vel .fld input,dialog.vel .fld textarea,dialog.vel .fld select{min-height:44px;font-size:16px}
+dialog.vel .btn{min-height:44px}
+dialog.vel .mementoknop{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:12px 14px;border-radius:8px;background:#111;color:#fff;font-weight:700;text-decoration:none;line-height:1.3}
+dialog.vel .mementoknop:hover{background:#2B2B2B}
+dialog.vel .skeletinleiding,dialog.vel .skeletvb{margin:10px 0}
+dialog.vel .aanspreek{background:#fff;border:1px solid var(--line);border-left:4px solid #111;border-radius:8px;padding:12px 14px;margin:0 0 12px}
+dialog.vel .aanspreek h3{margin:2px 0 6px;font-size:18px;line-height:1.25}
+dialog.vel .aanspreek p{margin:0 0 8px}
+dialog.vel .skeletdeel{background:#fff;border:1px solid var(--line);border-left:4px solid var(--c,#111);border-radius:8px;margin:0 0 8px}
+dialog.vel .skeletdeel summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;font-weight:700}
+dialog.vel .skeletdeel summary span{flex:1;min-width:0}
+dialog.vel .skeletdeel summary small{font-weight:500;color:var(--soft);font-size:12px;white-space:nowrap}
+dialog.vel .skeletdeel .lichaam{padding:0 12px 12px}
+dialog.vel .skeletdeel .lichaam p{margin:0 0 8px}
+dialog.vel .skeletlinks{display:flex;flex-direction:column;gap:8px}
+dialog.vel .skeletlinks a,dialog.vel .aanspreek a.skeletlink{display:flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;background:#F6F5F2;border:1px solid var(--line);color:#111;font-weight:650;text-decoration:none}
+dialog.vel .skeletlinks a:hover,dialog.vel .aanspreek a.skeletlink:hover{border-color:#111}
+dialog.vel .skeletlinks span{color:var(--ink2);font-size:13px}
+.pi.vers,.bi.vers,.tp.vers{box-shadow:0 0 0 2px #111}
+@media (max-width:1100px){
+  .top{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:8px;row-gap:8px}
+  .toprij,.topacties{flex:1 1 100%}
+  .topacties .tb{flex:1;justify-content:center;text-align:center}
+  .top .topacties .tb.actie{flex-direction:column;gap:0;line-height:1.15;white-space:normal;min-height:44px;align-items:center}
+  .top .tb.actie .sub{display:block;margin:0;font-size:11px}
+}
+@media (max-width:760px){
+  dialog.vel[open]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;display:flex;flex-direction:column}
+  dialog.vel .db{flex:1 1 auto;min-height:0;max-height:none}
+  dialog.vel .df{flex:none}
+  .bordh .stats{flex:1 1 100%}
+  .bordh #btnBoven{margin-left:auto}
+}
+
 /* responsive */
 @media (max-width:1180px){.layout{grid-template-columns:300px minmax(0,1fr)}.colR{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}}
 @media (max-width:760px){
   .layout{grid-template-columns:minmax(0,1fr)}.colL{border-right:0;border-bottom:1px solid var(--line)}
-  .top{gap:6px;padding:0 10px}.top .who,.top .tb .tx,.kort{display:none!important}.sync{font-size:11px;padding:3px 8px}.logo{font-size:15px;letter-spacing:.1em}.pad textarea{min-height:120px}
+  .top{gap:6px;padding:8px 10px;align-items:stretch}.toprij{gap:6px}.top .who,.top .tb .tx,.kort{display:none!important}.sync{font-size:11px;padding:3px 8px;max-width:32vw}.logo{font-size:15px;letter-spacing:.1em}.pad textarea{min-height:120px}
   .metro{padding:8px 10px}.lines{display:flex;overflow-x:auto;gap:4px 14px;padding-bottom:4px}.ln{min-width:210px}
   .metro .mh .hint{display:none}
   .col{padding:12px}
@@ -506,14 +549,20 @@ dialog.bladfocus .meta{color:var(--soft);font-size:12.5px;margin:0 0 10px}
 </svg>
 
 <header class="top">
-  <span class="logo">KOACH</span>
-  <span class="who" id="who">Bord</span>
-  <button class="sync" id="sync" title="Synchronisatie"><span class="dot"></span><span id="syncTxt">Niet gekoppeld</span></button>
-  <span class="sp"></span>
-  <button class="tb" id="tbNieuw" title="Wat GroBot of een bot op je bord heeft gezet"><svg class="i"><use href="#i-bot"/></svg><span class="tx">Nieuw</span><span class="n z" id="nNieuw">0</span></button>
-  <button class="tb" id="tbKompas"><svg class="i"><use href="#i-comp"/></svg><span class="tx">Kompas</span></button>
-  <button class="tb" id="tbLive" type="button" title="Live, links naast de chat">Live</button>
-  <button class="tb" id="tbInst" title="Instellingen"><svg class="i"><use href="#i-gear"/></svg><span class="tx">Instellingen</span></button>
+  <div class="toprij">
+    <span class="logo">KOACH</span>
+    <span class="who" id="who">Bord</span>
+    <button class="sync" id="sync" title="Synchronisatie"><span class="dot"></span><span id="syncTxt">Niet gekoppeld</span></button>
+    <span class="sp"></span>
+    <button class="tb" id="tbNieuw" title="Wat GroBot of een bot op je bord heeft gezet"><svg class="i"><use href="#i-bot"/></svg><span class="tx">Nieuw</span><span class="n z" id="nNieuw">0</span></button>
+    <button class="tb" id="tbKompas"><svg class="i"><use href="#i-comp"/></svg><span class="tx">Kompas</span></button>
+    <button class="tb" id="tbLive" type="button" title="Live, links naast de chat">Live</button>
+    <button class="tb" id="tbInst" title="Instellingen"><svg class="i"><use href="#i-gear"/></svg><span class="tx">Instellingen</span></button>
+  </div>
+  <div class="topacties">
+    <button class="tb actie" id="tbSkelet" type="button" title="Memento en het informatie-skelet">Memento &amp; Skelet</button>
+    <button class="tb actie" id="tbKaartje" type="button" title="Uit chat, direct een kaartje op het bord">+ Kaartje<span class="sub">uit chat</span></button>
+  </div>
 </header>
 <div id="melding" class="melding" hidden role="status"></div>
 <div id="bladbalk" class="bladbalk" hidden aria-label="Open blaadjes"></div>
@@ -657,6 +706,25 @@ dialog.bladfocus .meta{color:var(--soft);font-size:12.5px;margin:0 0 10px}
   <div class="df"><button class="btn" data-close>Sluiten</button></div>
 </dialog>
 
+<dialog id="dlgSkelet" class="vel" aria-label="Memento en skelet">
+  <div class="dh"><h2>Memento &amp; skelet</h2><button class="iconbtn" data-close aria-label="Sluiten"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db" id="skeletLijst"></div>
+</dialog>
+
+<dialog id="dlgKaart" class="vel" aria-label="Uit chat, een kaartje">
+  <div class="dh"><h2>Uit chat → kaartje</h2><button class="iconbtn" data-close aria-label="Sluiten"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <p class="hint" style="margin-top:0">Plak een stukje uit de chat. Het kaartje komt op het bord. Alleen jij vinkt af. Niets wordt verwijderd.</p>
+    <div class="fld"><label for="ukTitel">Titel</label><input id="ukTitel" maxlength="200" placeholder="Korte titel" autocomplete="off"></div>
+    <div class="fld"><label for="ukNotitie">Notitie</label><textarea id="ukNotitie" maxlength="4000" placeholder="Plak hier een stukje uit de chat."></textarea></div>
+    <div class="fld"><label for="ukLijn">Lijn</label><select id="ukLijn"></select></div>
+    <div class="fld"><label for="ukLink">Link <span class="hint">optioneel</span></label><input id="ukLink" type="url" inputmode="url" placeholder="https://" autocomplete="off"></div>
+    <div class="fld"><label for="ukDatum">Herinneringsdatum <span class="hint">optioneel</span></label><input id="ukDatum" type="date"></div>
+    <p class="hint">De datum komt op het kaartje, net als Plan. Er gaat geen alarm af en er komt niets vanzelf in een agenda.</p>
+  </div>
+  <div class="df"><button class="btn" type="button" data-close>Sluiten</button><button class="btn pri" type="button" id="ukBewaar">Zet op het bord</button></div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
@@ -701,6 +769,9 @@ const isZelf=b=>!b||/^zelf$/i.test(b.trim());
    briefje.links: [{label, url}] — de url blijft zoals hij is, inclusief een Notion-hekje (#blok-id)
    briefje.herinnering: {tekst, op} als Bart een onaf uitvergroot kaartje sluit. Alleen Bart vinkt af.
    briefje.blok: null of {geschatMin, werkelijkMin, alarmMin} — alleen onthouden, geen alarm
+   memento: optioneel {titel, url, …}. Ontbreekt de url, dan de vaste Memento-link. Andere velden blijven.
+   skelet: optioneel {aanspreekpunt:{naam,rol,tekst,url,…}, onderdelen:[{naam,tekst,kleur,links:[{label,url,…}], …}], …}
+   Ontbreekt skelet, dan blijft het blad leeg. ?voorbeeld=1 toont verzonnen namen en bewaart die niet.
    instellingen.actiefOnderwerp: id van het onderwerp in de focus */
 function isPlain(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
 // Nieuwere versie wint gedeelde velden. Een veld dat alleen op de andere versie staat, blijft.
@@ -742,6 +813,10 @@ function normBlaadje(b){const src=isPlain(b)?b:{};const x=Object.assign({},src);
   if(x.archief!=null&&typeof x.archief!=="boolean")x.archief=!!x.archief;
   x.geopendOp=+x.geopendOp||0;x.bijgewerkt=+x.bijgewerkt||x.geopendOp||0;if(!x.open&&x.geslotenOp==null)x.geslotenOp=x.bijgewerkt;if(x.open)x.geslotenOp=null;
   if(!x.id)x.id="bl-"+hsh(x.onderwerpId+"|"+x.geopendOp);return x}
+function normMemento(m){const x=Object.assign({},m);if(typeof x.titel==="string")x.titel=x.titel.slice(0,200);if(typeof x.url==="string")x.url=x.url.slice(0,2000);return x}
+function normSkeletLink(it){if(!isPlain(it))return it;const x=Object.assign({},it);if(typeof x.label==="string")x.label=x.label.slice(0,160);if(typeof x.url==="string")x.url=x.url.slice(0,2000);return x}
+function normSkeletBlok(d){if(!isPlain(d))return d;const x=Object.assign({},d);if(typeof x.naam==="string")x.naam=x.naam.slice(0,160);if(typeof x.rol==="string")x.rol=x.rol.slice(0,80);if(typeof x.tekst==="string")x.tekst=x.tekst.slice(0,1000);if(typeof x.url==="string")x.url=x.url.slice(0,2000);if(Array.isArray(x.links))x.links=x.links.map(normSkeletLink);return x}
+function normSkelet(s){const x=Object.assign({},s);if(isPlain(x.aanspreekpunt))x.aanspreekpunt=normSkeletBlok(x.aanspreekpunt);if(Array.isArray(x.onderdelen))x.onderdelen=x.onderdelen.map(normSkeletBlok);return x}
 function leeg(){return{schema:"koach/4",instellingen:{naam:"",ritme:3,periode:"dag",toon:2,rol:"wortel",weergave:"alles",eigenaren:{},actiefOnderwerp:"",bijgewerkt:0},lijnen:standaardLijnen(),briefjes:[],planning:{},kompas:[],cirqllAfgevinkt:{},geheugen:[],blaadjes:[]}}
 function hsh(s){let h=5381;for(const c of String(s))h=(h*33+c.charCodeAt(0))>>>0;return h.toString(36)}
 // Standaardwaarden zijn vast (geen tijd of toeval), zodat twee apparaten exact hetzelfde bestand maken.
@@ -776,6 +851,8 @@ function norm(x){
   s.geheugen.sort((a,c)=>(a.gemaakt-c.gemaakt)||(a.id<c.id?-1:1));
   s.blaadjes.sort((a,c)=>(a.geopendOp-c.geopendOp)||(a.id<c.id?-1:1));
   if(typeof s.instellingen.actiefOnderwerp!=="string")s.instellingen.actiefOnderwerp="";
+  if(isPlain(x.memento))s.memento=normMemento(x.memento);
+  if(isPlain(x.skelet))s.skelet=normSkelet(x.skelet);
   if(x&&typeof x==="object"&&!Array.isArray(x))for(const k of Object.keys(x))if(!Object.prototype.hasOwnProperty.call(s,k))s[k]=x[k];
   return s;
 }
@@ -1126,7 +1203,7 @@ function renderBots(){const m=new Map();for(const l of actieveLijnen()){if(isZel
 function render(forceer){if(sleepActief()||bezigMetTypen()){render.uitgesteld=true;return}render.uitgesteld=false;void forceer;
   $("#who").textContent=(isLive()?"Live":"Bord")+(I().naam?" van "+I().naam:"");
   leesScherm();renderLijnen();renderBord();renderLos();renderNieuw();renderPlan();renderKmini();renderBots();renderMelding();renderBladbalk();renderLive();renderFocus()}
-function bezigMetTypen(){const a=document.activeElement;return !!(a&&a.matches(".tl,.pi input[type=time],.pi input[type=date],.wordt,[data-add],.task input[type=time],.task input[type=date],.bi input[type=time],.bi input[type=date],.bkWerk,.bkGeschat,.bkAlarm,#liveTekst,#liveBesluit,#liveDatum,#liveKies,#liveDoor,#bladTitel,#bladKern,#bladAanv,#bladAanvDatum,#bladPlanDatum,#bladPlanTijd,#bladStapel"))}
+function bezigMetTypen(){const a=document.activeElement;return !!(a&&a.matches(".tl,.pi input[type=time],.pi input[type=date],.wordt,[data-add],.task input[type=time],.task input[type=date],.bi input[type=time],.bi input[type=date],.bkWerk,.bkGeschat,.bkAlarm,#liveTekst,#liveBesluit,#liveDatum,#liveKies,#liveDoor,#bladTitel,#bladKern,#bladAanv,#bladAanvDatum,#bladPlanDatum,#bladPlanTijd,#bladStapel,#ukTitel,#ukNotitie,#ukLijn,#ukLink,#ukDatum"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(render.uitgesteld&&!bezigMetTypen()&&!sleepActief())render()},0));
 
 /* ============ Interactie op het bord en in de bakken ============ */
@@ -1650,9 +1727,71 @@ $("#live").addEventListener("click",e=>{const w=e.target.closest("[data-wie]");i
 $("#live").addEventListener("change",e=>{if(e.target.id==="liveKies"&&e.target.value){const m=openBlaadje(e.target.value);render(true);if(m)toast(m);return}if(e.target.id==="liveDoor"){zetBlaadjeDoor(I().actiefOnderwerp,e.target.value);render(true)}});
 $("#live").addEventListener("focusout",e=>{if(e.target.id==="liveTekst")bewaarBlaadjeTekst(I().actiefOnderwerp,e.target.value)});
 
+/* ============ Memento, skelet, kaartje uit de chat ============ */
+const MEMENTO_URL="https://app.notion.com/p/4215473950e881f09859de226648ecc9";
+const MEMENTO_TITEL="GroBot Memento — lees dit eerst";
+const SKELET_KLEUR=["#3D5A80","#4C956C","#A23B72","#F18F01","#0E7C86"];
+// Alleen voor ?voorbeeld=1. Verzonnen namen, example.com. Wordt niet in board.json gezet.
+const VOORBEELD_SKELET={aanspreekpunt:{naam:"I GroBot",rol:"Aanspreekpunt",tekst:"Eerst het Memento. Daarna het onderdeel waar het over gaat.",url:""},onderdelen:[
+  {naam:"Noorderlicht",tekst:"Verzonnen onderdeel. Geen klant en geen stuk.",links:[{label:"Mastertekst",url:"https://example.com/noorderlicht/mastertekst"},{label:"Huisstijl",url:"https://example.com/noorderlicht/huisstijl"},{label:"Look & feel",url:"https://example.com/noorderlicht/look"},{label:"Kernpagina",url:"https://example.com/noorderlicht/kern"}]},
+  {naam:"Zuidkaai",tekst:"Nog een verzonnen onderdeel.",links:[{label:"Mastertekst",url:"https://example.com/zuidkaai/mastertekst"},{label:"Huisstijl",url:"https://example.com/zuidkaai/huisstijl"},{label:"Look & feel",url:"https://example.com/zuidkaai/look"},{label:"Kernpagina",url:"https://example.com/zuidkaai/kern"}]},
+  {naam:"Het Atelier",tekst:"",links:[{label:"Mastertekst",url:"https://example.com/atelier/mastertekst"},{label:"Huisstijl",url:"https://example.com/atelier/huisstijl"},{label:"Kernpagina",url:"https://example.com/atelier/kern"}]},
+  {naam:"Seinpost",tekst:"",links:[{label:"Mastertekst",url:"https://example.com/seinpost/mastertekst"},{label:"Look & feel",url:"https://example.com/seinpost/look"},{label:"Kernpagina",url:"https://example.com/seinpost/kern"}]},
+  {naam:"Thuis",tekst:"Persoonlijk, ook verzonnen.",links:[{label:"Kernpagina",url:"https://example.com/thuis/kern"}]}
+]};
+function voorbeeldAan(){try{return new URLSearchParams(location.search).get("voorbeeld")==="1"}catch(e){return false}}
+function hexKleur(v){return typeof v==="string"&&/^#[0-9a-fA-F]{6}$/.test(v)?v:""}
+function leesMemento(){const m=isPlain(S.memento)?S.memento:{};const titel=(typeof m.titel==="string"&&m.titel.trim())?m.titel.trim():MEMENTO_TITEL;return{titel,url:httpsUrl(m.url)||MEMENTO_URL}}
+function skeletBron(){if(isPlain(S.skelet))return{bron:S.skelet,voorbeeld:false};if(voorbeeldAan())return{bron:VOORBEELD_SKELET,voorbeeld:true};return{bron:null,voorbeeld:false}}
+function blokUit(d){if(!isPlain(d))return null;return{naam:typeof d.naam==="string"?d.naam.trim():"",rol:typeof d.rol==="string"?d.rol.trim():"",tekst:typeof d.tekst==="string"?d.tekst.trim():"",url:httpsUrl(d.url),kleur:hexKleur(d.kleur),links:Array.isArray(d.links)?d.links.filter(isPlain):[]}}
+function skeletLinkHtml(it){const url=httpsUrl(it.url);const label=(typeof it.label==="string"&&it.label.trim())?it.label.trim():(url?"Link":"");if(!label)return"";if(url)return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;return `<span>${esc(label)}</span>`}
+function renderSkelet(){const box=$("#skeletLijst");if(!box)return;const mem=leesMemento();const {bron,voorbeeld}=skeletBron();
+  const apRaw=bron&&isPlain(bron.aanspreekpunt)?blokUit(bron.aanspreekpunt):null;
+  const ap=apRaw&&(apRaw.naam||apRaw.tekst||apRaw.url)?apRaw:{naam:"I GroBot",rol:"Aanspreekpunt",tekst:bron?"":"Eerst het Memento. De onderdelen komen uit board.json, veld skelet. Zolang dat veld er niet is, blijft het hier leeg.",url:"",kleur:"",links:[]};
+  if(!ap.naam)ap.naam="I GroBot";if(!ap.rol)ap.rol="Aanspreekpunt";
+  const delen=(bron&&Array.isArray(bron.onderdelen)?bron.onderdelen:[]).map(blokUit).filter(d=>d&&d.naam);
+  const apLink=ap.url?`<a class="skeletlink" href="${esc(ap.url)}" target="_blank" rel="noopener noreferrer">Open ${esc(ap.naam)}</a>`:"";
+  box.innerHTML=`<a class="mementoknop" href="${esc(mem.url)}" target="_blank" rel="noopener noreferrer">${esc(mem.titel)}</a>
+    ${voorbeeld?`<p class="hint skeletvb">Voorbeeld met verzonnen namen. Dit wordt niet opgeslagen.</p>`:""}
+    <p class="hint skeletinleiding">Van boven naar beneden. Eerst het Memento, dan het aanspreekpunt, daarna elk onderdeel.</p>
+    <article class="aanspreek"><span class="lbl">${esc(ap.rol)}</span><h3>${esc(ap.naam)}</h3>${ap.tekst?`<p>${esc(ap.tekst)}</p>`:""}${apLink}</article>
+    ${delen.map((d,i)=>{const links=d.links.map(skeletLinkHtml).filter(Boolean);const kleur=d.kleur||SKELET_KLEUR[i%SKELET_KLEUR.length];
+      return `<details class="skeletdeel" style="--c:${esc(kleur)}"${i===0?" open":""}><summary><span>${esc(d.naam)}</span><small>${links.length?links.length+(links.length===1?" link":" links"):"geen links"}</small></summary><div class="lichaam">${d.tekst?`<p>${esc(d.tekst)}</p>`:""}${links.length?`<div class="skeletlinks">${links.join("")}</div>`:`<p class="hint">Nog geen links.</p>`}</div></details>`}).join("")}
+    ${delen.length?"":`<p class="hint">Nog geen onderdelen. Een bot zet ze in het veld skelet in board.json. Deze pagina zet er zelf niets in.</p>`}`}
+function openSkelet(){renderSkelet();const d=$("#dlgSkelet");if(d&&!d.open)d.showModal();const b=$("#tbSkelet");if(b)b.classList.add("hl")}
+function linkLabel(url){const soort=bronNaam(soortVanUrl(url));if(soort)return soort;try{return new URL(url).hostname.replace(/^www\./,"")}catch(e){return"Link"}}
+function maakUitChat(inv){inv=inv||{};const tekst=String(inv.titel||"").trim();if(!tekst)return null;const t=now();
+  const toelichting=String(inv.notitie||"").replace(/\r\n/g,"\n").trim().slice(0,4000);
+  const lijn=inv.lijn&&lijnVan(inv.lijn)&&!lijnVan(inv.lijn).archief?inv.lijn:"";
+  const url=httpsUrl(inv.link);const datum=/^\d{4}-\d{2}-\d{2}$/.test(inv.datum||"")?inv.datum:"";
+  const basis={id:uid(),tekst,toelichting,lijn,soort:kiesSoort(tekst),bron:"chat",nieuw:false,gemaakt:t,bijgewerkt:t,plan:datum?{date:datum,time:"09:00",dur:30}:null};
+  if(url)basis.links=[{label:linkLabel(url),url}];
+  const b=normBriefje(basis);S.briefjes.push(b);if(lijn&&isBak(b)){bakOpen.add(lijn);bewaarBakOpen()}save();return b}
+function openKaartje(){const sel=$("#ukLijn");if(sel){const huidig=sel.value;sel.innerHTML=lijnOpties(huidig,"Op tafel")}
+  const d=$("#dlgKaart");if(d&&!d.open)d.showModal();const b=$("#tbKaartje");if(b)b.classList.add("hl");
+  const titel=$("#ukTitel");if(titel&&!titel.value)setTimeout(()=>titel.focus(),0)}
+function leegKaartForm(){for(const id of ["ukTitel","ukNotitie","ukLink","ukDatum"]){const el=$( "#"+id);if(el)el.value=""}const l=$("#ukLijn");if(l)l.value=""}
+function toonNieuwKaartje(b){const el=document.querySelector(`[data-id="${CSS.escape(b.id)}"]`);if(!el)return;el.classList.add("vers");el.scrollIntoView({block:"center"});setTimeout(()=>el.classList.remove("vers"),1800)}
+function bewaarKaartjeUitChat(){const titel=$("#ukTitel").value.trim();if(!titel){toast("Een kaartje heeft een titel");$("#ukTitel").focus();return}
+  const link=$("#ukLink").value.trim();if(link&&!httpsUrl(link)){toast("Een link begint met https://");$("#ukLink").focus();return}
+  const b=maakUitChat({titel,notitie:$("#ukNotitie").value,lijn:$("#ukLijn").value,link,datum:$("#ukDatum").value});if(!b)return;
+  $("#dlgKaart").close();leegKaartForm();
+  const l=lijnVan(b.lijn);const plek=l?(isBak(b)?"In de bak van "+l.naam:"Op de stapel "+l.naam):"Op tafel";
+  toast(plek+(b.plan&&b.plan.date?" · herinnering "+b.plan.date:""));
+  if(b.lijn&&bordVorm()==="tegels")gaNaarLaag(b.lijn);else render(true);
+  setTimeout(()=>toonNieuwKaartje(b),80)}
+$("#tbSkelet").onclick=openSkelet;
+$("#tbKaartje").onclick=openKaartje;
+$("#ukBewaar").onclick=bewaarKaartjeUitChat;
+$("#ukTitel").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bewaarKaartjeUitChat()}});
+$("#ukNotitie").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();bewaarKaartjeUitChat()}});
+$("#dlgSkelet").addEventListener("close",()=>{const b=$("#tbSkelet");if(b)b.classList.remove("hl")});
+$("#dlgKaart").addEventListener("close",()=>{const b=$("#tbKaartje");if(b)b.classList.remove("hl")});
+for(const id of ["dlgSkelet","dlgKaart"]){const d=$( "#"+id);if(d)d.addEventListener("click",e=>{if(e.target===d)d.close()})}
+
 /* ============ Start ============ */
 render();zetStand(Sync.cfg?"bezig":"lokaal");if(Sync.cfg)syncNu();
-window.Koach={get S(){return S},zetAf,isAf,cqUrl,maakKaart,hernoemKaart,verplaatsKaart,pad,kinderen,merge,norm,canon,onttaalZin,kiesLijn,kompasZin,syncNu,Sync,legOp,openBoven,bovenste,posTussen,bovensteDiep,laadCirqll,CQ,gaNaarLaag,ouderVan,openBlaadje,sluitBlaadje,onthoud,onthoudBeslissing,zetBlok,wisBlok,normBlok,normGeheugen,normBlaadje,toonFocus,zetKlaar,houdOnbekend};
+window.Koach={get S(){return S},zetAf,isAf,cqUrl,maakKaart,hernoemKaart,verplaatsKaart,pad,kinderen,merge,norm,canon,onttaalZin,kiesLijn,kompasZin,syncNu,Sync,legOp,openBoven,bovenste,posTussen,bovensteDiep,laadCirqll,CQ,gaNaarLaag,ouderVan,openBlaadje,sluitBlaadje,onthoud,onthoudBeslissing,zetBlok,wisBlok,normBlok,normGeheugen,normBlaadje,toonFocus,zetKlaar,houdOnbekend,maakUitChat,leesMemento,normMemento,normSkelet};
 </script>
 </body>
 </html>
