@@ -8,6 +8,16 @@ Bovenaan staan twee knoppen, ook als het scherm smal is.
 
 **+ Kaartje** (uit chat) zet direct een kaartje op het bord: titel, korte notitie, lijn, een optionele link en een optionele herinneringsdatum. Lokaal, en via de bestaande koppeling ook in `board.json`. Alleen Bart vinkt af. Niets wordt verwijderd.
 
+De startpagina, bovenaan, is een rij vensters. De namen komen uit een lijst. Een andere naam op het bord komt er als venster bij. Een klik opent de laag daaronder: de vaste taken van de ene agent achter dat bord, en de kaartjes in het agendablok, op volgorde van prioriteit. In de fik eerst, daarna wacht. Functies die niet zijn ingevuld, blijven leeg: nog niet ingevuld.
+
+Daarboven staat het ontvangstvak van I GroBot. Hij is alleen ontvangst. Wat je daar zet, wordt een kaartje op het gekozen bord. De chat zelf zit er niet in, en I GroBot wordt niet vervangen.
+
+Een kaartje houdt titel, korte tekst, één aanvulling (datum plus tekst), afvinken en archief. De prioriteit is in de fik of wacht. Plan, Op stapel, Kies een stapel en Bovenop staan niet meer in de bediening. Wat er al aan plan- of stapelgegevens in `board.json` staat, blijft bewaard.
+
+Per venster staat wat er draait, wat op Bart wacht, en een link naar dat bord. Bij Administratie staat ook de plek voor n8n en de MSI-keten. Die stand wordt hier niet gelezen: onbekend.
+
+Blouwdruk, Blikmeester, Administratie en Privé verwijzen naar hun regelbestand in koach-data, tak main: `laag1/cellen/blouwdruk.yaml`, `blikmeester.yaml`, `administratie.yaml` en `prive.yaml`. De link wijst naar main. Staat een bestand alleen nog op een open tak, dan is het op main nog niet te zien. De tekst uit die bestanden staat niet op dit bord.
+
 De vorm, met verzonnen inhoud:
 
 ```json
