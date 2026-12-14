@@ -151,6 +151,13 @@ a.botpill:hover{border-color:var(--ink)}
 .prio{font-family:var(--mono);font-size:10.5px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:3px;padding:0 5px;line-height:16px}
 .prio.p1{background:var(--ink);border-color:var(--ink);color:#fff}
 .prio.p3{color:var(--mute)}
+.prio.fik{background:#C62828;border-color:#C62828;color:#fff;letter-spacing:.01em}
+.prio.wacht{color:var(--soft)}
+.pi.fik{background:#FFF6F4;box-shadow:inset 4px 0 0 #C62828}
+.bi.fik{background:#FFF6F4}
+.pi .kort,.bi .kort,.tp .kort{font-size:12.5px;line-height:1.35;color:var(--ink2);margin:2px 0 0}
+.pi .aanv,.bi .aanv,.tp .aanv{font-size:12.5px;line-height:1.35;margin:4px 0 0;color:var(--ink)}
+.pi .aanv time,.bi .aanv time,.tp .aanv time{font-family:var(--mono);font-size:11px;font-weight:700;margin-right:6px}
 .tag{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.03em;border-radius:3px;padding:0 5px;line-height:16px;white-space:nowrap}
 .tag.new{background:#FFE9A8;color:#5A4300}
 .tag.bot{background:var(--ink);color:#fff}
@@ -381,6 +388,15 @@ dialog.wide{width:min(860px,96vw)}
 .tegel .tv{display:flex;align-items:center;gap:6px}.tegel .tv .pijl{margin-left:auto;color:var(--c);font-size:15px}
 .tegel.over{box-shadow:0 0 0 2px var(--c)}.tegel .tk.kaartvoor{box-shadow:inset 0 3px 0 var(--c)}
 .tegel.nieuw{cursor:default;border-style:dashed;border-top-style:dashed;background:transparent;min-height:0;justify-content:center}.tegel.nieuw input{border:0;background:transparent;font:inherit;font-size:13px;padding:6px 2px;width:100%}
+.bordstatus{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.bordstatus[hidden]{display:none!important}
+.bordstatus .rij{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c,#111);border-radius:4px;padding:8px 10px}
+.bordstatus .nm{font-weight:700}
+.bordstatus .tel{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.bordstatus .tel b{color:var(--ink)}
+.bordstatus .tel b.fik{color:#C62828}
+.bordstatus a{margin-left:auto;font-weight:700;font-size:12.5px;color:var(--ink)}
+.bordstatus .keten{flex-basis:100%;margin:0;font-size:12.5px;color:var(--ink2)}
 @media (max-width:760px){.tegels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tegel{min-height:112px}.tegel .tk .nm{font-size:13.5px}}
 .stack.nieuwestapel{border-top-style:dashed;min-height:0;padding-top:8px;background:transparent}
 .cqlaag{margin-top:6px}
@@ -457,6 +473,19 @@ dialog.bladfocus .waar{background:#fff;border:1px solid #E6D3A1;border-radius:8p
 dialog.bladfocus .waar p{margin:0 0 6px}
 dialog.bladfocus .bronnen{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 dialog.bladfocus .herinner{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#FDECEC;color:#8A1C1C;font-weight:650}
+dialog.bladfocus .fikzin{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#C62828;color:#fff;font-weight:750}
+dialog.bladfocus .priokeuze .btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+dialog.bladfocus .priokeuze .btn.on.fik{background:#C62828;border-color:#C62828;color:#fff}
+dialog.bladfocus .priokeuze .btn.on.rails{background:#1F6B4A;border-color:#1F6B4A;color:#fff}
+dialog.bladfocus .railzin{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#E7F5EE;color:#145C38;font-weight:700}
+.tag.terug{background:#E7F5EE;color:#145C38}
+details.rails{margin:10px 0;border:1px solid var(--line);border-radius:6px;background:#fff}
+details.rails summary{cursor:pointer;padding:8px 10px;font-weight:700}
+details.rails summary b{font-family:var(--mono);margin-left:6px}
+.railskaarten{display:flex;flex-direction:column;gap:4px;padding:0 8px 8px}
+.rail{display:flex;align-items:center;gap:8px;padding:6px 4px;border-top:1px solid var(--line)}
+.rail .t{flex:1;min-width:0;text-align:left;background:transparent;border:0;font-weight:650;padding:0}
+.rail time,.rail .meta{font-family:var(--mono);font-size:11px;color:var(--soft);white-space:nowrap}
 dialog.bladfocus .kaartlinks.groot{margin:0 0 12px}
 dialog.bladfocus .kaartlinks.groot a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;background:#111;color:#fff;font-weight:700;text-decoration:none;word-break:break-word}
 dialog.bladfocus .bronnen a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;background:#111;color:#fff;font-weight:700;text-decoration:none}
@@ -634,6 +663,7 @@ dialog.vel .skeletlinks span{color:var(--ink2);font-size:13px}
       <div class="seg" id="bordvorm" aria-label="Weergave van het bord"><button data-vorm="tegels">Kaarten</button><button data-vorm="stapels">Stapels</button></div><div class="seg" id="weergave"><button data-w="alles">Alle lijnen</button><button data-w="actief">Met briefjes</button></div>
     </div>
     <nav class="kruimel" id="kruimel" hidden aria-label="Laag"></nav>
+    <section class="bordstatus" id="bordStatus" hidden aria-label="Stand per bord"></section>
     <section class="tafel" id="tafel" aria-label="Tafel">
       <div class="th"><span class="lbl">Tafel <b id="nLos"></b></span><span class="hint">Sleep elk briefje naar een stapel (of de bak). In de stapel bepaal je de volgorde: bovenop is het belangrijkst.</span><span class="sp"></span><button class="btn sm" id="btnSorteerTafel" title="Voorstel: legt wat herkenbaar is op de passende lijn"><svg class="i"><use href="#i-sort"/></svg>Sorteer op lijnen</button></div>
       <div class="tafelvlak" id="los"></div>
@@ -750,7 +780,7 @@ dialog.vel .skeletlinks span{color:var(--ink2);font-size:13px}
     <div class="fld"><label for="ukLijn">Lijn</label><select id="ukLijn"></select></div>
     <div class="fld"><label for="ukLink">Link <span class="hint">optioneel</span></label><input id="ukLink" type="url" inputmode="url" placeholder="https://" autocomplete="off"></div>
     <div class="fld"><label for="ukDatum">Herinneringsdatum <span class="hint">optioneel</span></label><input id="ukDatum" type="date"></div>
-    <p class="hint">De datum komt op het kaartje, net als Plan. Er gaat geen alarm af en er komt niets vanzelf in een agenda.</p>
+    <p class="hint">De datum komt op het kaartje, bij de aanvulling. Er gaat geen alarm af en er komt niets vanzelf in een agenda.</p>
   </div>
   <div class="df"><button class="btn" type="button" data-close>Sluiten</button><button class="btn pri" type="button" id="ukBewaar">Zet op het bord</button></div>
 </dialog>
@@ -799,6 +829,7 @@ const isZelf=b=>!b||/^zelf$/i.test(b.trim());
    briefje.links: [{label, url}] — de url blijft zoals hij is, inclusief een Notion-hekje (#blok-id)
    briefje.herinnering: {tekst, op} als Bart een onaf uitvergroot kaartje sluit. Alleen Bart vinkt af.
    briefje.blok: null of {geschatMin, werkelijkMin, alarmMin} — alleen onthouden, geen alarm
+   briefje.terug_op: JJJJ-MM-DD. Zolang die dag nog niet is, staat het kaartje alleen in Op de rails. Op die dag komt het bovenaan terug. Het veld blijft staan.
    memento: optioneel {titel, url, …}. Ontbreekt de url, dan de vaste Memento-link. Andere velden blijven.
    skelet: optioneel {aanspreekpunt:{naam,rol,tekst,url,…}, onderdelen:[{naam,tekst,kleur,links:[{label,url,…}], …}], …}
    Ontbreekt skelet, dan blijft het blad leeg. ?voorbeeld=1 toont verzonnen namen en bewaart die niet.
@@ -858,7 +889,10 @@ function normBriefje(b){const x=Object.assign({tekst:"",lijn:"",prio:2,status:"o
   if(Array.isArray(x.links))x.links=x.links.map(normLinkItem);
   if(isPlain(x.herinnering)){const h=Object.assign({},x.herinnering);if(typeof h.tekst==="string")h.tekst=h.tekst.slice(0,200);if(h.op!=null)h.op=+h.op||0;x.herinnering=h}
   // Volgorde in de stapel: lager = hoger op de stapel = belangrijker. Zonder pos (oude of door een bot geschreven briefjes) volgt hij prio en dan tijd.
-  if(typeof x.pos!=="number"||!isFinite(x.pos))x.pos=x.prio*1e13+(+x.gemaakt||0);x.blok=normBlok(x.blok);return x}
+  if(typeof x.pos!=="number"||!isFinite(x.pos))x.pos=x.prio*1e13+(+x.gemaakt||0);x.blok=normBlok(x.blok);
+  if(x.vlam===true||x.vlam==="true")x.vlam=true;else if(x.vlam===false||x.vlam==="false")x.vlam=false;
+  if(x.terug_op!=null){const d=String(x.terug_op);x.terug_op=/^\d{4}-\d{2}-\d{2}$/.test(d)?d:""}
+  if(x.op_rails===true||x.op_rails==="true")x.op_rails=true;else if(x.op_rails===false||x.op_rails==="false")x.op_rails=false;return x}
 function norm(x){
   const b=leeg();x=x&&typeof x==="object"?x:{};
   const s={schema:"koach/4",instellingen:Object.assign(b.instellingen,x.instellingen||{}),
@@ -976,6 +1010,12 @@ function bronKnoppen(blad){const uit=[],gezien=new Set();const voeg=(url,soort)=
   return uit}
 function plekVan(b){if(!b.lijn)return "Op tafel";const l=lijnVan(b.lijn);const naam=l?l.naam:"";return (isOnd(b)?"Stapel":"Bak")+(naam?" · "+naam:"")}
 function zetKlaar(b,aan){if(!b)return false;if(wieBenIk()!=="bart"){toast("Alleen Bart vinkt af");return false}const patch={status:aan?"klaar":"open",klaarOp:aan?now():null,nieuw:false};if(aan)patch.herinnering=null;raak(b,patch);return true}
+function inDeFik(b){if(!b||opRails(b))return false;if(b.vlam===true)return true;if(b.vlam===false)return false;return +b.prio===1}
+function datumOk(d){return typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)}
+function opRails(b){return !!(b&&b.status!=="klaar"&&!b.archief&&!b.weg&&b.op_rails!==false&&datumOk(b.terug_op)&&b.terug_op>todayStr())}
+function terugVandaag(b){return !!(b&&b.status!=="klaar"&&!opRails(b)&&datumOk(b.terug_op)&&b.terug_op===todayStr())}
+function zetVlam(b,aan){if(!b)return;const v=!!aan;const patch={vlam:v};if(b.op_rails===true)patch.op_rails=false;if(b.vlam===v&&b.op_rails!==true&&(v||b.vlam===false))return;raak(b,patch)}
+function zetRails(b,datum){if(!b)return false;if(!datumOk(datum)){toast("Kies de dag dat het terugkomt");return false}raak(b,{op_rails:true,terug_op:datum});toast(datum>todayStr()?"Op de rails. Terug op "+datum+".":"Komt vandaag bovenaan.");return true}
 function pasHerinnering(id){const b=briefje(id);if(!b||b.status==="klaar"||b.archief||b.weg||wieBenIk()!=="bart")return false;const vorig=isPlain(b.herinnering)?b.herinnering:{};b.herinnering=Object.assign({},vorig,{tekst:vorig.tekst||"Nog niet af",op:now()});b.bijgewerkt=now();save();return true}
 function schrijfKern(id,tekst){const blad=bladVan(id);if(!blad)return;const t=String(tekst||"");if(t===(blad.tekst||""))return;blad.tekst=t;blad.bijgewerkt=now();save()}
 function schrijfTitel(id,tekst){const b=briefje(id);if(!b)return;const t=String(tekst||"").trim();if(!t||t===b.tekst)return;raak(b,{tekst:t})}
@@ -997,8 +1037,9 @@ function focusHtml(o,blad,b){const bart=wieBenIk()==="bart";const aanv=isPlain(b
   const direct=b?kaartLinksHtml(b,true):"";
   const herinner=b&&isPlain(b.herinnering)&&b.herinnering.tekst&&b.status!=="klaar"?`<p class="herinner">Herinnering: ${esc(b.herinnering.tekst)}. Dit kaartje is nog niet af.</p>`:"";
   const titel=b?`<input id="bladTitel" value="${esc(b.tekst)}" aria-label="Titel" autocomplete="off">`:`<span>${esc(o.naam)}</span>`;
-  const acties=b?`<div class="waar"><p><b>Plan</b></p><div class="rij"><input type="date" id="bladPlanDatum" value="${esc((b.plan&&b.plan.date)||"")}" aria-label="Plandatum"><input type="time" id="bladPlanTijd" value="${esc((b.plan&&b.plan.time)||"")}" aria-label="Plantijd"><button class="btn" type="button" data-act="plan">Plan</button></div>
-    <p style="margin-top:10px"><b>Op stapel</b></p><div class="rij"><select id="bladStapel" aria-label="Stapel">${lijnOpties(b.lijn,"Kies een stapel")}</select><button class="btn" type="button" data-act="stapel">Op stapel</button><button class="btn" type="button" data-act="bovenop">Bovenop</button></div>
+  const rails=b&&opRails(b);const fik=b&&inDeFik(b);const wacht=b&&!rails&&!fik;
+  const acties=b?`${fik?`<p class="fikzin">in de fik</p>`:""}${rails?`<p class="railzin">op de rails tot ${esc(b.terug_op)}</p>`:""}<div class="waar"><p><b>Prioriteit</b></p><div class="rij priokeuze"><button class="btn ${fik?"on fik":""}" type="button" data-act="fik">in de fik</button><button class="btn ${wacht?"on":""}" type="button" data-act="wacht">wacht</button><button class="btn ${rails?"on rails":""}" type="button" data-act="rails">op de rails</button></div>
+    <div class="rij"><label for="bladTerug">Terug op</label><input type="date" id="bladTerug" value="${esc((b&&datumOk(b.terug_op)?b.terug_op:""))}" aria-label="Terugkomdatum"></div>
     <div class="rij"><label><input type="checkbox" data-act="klaar" ${b.status==="klaar"?"checked":""} ${bart?"":"disabled"}> ${bart?"Afvinken":"Alleen Bart vinkt af"}</label></div></div>
     <div class="acties"><button class="btn" type="button" data-act="archief">Archief</button><button class="btn ghost" type="button" data-act="sluit">Sluit blaadje</button></div>`
     :`<div class="acties"><button class="btn" type="button" data-act="archief">Archief blaadje</button><button class="btn ghost" type="button" data-act="sluit">Sluit blaadje</button></div>`;
@@ -1115,9 +1156,9 @@ $("#btnGrok").onclick=()=>{const t=($("#dump").value||"").trim();if(!t){toast("Z
 const vandaagKlaar=b=>b.status==="klaar"&&b.klaarOp&&ymd(new Date(b.klaarOp))===todayStr();
 const zichtbaar=b=>b.status!=="klaar"||vandaagKlaar(b);
 // Een stapel ligt op volgorde (pos): bovenop = belangrijkst. Klaar zakt naar onder.
-function sorteerBord(list){return list.slice().sort((a,b)=>((a.status==="klaar")-(b.status==="klaar"))||(a.pos-b.pos)||(a.gemaakt-b.gemaakt)||(a.id<b.id?-1:a.id>b.id?1:0))}
+function sorteerBord(list){return list.slice().sort((a,b)=>((a.status==="klaar")-(b.status==="klaar"))||((terugVandaag(a)?0:1)-(terugVandaag(b)?0:1))||((inDeFik(a)?0:1)-(inDeFik(b)?0:1))||(a.pos-b.pos)||(a.gemaakt-b.gemaakt)||(a.id<b.id?-1:a.id>b.id?1:0))}
 const isGepland=b=>!!(b&&b.plan&&b.plan.date&&b.plan.date>=todayStr());
-const stapelVan=(lijn,soort)=>levend().filter(b=>b.lijn===lijn&&(soort==="onderwerp"?isOnd(b):isBak(b)));
+const stapelVan=(lijn,soort)=>levend().filter(b=>b.lijn===lijn&&!opRails(b)&&(soort==="onderwerp"?isOnd(b):isBak(b)));
 // Het bovenste open, niet geplande briefje van een stapel (bij de bot telt niet mee).
 function bovenste(lijn,soort){return sorteerBord(stapelVan(lijn,soort)).find(b=>b.status==="open"&&!isGepland(b))||null}
 // Toelichting: klein onder de titel, ingeklapt als hij lang is; klikken = bewerken.
@@ -1145,36 +1186,46 @@ const bakOpen=new Set((()=>{try{return JSON.parse(localStorage.getItem("koach.ba
 const planOpen=new Set();
 const blokOpen=new Set();
 function bewaarBakOpen(){localStorage.setItem("koach.bakOpen",JSON.stringify([...bakOpen]))}
-const bakVan=id=>levend().filter(b=>b.lijn===id&&isBak(b)&&zichtbaar(b));
+const bakVan=id=>levend().filter(b=>b.lijn===id&&isBak(b)&&zichtbaar(b)&&!opRails(b));
 const bakOpenTeller=id=>levend().filter(b=>b.lijn===id&&isBak(b)&&b.status!=="klaar").length;
 function renderLijnen(){
   $("#lines").innerHTML=actieveLijnen().filter(l=>!ouderVan(l)).map(l=>{const bs=levend().filter(b=>b.lijn===l.id&&isOnd(b)&&zichtbaar(b));const nb=bakOpenTeller(l.id)+nakomelingen(l.id).reduce((n,k)=>n+levend().filter(b=>b.lijn===k.id&&b.status!=="klaar").length,0);
     const dots=sorteerBord(bs).slice(0,8).map(b=>`<i class="${b.status==="open"?"f":b.status==="bot"?"b":""}"></i>`).join("")+(bs.length>8?`<em>+${bs.length-8}</em>`:"");
     return `<button class="ln" data-lijn="${esc(l.id)}" style="--c:${esc(l.kleur)}" title="${esc(l.naam)} · ${esc(isZelf(l.bot)?"zelf":l.bot)} · ${nb} in de bak"><span class="bul">${esc(l.naam[0]||"")}</span><span class="trk"><span class="nm">${esc(l.naam)}</span><span class="st">${dots}</span></span><span class="bot">${laagTeller(l.id).heeft?`<b class="lg" title="Heeft een laag eronder">▸</b>`:""}${nb?`<b class="bk">${nb}</b>`:""}${esc(isZelf(l.bot)?"zelf":l.bot)}</span></button>`}).join("")}
 
-function piHtml(b,nr){const l=lijnVan(b.lijn);const pl=planIds().includes(b.id);const botNaam=l&&!isZelf(l.bot)?l.bot:"";const gp=isGepland(b);
-  return `<div class="pi ${b.status==="klaar"?"klaar":""} ${gp?"gepland":""} ${nr===1?"boven":""}" style="--c:${esc(kleur(b.lijn))}" data-id="${esc(b.id)}">
-  <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek op de stapel">${nr}</span>`:""}<button class="prio p${b.prio}" data-a="prio" title="Prioriteit: klik om te wisselen">P${b.prio}</button>${b.nieuw?`<span class="tag new">NIEUW · ${esc(b.bron||"bot")}</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${pl?`<span class="tag plan">${I().periode==="week"?"DEZE WEEK":"VANDAAG"}</span>`:""}${gp?`<span class="tag gepl" title="Gepland: ${esc(wanneer(b.plan))}">✓ ${esc(wanneerKort(b.plan).toUpperCase())}</span>`:""}${bladOpen(b.id)?`<span class="tag blad">BLAD OPEN</span>`:""}${herinnerTag(b)}<span class="sp"></span><input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken" title="Afvinken"></div>
+function bladBij(id){return S.blaadjes.find(x=>x.onderwerpId===id)||null}
+function prioKnop(b){const fik=inDeFik(b);const terug=terugVandaag(b);return `<button class="prio ${fik?"fik":"wacht"}" data-a="prio" type="button" title="${fik?"in de fik: meteen aan de beurt, bovenaan":terug?"Vandaag terug, bovenaan":"wacht"}">${fik?"in de fik":"wacht"}</button>`}
+function korteHtml(b,plus){const blad=bladBij(b.id);const kern=blad&&typeof blad.tekst==="string"?blad.tekst.trim():"";
+  if(kern)return `<div class="kort">${linkify(kern,true).replace(/\n/g,"<br>")}</div>`;return toelHtml(b,plus)}
+function aanvullingHtml(b){const blad=bladBij(b.id);if(!blad||!isPlain(blad.aanvulling))return "";
+  const tekst=typeof blad.aanvulling.tekst==="string"?blad.aanvulling.tekst.trim():"";
+  const datum=/^\d{4}-\d{2}-\d{2}$/.test(blad.aanvulling.datum||"")?blad.aanvulling.datum:"";
+  if(!tekst&&!datum)return "";
+  const zicht=datum?wanneer({date:datum,time:""}).trim():"";
+  return `<p class="aanv">${zicht?`<time datetime="${esc(datum)}">${esc(zicht)}</time>`:""}${zicht&&tekst?" ":""}${tekst?linkify(tekst,true):""}</p>`}
+function piHtml(b,nr){const l=lijnVan(b.lijn);const botNaam=l&&!isZelf(l.bot)?l.bot:"";
+  return `<div class="pi ${b.status==="klaar"?"klaar":""} ${inDeFik(b)?"fik":""} ${nr===1?"boven":""}" style="--c:${esc(kleur(b.lijn))}" data-id="${esc(b.id)}">
+  <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek op het bord">${nr}</span>`:""}${prioKnop(b)}${terugVandaag(b)?`<span class="tag terug">TERUG</span>`:""}${b.nieuw?`<span class="tag new">NIEUW · ${esc(b.bron||"bot")}</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${bladOpen(b.id)?`<span class="tag blad">BLAD OPEN</span>`:""}${herinnerTag(b)}<span class="sp"></span><input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken" title="Afvinken, klaar"></div>
   <button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>
-  ${toelHtml(b,true)}
+  ${korteHtml(b,true)}
+  ${aanvullingHtml(b)}
   ${notitieHtml(b,botNaam)}
   ${kaartLinksHtml(b)}
-  <div class="ft">${botNaam&&b.status!=="klaar"?`<button data-a="bot" class="${b.status==="bot"?"on":""}" title="${b.status==="bot"?"Terug naar jou":"Laat "+esc(botNaam)+" dit uitvoeren"}">${b.status==="bot"?"Bij "+esc(botNaam):"→ "+esc(botNaam)}</button>`:""}${b.nieuw?`<button data-a="gezien">Gezien</button>`:""}<button data-a="blaadje" class="${bladOpen(b.id)?"on":""}" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button>${b.status!=="klaar"?`<button data-a="plan" class="${gp?"on":""}" title="Tijdblok in je agenda">${gp?"Gepland":"Plan"}</button>`:""}<span class="sp"></span>${nr>1?`<button data-a="top" title="Bovenop de stapel">⤒</button>`:""}<button data-a="omlaag" title="Geen onderwerp: naar de bak">↓ bak</button><button data-a="arch" title="Naar archief">${icon("arch")}</button></div>
-  ${planOpen.has(b.id)?planRij(b,b.plan||standaardBakSlot(60)):""}</div>`}
+  <div class="ft">${botNaam&&b.status!=="klaar"?`<button data-a="bot" class="${b.status==="bot"?"on":""}" title="${b.status==="bot"?"Terug naar jou":"Laat "+esc(botNaam)+" dit uitvoeren"}">${b.status==="bot"?"Bij "+esc(botNaam):"→ "+esc(botNaam)}</button>`:""}${b.nieuw?`<button data-a="gezien">Gezien</button>`:""}<button data-a="blaadje" class="${bladOpen(b.id)?"on":""}" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><span class="sp"></span><button data-a="omlaag" title="Geen onderwerp: naar de bak">↓ bak</button><button data-a="arch" title="Naar archief">${icon("arch")}</button></div></div>`}
 
 const wanneerKort=p=>{if(!p||!p.date)return"";const [y,m,d]=p.date.split("-").map(Number);const dt=new Date(y,m-1,d);const dagen=Math.round((dt-new Date(new Date().toDateString()))/864e5);
   return (dagen===0?"vandaag":dagen===1?"morgen":dagen>1&&dagen<7?dt.toLocaleDateString("nl-NL",{weekday:"short"}):dt.toLocaleDateString("nl-NL",{day:"numeric",month:"short"}))+" "+(p.time||"")};
 const wanneer=p=>{if(!p||!p.date)return"";const [y,m,d]=p.date.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("nl-NL",{weekday:"short",day:"numeric",month:"short"})+" "+(p.time||"")};
-function biHtml(b,nr){const l=lijnVan(b.lijn);const botNaam=l&&!isZelf(l.bot)?l.bot:"";const open=planOpen.has(b.id);const p=b.plan||standaardBakSlot();const gp=isGepland(b);
-  return `<div class="bi ${b.status==="klaar"?"klaar":""} ${gp?"gepland":""} ${nr===1?"boven":""}" data-id="${esc(b.id)}">
-   <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek in de bak">${nr}</span>`:""}<input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken"><button class="prio p${b.prio}" data-a="prio" title="Prioriteit">P${b.prio}</button>
+function biHtml(b,nr){const l=lijnVan(b.lijn);const botNaam=l&&!isZelf(l.bot)?l.bot:"";
+  return `<div class="bi ${b.status==="klaar"?"klaar":""} ${inDeFik(b)?"fik":""} ${nr===1?"boven":""}" data-id="${esc(b.id)}">
+   <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek in de bak">${nr}</span>`:""}<input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken" title="Afvinken, klaar">${prioKnop(b)}${terugVandaag(b)?`<span class="tag terug">TERUG</span>`:""}
    <button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>
    ${b.nieuw?`<span class="tag new" data-a="gezien" title="Gezien">NIEUW</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${herinnerTag(b)}${b.blok?`<span class="tag blok" title="Alleen onthouden, nog niet in een agenda">BLOK ${esc(b.blok.geschatMin)}′</span>`:""}
-   ${nr>1&&b.status!=="klaar"?`<button class="up" data-a="top" title="Bovenop de bak">⤒</button>`:""}<button class="pl bladje ${bladOpen(b.id)?"on":""}" data-a="blaadje" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><button class="pl ${b.blok?"on":""}" data-a="blok" title="Onthouden als blok. Nog geen agenda en geen alarm.">Blok</button><button class="pl ${gp?"on":""}" data-a="plan" title="In je agenda zetten">${b.plan?(gp?"✓ "+esc(wanneerKort(b.plan)):"was "+esc(wanneer(b.plan))):"Plan"}</button></div>
-   ${toelHtml(b,false)}
+   <button class="pl bladje ${bladOpen(b.id)?"on":""}" data-a="blaadje" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><button class="pl ${b.blok?"on":""}" data-a="blok" title="Onthouden als blok. Nog geen agenda en geen alarm.">Blok</button></div>
+   ${korteHtml(b,false)}
+   ${aanvullingHtml(b)}
    ${notitieHtml(b,botNaam)}
    ${kaartLinksHtml(b)}
-   ${open?planRij(b,p):""}
    ${blokOpen.has(b.id)?blokRij(b):""}
   </div>`}
 function blokRij(b){const k=b.blok||{geschatMin:30,werkelijkMin:null,alarmMin:null};const duur=[15,25,30,45,60,90,120];const alarm=[5,10,15,30,60];
@@ -1185,18 +1236,21 @@ function blokRij(b){const k=b.blok||{geschatMin:30,werkelijkMin:null,alarmMin:nu
 function standaardBakSlot(dur=30){const d=new Date();const h=Math.min(Math.max(d.getHours()+1,9),17);return{date:todayStr(),time:p2(h)+":00",dur}}
 const nummer=list=>{let n=0;return list.map(b=>[b,b.status==="klaar"?0:++n])};
 
+function railsHtml(list,metBord){const bs=list.filter(opRails).sort((a,b)=>(a.terug_op<b.terug_op?-1:a.terug_op>b.terug_op?1:0)||(a.tekst<b.tekst?-1:1)||(a.id<b.id?-1:1));if(!bs.length)return "";
+  return `<details class="rails"><summary>Op de rails <b>${bs.length}</b></summary><div class="railskaarten">${bs.map(b=>{const naam=metBord&&b.lijn?(lijnVan(b.lijn)||{}).naam:"";return `<div class="rail" data-id="${esc(b.id)}"><input type="checkbox" class="chk" data-a="klaar" aria-label="Afvinken" title="Afvinken, klaar"><button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>${naam?`<span class="meta">${esc(naam)}</span>`:""}<time datetime="${esc(b.terug_op)}">${esc(wanneer({date:b.terug_op,time:""}).trim())}</time></div>`}).join("")}</div></details>`}
 // Eén kaart als stapel (lijst met onderwerpen en bak). In de tegelweergave is dit de kaart zelf, bovenaan zijn eigen bord.
-function stapelHtml(l,live,w){const bs=sorteerBord(live.filter(b=>b.lijn===l.id&&isOnd(b)&&zichtbaar(b)));const open=bs.filter(b=>b.status!=="klaar").length;
+function stapelHtml(l,live,w){const railsLijst=live.filter(b=>b.lijn===l.id&&opRails(b));
+    const bs=sorteerBord(live.filter(b=>b.lijn===l.id&&isOnd(b)&&zichtbaar(b)&&!opRails(b)));const open=bs.filter(b=>b.status!=="klaar").length;
     const bak=sorteerBord(bakVan(l.id));const nb=bakOpenTeller(l.id);const isOpen=bakOpen.has(l.id);
     const lt=laagTeller(l.id);const isOuder=laag&&l.id===laag;
-    if(w==="actief"&&!bs.length&&!nb&&!lt.heeft&&!isOuder)return"";
+    if(w==="actief"&&!bs.length&&!nb&&!lt.heeft&&!isOuder&&!railsLijst.length)return"";
     return `<section class="stack ${bs.length?"":"leeg"} ${isOuder?"ouder":""}" style="--c:${esc(l.kleur)}" data-lijn="${esc(l.id)}">
      <div class="sh">${isOuder?"":`<span class="sgrip" data-kaartgrip="${esc(l.id)}" title="Kaart slepen: op een kop = ervoor, op een kaart = erin" aria-label="Kaart ${esc(l.naam)} slepen">⠿</span>`}<span class="nm" data-hernoem="${esc(l.id)}" title="Dubbelklik om te hernoemen">${isOuder?`<small>Deze laag zelf</small>`:""}${esc(l.naam)}</span><button class="bladknop ${bladOpen(l.id)?"on":""}" data-blaadje-lijn="${esc(l.id)}" type="button" title="Open blaadje voor deze kaart. Dichtgaan doe je zelf.">Blaadje</button><button class="hern" data-hernoemknop="${esc(l.id)}" title="Hernoemen" aria-label="Kaart ${esc(l.naam)} hernoemen">✎</button>${!isOuder&&!lt.heeft?`<button class="hern laagleeg" data-laag="${esc(l.id)}" title="Kaart erin leggen (laag eronder)" aria-label="Kaart in ${esc(l.naam)} leggen">＋</button>`:""}<span class="cnt" title="Open onderwerpen">${open}</span>${botLabel(l)}</div>
      ${lt.heeft&&!isOuder?`<button class="laagbtn" data-laag="${esc(l.id)}" title="Open de laag eronder">${icon("lagen")}<span>${lt.tekst}</span><b class="${lt.open?"":"nul"}">${lt.open}</b>${lt.telaat?`<b class="rood" title="Te laat">${lt.telaat}</b>`:""}<span class="pijl">▸</span></button>`:""}
      <div class="cards" data-soort="onderwerp">${nummer(bs).map(([b,n])=>piHtml(b,n)).join("")}</div>
      <div class="add"><input placeholder="+ onderwerp" data-add="${esc(l.id)}" data-soort="onderwerp" aria-label="Nieuw onderwerp op ${esc(l.naam)}"></div>
      <div class="bakrij ${isOpen?"open":""}"><button class="bakbtn ${isOpen?"open":""}" data-bak="${esc(l.id)}" aria-expanded="${isOpen}"><span>Bak</span><b class="${nb?"":"nul"}">${nb}</b><span class="sp"></span><span class="pijl">${isOpen?"▴":"▾"}</span></button>${bovenste(l.id,"bak")||bovenste(l.id,"onderwerp")||(!isOuder&&bovensteDiep(l.id))?`<button class="pak" data-pak="${esc(l.id)}" title="Pak het bovenste briefje van deze stapel en geef het een tijdblok">${icon("cal")}Pak bovenste</button>`:""}</div>
-     ${isOpen?`<div class="bak" data-soort="bak">${nummer(bak).map(([b,n])=>biHtml(b,n)).join("")||`<div class="leegtxt">Leeg gespeeld.</div>`}<div class="add"><input placeholder="+ in de bak" data-add="${esc(l.id)}" data-soort="bak" aria-label="Nieuw in de bak van ${esc(l.naam)}"></div></div>`:""}</section>`}
+     ${isOpen?`<div class="bak" data-soort="bak">${nummer(bak).map(([b,n])=>biHtml(b,n)).join("")||`<div class="leegtxt">Leeg gespeeld.</div>`}<div class="add"><input placeholder="+ in de bak" data-add="${esc(l.id)}" data-soort="bak" aria-label="Nieuw in de bak van ${esc(l.naam)}"></div></div>`:""}${laag?railsHtml(railsLijst,false):""}</section>`}
 // Eén kaart als tegel: naam, open briefjes, kaarten eronder en het bovenste briefje. Tik = de kaart opent als eigen bord.
 function tegelHtml(l,live){const ids=new Set([l.id,...nakomelingen(l.id).map(k=>k.id)]);const open=live.filter(b=>ids.has(b.lijn)&&b.status!=="klaar").length;const kids=kinderen(l.id).length;
   const cq=l.id===cirqllLijn()?cqTellers():null;const top=bovensteDiep(l.id);const tl=top?lijnVan(top.lijn):null;
@@ -1218,12 +1272,13 @@ function renderBord(){
     bd.innerHTML=(ouder&&ouder.toelichting?`<div class="kaarttoel">${linkify(ouder.toelichting).replace(/\n/g,"<br>")}</div>`:"")+(ouder?stapelHtml(ouder,live,"alles"):"")+
       `<div class="tegels">${kids.map(l=>tegelHtml(l,live)).join("")}<div class="tegel nieuw" style="--c:${esc(ouder?ouder.kleur:"#9B9B97")}"><input data-nieuwestapel="${esc(laag)}" placeholder="${laag?"+ kaart in "+esc(ouder.naam):"+ kaart (rubriek)"}" aria-label="${laag?"Nieuwe kaart in deze laag":"Nieuwe kaart bovenaan"}">${!kids.length?`<p class="hint">${laag?"Nog geen kaarten hierin.":"Nog geen kaarten. Maak je eerste rubriek, bijvoorbeeld Werk of Thuis."}</p>`:""}</div></div>`}
   else bd.innerHTML=stapels.map(l=>stapelHtml(l,live,w)).join("")+nieuw;
+  if(!laag){const rij=railsHtml(live,true);if(rij)bd.insertAdjacentHTML("beforeend",rij)}
   renderCirqllLaag();
   const ond=live.filter(b=>isOnd(b)&&b.lijn&&b.status!=="klaar").length,bak=live.filter(b=>isBak(b)&&b.lijn&&b.status!=="klaar").length,bot=live.filter(b=>b.status==="bot").length,klaar=live.filter(vandaagKlaar).length;
   $("#stats").textContent=`${ond} onderwerpen · ${bak} in de bakken · ${bot} bij bots · ${klaar} klaar vandaag`;
 }
 // De tafel: losse briefjes, nog op geen stapel. Iets scheef, zoals op een echte tafel.
-function renderLos(){const los=levend().filter(b=>!b.lijn&&b.status!=="klaar").sort((a,b)=>(a.gemaakt-b.gemaakt)||(a.id<b.id?-1:1));$("#nLos").textContent=los.length||"";$("#tafel").classList.toggle("leeg",!los.length);
+function renderLos(){const los=levend().filter(b=>!b.lijn&&b.status!=="klaar"&&!opRails(b)).sort((a,b)=>(a.gemaakt-b.gemaakt)||(a.id<b.id?-1:1));$("#nLos").textContent=los.length||"";$("#tafel").classList.toggle("leeg",!los.length);
   $("#los").innerHTML=los.length?los.map(b=>`<div class="tp" data-id="${esc(b.id)}" style="--r:${(parseInt(hsh(b.id),36)%5-2)*0.6}deg">${GRIP}<button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>${herinnerTag(b)}${toelHtml(b,true)}${notitieHtml(b,"")}${kaartLinksHtml(b)}
    <div class="ft"><button data-a="blaadje" class="bladje ${bladOpen(b.id)?"on":""}" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><select data-a="lijn" aria-label="Leg op stapel">${lijnOpties("","Leg op…")}</select><button data-a="arch" title="Naar archief">${icon("arch")}</button></div></div>`).join(""):`<div class="leegtxt">Tafel is leeg. Spui in het kladblok en klik Op tafel.</div>`}
 function renderNieuw(){const n=levend().filter(b=>b.nieuw);const c=$("#nNieuw");c.textContent=n.length;c.classList.toggle("z",!n.length);
@@ -1248,35 +1303,49 @@ function renderSchil(){const pad=$("#schilpad"),box=$("#schilIn");if(!pad||!box)
   if(schilStap==="laag0")box.innerHTML=`<p class="zin">Verwijzing. De tekst staat niet op dit bord.</p><div class="schilrefs">${schilRef(SCHIL_URL.dna,"dna.yaml")}</div><button type="button" class="btn pri sm verder" data-schil="plaat">Naar de printplaat</button>`;
   else if(schilStap==="plaat")box.innerHTML=`<p class="zin">De printplaat. Twee verwijzingen naar Laag 1.</p><div class="plaat">${schilRef(SCHIL_URL.box,"box-administratie.yaml","knoop")}<span class="draad" aria-hidden="true"></span>${schilRef(SCHIL_URL.band,"bandbreedtes.yaml","knoop")}</div><button type="button" class="btn pri sm verder" data-schil="cellen">Naar de cellen</button>`;
   else box.innerHTML=`<p class="zin">Elke cel laadt dezelfde Laag 0 en Laag 1.</p><div class="cellen"><div class="celgroep"><div class="lbl">Cellen</div><div class="celrij">${SCHIL_CEL.map(n=>`<article class="cel"><h2 class="nm">${esc(n)}</h2>${schilLading()}</article>`).join("")}</div></div><div class="celgroep"><div class="lbl">BV's</div><div class="celrij">${SCHIL_BV.map(n=>`<article class="cel"><h2 class="nm">${esc(n)}</h2>${schilLading()}</article>`).join("")}</div></div></div>`}
+function idsVanBord(id){const ids=new Set([id]);for(const k of nakomelingen(id))ids.add(k.id);return ids}
+function isAdministratieBord(l){if(!l||l.archief)return false;if(l.id==="admin")return true;return String(l.naam||"").trim().toLowerCase()==="administratie"}
+function standVanBord(l){const ids=idsVanBord(l.id);const bs=levend().filter(b=>ids.has(b.lijn)&&b.status!=="klaar");
+  return {open:bs.length,fik:bs.filter(b=>inDeFik(b)&&!opRails(b)).length,bart:bs.filter(b=>b.status==="open"&&!opRails(b)).length}}
+function startBorden(){const top=actieveLijnen().filter(l=>!ouderVan(l));const admin=actieveLijnen().find(isAdministratieBord);
+  if(!admin||top.some(l=>l.id===admin.id))return top;const wortel=(pad(admin.id)[0])||admin;const i=top.findIndex(l=>l.id===wortel.id);const uit=top.slice();uit.splice(i<0?uit.length:i+1,0,admin);return uit}
+let ketenStand=null;
+function ketenHtml(){if(!ketenStand)return "n8n en de MSI-keten: onbekend";
+  const stuk=(k,label)=>{const v=ketenStand[k];const t=typeof v==="string"?v.trim():"";return esc(label)+": "+esc(t||"onbekend")};
+  return stuk("n8n","n8n")+" · "+stuk("msi","MSI-keten")}
+function renderBordStatus(){const el=$("#bordStatus");if(!el)return;if(laag){el.hidden=true;el.innerHTML="";return}
+  const borden=startBorden();if(!borden.length){el.hidden=true;el.innerHTML="";return}el.hidden=false;
+  el.innerHTML=borden.map(l=>{const s=standVanBord(l);const keten=isAdministratieBord(l)?`<p class="keten">${ketenHtml()}</p>`:"";
+    return `<article class="rij" style="--c:${esc(l.kleur)}"><span class="nm">${esc(l.naam)}</span><span class="tel"><b>${s.open}</b> open · <b class="${s.fik?"fik":""}">${s.fik}</b> in de fik · <b>${s.bart}</b> op Bart</span><a href="#laag=${esc(encodeURIComponent(l.id))}">Naar het bord</a>${keten}</article>`}).join("")}
 $("#schil").addEventListener("click",e=>{const b=e.target.closest("[data-schil]");if(!b||b.disabled)return;e.preventDefault();gaSchil(b.dataset.schil)});
 function render(forceer){if(sleepActief()||bezigMetTypen()){render.uitgesteld=true;return}render.uitgesteld=false;void forceer;
   $("#who").textContent=(isLive()?"Live":"Bord")+(I().naam?" van "+I().naam:"");
-  leesScherm();renderSchil();renderLijnen();renderBord();renderLos();renderNieuw();renderPlan();renderKmini();renderBots();renderMelding();renderBladbalk();renderLive();renderFocus()}
-function bezigMetTypen(){const a=document.activeElement;return !!(a&&a.matches(".tl,.pi input[type=time],.pi input[type=date],.wordt,[data-add],.task input[type=time],.task input[type=date],.bi input[type=time],.bi input[type=date],.bkWerk,.bkGeschat,.bkAlarm,#liveTekst,#liveBesluit,#liveDatum,#liveKies,#liveDoor,#bladTitel,#bladKern,#bladAanv,#bladAanvDatum,#bladPlanDatum,#bladPlanTijd,#bladStapel,#ukTitel,#ukNotitie,#ukLijn,#ukLink,#ukDatum"))}
+  leesScherm();renderSchil();renderLijnen();renderBord();renderBordStatus();renderLos();renderNieuw();renderPlan();renderKmini();renderBots();renderMelding();renderBladbalk();renderLive();renderFocus()}
+function bezigMetTypen(){const a=document.activeElement;return !!(a&&a.matches(".tl,.pi input[type=time],.pi input[type=date],.wordt,[data-add],.task input[type=time],.task input[type=date],.bi input[type=time],.bi input[type=date],.bkWerk,.bkGeschat,.bkAlarm,#liveTekst,#liveBesluit,#liveDatum,#liveKies,#liveDoor,#bladTitel,#bladKern,#bladAanv,#bladAanvDatum,#bladTerug,#ukTitel,#ukNotitie,#ukLijn,#ukLink,#ukDatum"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(render.uitgesteld&&!bezigMetTypen()&&!sleepActief())render()},0));
 
 /* ============ Interactie op het bord en in de bakken ============ */
-const PRIO_NEXT={1:2,2:3,3:1};
-function bordKlik(e){const link=e.target.closest("a[href]");if(link&&link.closest(".pi,.bi,.tp")){e.stopPropagation();const href=link.getAttribute("href")||"";if(/^https?:\/\//i.test(href)){e.preventDefault();window.open(href,"_blank","noopener,noreferrer")}return}
+const PRIO_VOLGORDE=(a,b)=>((terugVandaag(a)?0:1)-(terugVandaag(b)?0:1))||((inDeFik(a)?0:1)-(inDeFik(b)?0:1));
+function bordKlik(e){const link=e.target.closest("a[href]");if(link&&link.closest(".pi,.bi,.tp,.rail")){e.stopPropagation();const href=link.getAttribute("href")||"";if(/^https?:\/\//i.test(href)){e.preventDefault();window.open(href,"_blank","noopener,noreferrer")}return}
   const bl=e.target.closest("[data-blaadje-lijn]");if(bl){e.stopPropagation();toonFocus(bl.dataset.blaadjeLijn);return}
   const bk=e.target.closest("[data-bak]");if(bk){const id=bk.dataset.bak;bakOpen.has(id)?bakOpen.delete(id):bakOpen.add(id);bewaarBakOpen();render();return}
   const pk=e.target.closest("[data-pak]");if(pk){openBoven(pk.dataset.pak,pk.dataset.pakSoort||null);return}
-  const pi=e.target.closest(".pi,.bi,.tp");if(!pi)return;const b=briefje(pi.dataset.id);const a=e.target.closest("[data-a]");if(!b)return;if(!a){if(e.target.closest("button,input,select,textarea,label,.grip,[contenteditable]"))return;toonFocus(b.id);return}const l=lijnVan(b.lijn);
+  const pi=e.target.closest(".pi,.bi,.tp,.rail");if(!pi)return;const b=briefje(pi.dataset.id);const a=e.target.closest("[data-a]");if(!b)return;if(!a){if(e.target.closest("button,input,select,textarea,label,.grip,[contenteditable]"))return;toonFocus(b.id);return}const l=lijnVan(b.lijn);
   switch(a.dataset.a){
   case"meer":{const w=a.closest(".toel");const o=w.classList.toggle("open");a.textContent=o?"minder":"meer";return}
   case"toelnieuw":{const w=document.createElement("div");w.className="toel";w.innerHTML=`<div class="tl" contenteditable="true" spellcheck="false" data-a="toel" aria-label="Toelichting"></div>`;a.replaceWith(w);w.firstChild.focus();return}
-  case"prio":raak(b,{prio:PRIO_NEXT[b.prio]});break;
+  case"prio":zetVlam(b,!inDeFik(b));break;
   case"bot":{const naar=b.status!=="bot";raak(b,{status:naar?"bot":"open"});toast(naar?`Bij ${l.bot}. GroBot zet het door.`:"Terug bij jou");break}
   case"gezien":raak(b,{nieuw:false});break;
   case"arch":raak(b,{archief:true});toast("Naar archief. Terug te halen onder Archief.");break;
   case"omlaag":raak(b,{soort:"bak"});bakOpen.add(b.lijn);bewaarBakOpen();toast("Naar de bak van "+l.naam);break;
   case"omhoog":raak(b,{soort:"onderwerp"});planOpen.delete(b.id);toast("Op het bord als onderwerp");break;
-  case"plan":if(planOpen.has(b.id))planOpen.delete(b.id);else{planOpen.add(b.id);if(!isGepland(b))raak(b,{plan:standaardBakSlot(isOnd(b)?60:30)})}break;
+  case"plan":break;
   case"blaadje":toonFocus(b.id);return;
   case"focus":toonFocus(b.id);return;
   case"blok":if(blokOpen.has(b.id))blokOpen.delete(b.id);else{blokOpen.add(b.id);if(!b.blok)zetBlok(b,{geschatMin:30})}render(true);return;
   case"blokweg":wisBlok(b);break;
-  case"top":{const st=sorteerBord(stapelVan(b.lijn,b.soort)).filter(x=>x.id!==b.id);raak(b,{pos:st.length?st[0].pos-1e6:b.pos});toast("Bovenop");break}
+  case"top":break;
   case"ontplan":raak(b,{plan:null});planOpen.delete(b.id);break;
   case"ics":if(!isGepland(b))raak(b,{plan:standaardBakSlot(isOnd(b)?60:30)});downloadIcs([b],"koach-"+slug(b.tekst)+".ics",x=>x.plan);render();toast("Afspraak gedownload. Open het bestand voor je agenda.");return;
   default:return}
@@ -1285,7 +1354,7 @@ $("#board").addEventListener("click",bordKlik);$("#los").addEventListener("click
 $("#board").addEventListener("click",e=>{const a=e.target.closest(".r2 a.lk");if(!a)return;const b=briefje(a.closest(".pi,.bi").dataset.id);if(b&&!b.plan){raak(b,{plan:standaardBakSlot(isOnd(b)?60:30)});setTimeout(()=>render(),0)}});
 $("#los").addEventListener("change",e=>{if(e.target.dataset.a!=="lijn"||!e.target.value)return;const b=briefje(e.target.closest(".tp").dataset.id);legOp(b,e.target.value,b.soort,null)});
 $("#btnSorteerTafel").onclick=sorteerTafel;
-$("#board").addEventListener("change",e=>{const pi=e.target.closest(".pi,.bi");if(!pi)return;const b=briefje(pi.dataset.id);if(!b)return;
+$("#board").addEventListener("change",e=>{const pi=e.target.closest(".pi,.bi,.rail");if(!pi)return;const b=briefje(pi.dataset.id);if(!b)return;
   if(e.target.closest(".blokrij")){const w=pi.querySelector(".bkWerk").value,a=pi.querySelector(".bkAlarm").value;
     zetBlok(b,{geschatMin:+pi.querySelector(".bkGeschat").value,werkelijkMin:w===""?null:+w,alarmMin:a===""?null:+a});render(true);return}
   if(e.target.dataset.a==="klaar"){const k=e.target.checked;if(!zetKlaar(b,k)){e.target.checked=!k;return}render();if(k)toast(isBak(b)?"Uit de bak.":"Klaar.");return}
@@ -1320,17 +1389,21 @@ $("#btnPlan").onclick=()=>{const P=PL();let ids=P.ids.filter(id=>{const b=briefj
   // Eerst de bovenste van elke stapel, dan de tweede, enz. Binnen dezelfde plek: prio, dan lijnvolgorde.
   const plek=new Map();for(const l of actieveLijnen())for(const so of["bak","onderwerp"])sorteerBord(stapelVan(l.id,so)).filter(x=>x.status==="open").forEach((x,i)=>plek.set(x.id,i));
   const lv=id=>{const l=lijnVan(id);return l?l.volgorde:999};
-  const kand=levend().filter(b=>b.status==="open"&&!ids.includes(b.id)).sort((a,b)=>((plek.get(a.id)??99)-(plek.get(b.id)??99))||(a.prio-b.prio)||(lv(a.lijn)-lv(b.lijn))||(a.gemaakt-b.gemaakt));
+  const bereik=laag?idsVanBord(laag):null;
+  const kand=levend().filter(b=>b.status==="open"&&!opRails(b)&&!ids.includes(b.id)&&(!bereik||bereik.has(b.lijn))).sort((a,b)=>PRIO_VOLGORDE(a,b)||((plek.get(a.id)??99)-(plek.get(b.id)??99))||(a.prio-b.prio)||(lv(a.lijn)-lv(b.lijn))||(a.gemaakt-b.gemaakt));
   if(!kand.length&&!ids.length){toast("Zet eerst een paar briefjes op het bord");return}
   const ruimte=Math.max(0,I().ritme-ids.length);if(!ruimte)toast("Je ritme staat vol. Eerst deze.");
   ids=ids.concat(kand.slice(0,ruimte).map(b=>b.id));ids.forEach((id,i)=>{if(!P.slots[id])P.slots[id]=standaardSlot(i)});P.ids=ids;raakPlan();render()};
 function renderPlan(){$$("#seg [data-r]").forEach(b=>b.classList.toggle("on",+b.dataset.r===I().ritme));$("#periode").value=I().periode;
-  const bs=planIds().map(briefje).filter(b=>b&&!b.archief&&!b.weg);const k=bs.filter(b=>b.status==="klaar").length;
-  $("#ritmeLbl").textContent=`${I().periode==="week"?"deze week":"vandaag"} ${k}/${I().ritme}`;
-  if(!bs.length){$("#plan").innerHTML=`<div class="leegtxt">Nog niets gekozen. Max ${I().ritme} ${I().periode==="week"?"deze week":"vandaag"}.</div>`;return}
+  let bs=planIds().map(briefje).filter(b=>b&&!b.archief&&!b.weg&&!opRails(b));
+  if(laag){const bereik=idsVanBord(laag);bs=bs.filter(b=>bereik.has(b.lijn))}
+  bs.sort((a,b)=>PRIO_VOLGORDE(a,b)||(a.pos-b.pos)||(a.gemaakt-b.gemaakt));
+  const k=bs.filter(b=>b.status==="klaar").length;
+  $("#ritmeLbl").textContent=`${laag?((lijnVan(laag)||{}).naam||"dit bord")+" · ":""}${I().periode==="week"?"deze week":"vandaag"} ${k}/${I().ritme}`;
+  if(!bs.length){$("#plan").innerHTML=`<div class="leegtxt">${laag?"Eerst in de fik, dan wacht. Kies de volgende voor dit bord.":"Nog niets gekozen. Max "+I().ritme+" "+(I().periode==="week"?"deze week":"vandaag")+"."}</div>`;return}
   const P=PL();
   $("#plan").innerHTML=bs.map(b=>{const sl=P.slots[b.id]||standaardSlot(0);const l=lijnVan(b.lijn);return `<div class="task ${b.status==="klaar"?"klaar":""}" style="--c:${esc(kleur(b.lijn))}" data-id="${esc(b.id)}">
-   <div class="r1"><input type="checkbox" class="chk" ${b.status==="klaar"?"checked":""} aria-label="Afvinken"><div class="tt">${esc(b.tekst)}<small>${esc(l?l.naam:"nog te sorteren")} · P${b.prio}</small></div></div>
+   <div class="r1"><input type="checkbox" class="chk" ${b.status==="klaar"?"checked":""} aria-label="Afvinken"><div class="tt">${esc(b.tekst)}<small>${esc(l?l.naam:"nog te sorteren")} · ${terugVandaag(b)?"vandaag terug":inDeFik(b)?"in de fik":"wacht"}</small></div></div>
    <div class="r2"><input type="date" class="sDate" value="${esc(sl.date)}" aria-label="Datum"><input type="time" class="sTime" value="${esc(sl.time)}" step="900" aria-label="Tijd">
    <select class="sDur" aria-label="Duur">${[15,25,30,45,60,90,120].map(m=>`<option value="${m}" ${m===+sl.dur?"selected":""}>${m<60?m+" min":String(m/60).replace(".",",")+" u"}</option>`).join("")}</select>
    <button class="lk" data-t="ics" title="Download als afspraak (.ics)">.ics</button><a class="lk" target="_blank" rel="noopener noreferrer" href="${esc(outlookUrl(b,sl))}" title="Nieuwe afspraak in Outlook op het web">Outlook</a><button class="x" data-t="drop" title="Uit de planning">✕</button></div></div>`}).join("")+
@@ -1357,8 +1430,8 @@ $("#plan").addEventListener("click",e=>{if(e.target.closest("#btnIcsAll")){const
 
 /* ============ Kompas: kalibreren, leiding geven aan jezelf ============ */
 function feiten(){const live=levend();const bs=planIds().map(briefje).filter(b=>b&&!b.archief);const week=now()-7*864e5;
-  const open=live.filter(b=>b.status==="open").sort((a,b)=>(a.prio-b.prio)||(a.gemaakt-b.gemaakt));
-  const oud=open.slice().sort((a,b)=>(a.prio-b.prio)||(a.gemaakt-b.gemaakt))[0];
+  const open=live.filter(b=>b.status==="open").sort((a,b)=>PRIO_VOLGORDE(a,b)||(a.pos-b.pos)||(a.gemaakt-b.gemaakt));
+  const oud=open[0];
   return{tot:bs.length,klaar:bs.filter(b=>b.status==="klaar").length,open:open.length,bot:live.filter(b=>b.status==="bot").length,
     bewegend:new Set(S.briefjes.filter(b=>b.klaarOp&&b.klaarOp>week).map(b=>b.lijn)).size,
     oud,dagen:oud?Math.max(0,Math.floor((now()-(oud.gemaakt||now()))/864e5)):0}}
@@ -1456,7 +1529,14 @@ async function syncNu(){const c=Sync.cfg;if(!c)return zetStand("lokaal");if(Sync
       try{Sync.sha=await ghPut(c,samen,r&&r.sha);break}catch(e){if((e.status===409||e.status===422)&&poging<3)continue;throw e}}
     Sync.last=now();zetStand("ok");laadCirqll(false)}
   catch(e){if(e.status===401||e.status===403)zetStand("err","Sleutel geweigerd ("+e.status+")");else if(e.status===404)zetStand("err","Repository niet gevonden");else zetStand("warn")}
-  finally{Sync.busy=false;if(Sync.again){Sync.again=false;setTimeout(syncNu,30)}}}
+  finally{Sync.busy=false;leesKeten();if(Sync.again){Sync.again=false;setTimeout(syncNu,30)}}}
+function leesKeten(){const c=Sync.cfg;if(!c||!c.token||!c.repo){ketenStand=null;renderBordStatus();return}
+  const url=(c.api||"https://api.github.com").replace(/\/+$/,"")+"/repos/"+c.repo.split("/").map(encodeURIComponent).join("/")+"/contents/status.json?t="+now();
+  fetch(url,{headers:hdr(c),cache:"no-store"}).then(async r=>{
+    if(r.status===404||!r.ok){ketenStand=null;return}
+    const j=await r.json();let data=null;try{data=JSON.parse(b64d(j.content||"")||"null")}catch(e){data=null}
+    ketenStand=isPlain(data)?data:null;
+  }).catch(()=>{ketenStand=null}).then(()=>renderBordStatus())}
 function planSync(){if(!Sync.cfg)return;clearTimeout(Sync.timer);Sync.timer=setTimeout(syncNu,1200)}
 $("#sKoppel").onclick=async()=>{const repo=$("#sRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/+$/,""),path=$("#sPath").value.trim()||"board.json",tok=$("#sToken").value.trim()||(Sync.cfg&&Sync.cfg.token)||"";
   const st=$("#sStatus");if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){st.textContent="Vul de repository in als eigenaar/naam.";st.className="status err";return}if(!tok){st.textContent="Vul de toegangssleutel in.";st.className="status err";return}
@@ -1466,7 +1546,7 @@ $("#sKoppel").onclick=async()=>{const repo=$("#sRepo").value.trim().replace(/^ht
   if(Sync.stand==="ok"){st.textContent="Gekoppeld. Dit apparaat synchroniseert nu met "+repo+"/"+path+".";st.className="status ok";$("#sToken").value="";$("#sToken").placeholder="•••••••• (opgeslagen op dit apparaat)"}
   else{st.textContent="Lukt niet: "+syncTekst()+". Controleer repository, bestand en sleutel.";st.className="status err"}};
 $("#sNu").onclick=async()=>{if(!Sync.cfg){toast("Nog niet gekoppeld");return}await syncNu();$("#sStatus").textContent=syncTekst()};
-$("#sLos").onclick=()=>{if(!Sync.cfg)return;if(!confirm("Dit apparaat ontkoppelen? Je bord blijft hier staan; de sleutel wordt van dit apparaat verwijderd."))return;localStorage.removeItem(SKEY);Sync.cfg=null;Sync.sha=null;zetStand("lokaal");$("#sStatus").textContent="Ontkoppeld. Het bord staat nu alleen in deze browser."};
+$("#sLos").onclick=()=>{if(!Sync.cfg)return;if(!confirm("Dit apparaat ontkoppelen? Je bord blijft hier staan; de sleutel wordt van dit apparaat verwijderd."))return;localStorage.removeItem(SKEY);Sync.cfg=null;Sync.sha=null;ketenStand=null;zetStand("lokaal");renderBordStatus();$("#sStatus").textContent="Ontkoppeld. Het bord staat nu alleen in deze browser."};
 setInterval(()=>{if(Sync.cfg&&document.visibilityState==="visible")syncNu()},20000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNu()});
 window.addEventListener("focus",()=>{if(Sync.cfg&&now()-Sync.last>5000)syncNu()});
@@ -1759,9 +1839,9 @@ $("#dlgBlad").addEventListener("click",e=>{const act=e.target.closest("[data-act
   if(act.dataset.act==="dicht"){vraagDicht("dicht");return}
   if(act.dataset.act==="sluit"){sluitBlaadje(id);vraagDicht("dicht");return}
   if(act.dataset.act==="archief"){focusSluitId=id;focusSluitReden="archief";focusSluitGeneratie=focusGeneratie;archiveerFocus(id);focusTonen=false;if($("#dlgBlad").open)$("#dlgBlad").close();render();return}
-  if(act.dataset.act==="plan"){if(b)zetPlanFocus(b,$("#bladPlanDatum").value,$("#bladPlanTijd").value);render();return}
-  if(act.dataset.act==="stapel"){if(b)opStapel(b,$("#bladStapel").value);render();return}
-  if(act.dataset.act==="bovenop"){if(b)bovenop(b);render();return}
+  if(act.dataset.act==="fik"){if(b)zetVlam(b,true);render();return}
+  if(act.dataset.act==="wacht"){if(b)zetVlam(b,false);render();return}
+  if(act.dataset.act==="rails"){if(b)zetRails(b,$("#bladTerug")&&$("#bladTerug").value);render();return}
   if(act.dataset.act==="klaar"){if(!b)return;const aan=act.checked;if(!zetKlaar(b,aan)){act.checked=b.status==="klaar";return}render();if(aan)toast(isBak(b)?"Uit de bak.":"Klaar.")}});
 $("#dlgBlad").addEventListener("input",e=>{const id=focusId;if(!id)return;
   if(e.target.id==="bladKern")schrijfKern(id,e.target.value);
@@ -1813,9 +1893,11 @@ function maakUitChat(inv){inv=inv||{};const tekst=String(inv.titel||"").trim();i
   const toelichting=String(inv.notitie||"").replace(/\r\n/g,"\n").trim().slice(0,4000);
   const lijn=inv.lijn&&lijnVan(inv.lijn)&&!lijnVan(inv.lijn).archief?inv.lijn:"";
   const url=httpsUrl(inv.link);const datum=/^\d{4}-\d{2}-\d{2}$/.test(inv.datum||"")?inv.datum:"";
-  const basis={id:uid(),tekst,toelichting,lijn,soort:kiesSoort(tekst),bron:"chat",nieuw:false,gemaakt:t,bijgewerkt:t,plan:datum?{date:datum,time:"09:00",dur:30}:null};
+  const basis={id:uid(),tekst,toelichting,lijn,soort:kiesSoort(tekst),bron:"chat",nieuw:false,gemaakt:t,bijgewerkt:t};
   if(url)basis.links=[{label:linkLabel(url),url}];
-  const b=normBriefje(basis);S.briefjes.push(b);if(lijn&&isBak(b)){bakOpen.add(lijn);bewaarBakOpen()}save();return b}
+  const b=normBriefje(basis);S.briefjes.push(b);
+  if(datum)S.blaadjes.push(normBlaadje({id:"bl-"+uid(),onderwerpId:b.id,open:false,door:"bart",tekst:"",aanvulling:{tekst:"",datum},geopendOp:t,geslotenOp:t,bron:"chat",bijgewerkt:t}));
+  if(lijn&&isBak(b)){bakOpen.add(lijn);bewaarBakOpen()}save();return b}
 function openKaartje(){const sel=$("#ukLijn");if(sel){const huidig=sel.value;sel.innerHTML=lijnOpties(huidig,"Op tafel")}
   const d=$("#dlgKaart");if(d&&!d.open)d.showModal();const b=$("#tbKaartje");if(b)b.classList.add("hl");
   const titel=$("#ukTitel");if(titel&&!titel.value)setTimeout(()=>titel.focus(),0)}
@@ -1826,7 +1908,8 @@ function bewaarKaartjeUitChat(){const titel=$("#ukTitel").value.trim();if(!titel
   const b=maakUitChat({titel,notitie:$("#ukNotitie").value,lijn:$("#ukLijn").value,link,datum:$("#ukDatum").value});if(!b)return;
   $("#dlgKaart").close();leegKaartForm();
   const l=lijnVan(b.lijn);const plek=l?(isBak(b)?"In de bak van "+l.naam:"Op de stapel "+l.naam):"Op tafel";
-  toast(plek+(b.plan&&b.plan.date?" · herinnering "+b.plan.date:""));
+  const blad=bladBij(b.id);const dt=blad&&isPlain(blad.aanvulling)&&blad.aanvulling.datum;
+  toast(plek+(dt?" · "+dt:""));
   if(b.lijn&&bordVorm()==="tegels")gaNaarLaag(b.lijn);else render(true);
   setTimeout(()=>toonNieuwKaartje(b),80)}
 $("#tbSkelet").onclick=openSkelet;
