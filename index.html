@@ -421,7 +421,7 @@ dialog.wide{width:min(860px,96vw)}
 .bladknop.on{background:#FFF4D6;border-color:#E6D3A1}
 #schermLive{display:none}
 body.live #schermLive{display:flex;align-items:stretch;min-height:calc(100dvh - 52px)}
-body.live .metro,body.live .layout{display:none}
+body.live .metro,body.live .layout,body.live .schil{display:none}
 #live{flex:1 1 420px;max-width:480px;min-width:0;padding:12px 12px 32px;display:flex;flex-direction:column;gap:10px}
 .chatplek{flex:1;display:flex;align-items:center;justify-content:center;padding:28px;color:var(--mute);border-left:1px dashed var(--line);text-align:center;font-size:15px;line-height:1.45}
 .livekaart{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
@@ -530,6 +530,28 @@ dialog.vel .skeletlinks span{color:var(--ink2);font-size:13px}
   dialog.bladfocus .dh h2{flex:1 0 100%}
   dialog.bladfocus .rij input,dialog.bladfocus .rij select{min-width:0;flex:1 1 140px}
 }
+
+/* bovenste laag: doorklik, alleen verwijzingen */
+.schil{background:var(--paper);border-bottom:1px solid var(--line);padding:10px 18px 12px}
+.schil .sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.schilpad{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.schilpad button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:4px 9px;font-weight:600;font-size:12.5px;color:var(--ink2)}
+.schilpad button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.schilpad button:disabled{opacity:.4;cursor:default}
+.schilpad .sep{color:var(--mute);padding:0 2px}
+.schil .zin{font-size:12.5px;color:var(--soft);margin:0 0 8px}
+.schilrefs{display:flex;flex-wrap:wrap;gap:6px}
+.schilrefs a,.plaat .knoop{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:5px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:12.5px;text-decoration:none}
+.schilrefs a:hover,.plaat .knoop:hover{border-color:var(--ink)}
+.schil .verder{margin-top:10px}
+.plaat{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.plaat .draad{flex:1 1 28px;height:3px;background:var(--ink);margin:0 2px;min-width:28px}
+.cellen{display:flex;flex-direction:column;gap:12px}
+.celgroep .lbl{margin-bottom:6px}
+.celrij{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.cel{background:#fff;border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:4px;padding:8px 10px}
+.cel .nm{font-weight:700;font-size:14.5px;margin:0 0 6px}
+@media (max-width:760px){.schil{padding:8px 10px 10px}.celrij{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -570,6 +592,14 @@ dialog.vel .skeletlinks span{color:var(--ink2);font-size:13px}
   <section id="live" aria-label="Live Koach"></section>
   <aside class="chatplek"><p>Hiernaast komt de chat.<br>Die hoort niet in Koach.</p></aside>
 </div>
+
+<section class="schil" id="schil" aria-label="Bovenste laag">
+  <div class="sh">
+    <span class="lbl">Bovenste laag</span>
+    <nav class="schilpad" id="schilpad" aria-label="Doorklik"></nav>
+  </div>
+  <div id="schilIn"></div>
+</section>
 
 <section class="metro" aria-label="Lijnenkaart">
   <div class="mh"><span class="lbl">Lijnenkaart</span><span class="hint">Elke lijn is een groot onderwerp met een bot erachter, en een bak voor de losse dingen. ● open · ○ klaar · ◎ bij de bot · <b class="bkuitleg">n</b> in de bak</span></div>
@@ -1200,9 +1230,28 @@ function renderNieuw(){const n=levend().filter(b=>b.nieuw);const c=$("#nNieuw");
   $("#nieuw").innerHTML=n.length?n.map(b=>{const l=lijnVan(b.lijn);return `<li data-id="${esc(b.id)}" style="--c:${esc(kleur(b.lijn))}"><span class="cb"></span><span>${esc(b.tekst)}<div class="meta">${esc(b.bron||"bot")} → ${esc(l?l.naam:"nog te sorteren")}${l?(isOnd(b)?" · bord":" · bak"):""}${b.notitie?" · "+esc(b.notitie):""}</div></span><button class="btn sm" data-a="gezien">Gezien</button></li>`}).join(""):`<li style="display:block;border-style:dashed;background:transparent" class="leegtxt">Niets nieuws. Wat GroBot of een bot voor je neerzet, verschijnt hier eerst.</li>`}
 function renderBots(){const m=new Map();for(const l of actieveLijnen()){if(isZelf(l.bot))continue;const k=l.bot;if(!m.has(k))m.set(k,{l,n:0,open:0});const e=m.get(k);for(const b of levend())if(b.lijn===l.id){if(b.status==="bot")e.n++;if(b.status==="open")e.open++}}
   $("#bots").innerHTML=[...m.entries()].map(([k,e])=>`<li style="--c:${esc(e.l.kleur)}">${botLabel(e.l)}<span class="n">${e.n} bezig · ${e.open} open</span></li>`).join("")}
+const SCHIL_URL={
+  dna:"https://github.com/Bartolomei-create/koach-data/blob/main/laag0/dna.yaml",
+  box:"https://github.com/Bartolomei-create/koach-data/blob/main/laag1/box-administratie.yaml",
+  band:"https://github.com/Bartolomei-create/koach-data/blob/main/laag1/bandbreedtes.yaml"
+};
+const SCHIL_CEL=["Blouwdruk","Blikmeester","Administratie","Privé"];
+const SCHIL_BV=["Square Knot","Bernhard Beheer","Zandlooper","Bankiert Vast Goed"];
+const SCHIL_STAP=["laag0","plaat","cellen"];
+const SCHIL_NAAM={laag0:"Laag 0",plaat:"Printplaat",cellen:"Cellen"};
+let schilStap="laag0",schilVerst=0;
+function schilRef(href,label,cls){return `<a${cls?` class="${cls}"`:""} href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`}
+function schilLading(){return `<div class="schilrefs">${schilRef(SCHIL_URL.dna,"Laag 0 · dna.yaml")}${schilRef(SCHIL_URL.box,"Laag 1 · box-administratie.yaml")}${schilRef(SCHIL_URL.band,"Laag 1 · bandbreedtes.yaml")}</div>`}
+function gaSchil(stap){const n=SCHIL_STAP.indexOf(stap);if(n<0||n>schilVerst+1)return;schilStap=SCHIL_STAP[n];if(n>schilVerst)schilVerst=n;renderSchil()}
+function renderSchil(){const pad=$("#schilpad"),box=$("#schilIn");if(!pad||!box)return;if(SCHIL_STAP.indexOf(schilStap)<0)schilStap="laag0";
+  pad.innerHTML=SCHIL_STAP.map((s,n)=>`${n?`<span class="sep">›</span>`:""}<button type="button" data-schil="${s}"${n>schilVerst?" disabled":""} class="${s===schilStap?"on":""}">${SCHIL_NAAM[s]}</button>`).join("");
+  if(schilStap==="laag0")box.innerHTML=`<p class="zin">Verwijzing. De tekst staat niet op dit bord.</p><div class="schilrefs">${schilRef(SCHIL_URL.dna,"dna.yaml")}</div><button type="button" class="btn pri sm verder" data-schil="plaat">Naar de printplaat</button>`;
+  else if(schilStap==="plaat")box.innerHTML=`<p class="zin">De printplaat. Twee verwijzingen naar Laag 1.</p><div class="plaat">${schilRef(SCHIL_URL.box,"box-administratie.yaml","knoop")}<span class="draad" aria-hidden="true"></span>${schilRef(SCHIL_URL.band,"bandbreedtes.yaml","knoop")}</div><button type="button" class="btn pri sm verder" data-schil="cellen">Naar de cellen</button>`;
+  else box.innerHTML=`<p class="zin">Elke cel laadt dezelfde Laag 0 en Laag 1.</p><div class="cellen"><div class="celgroep"><div class="lbl">Cellen</div><div class="celrij">${SCHIL_CEL.map(n=>`<article class="cel"><h2 class="nm">${esc(n)}</h2>${schilLading()}</article>`).join("")}</div></div><div class="celgroep"><div class="lbl">BV's</div><div class="celrij">${SCHIL_BV.map(n=>`<article class="cel"><h2 class="nm">${esc(n)}</h2>${schilLading()}</article>`).join("")}</div></div></div>`}
+$("#schil").addEventListener("click",e=>{const b=e.target.closest("[data-schil]");if(!b||b.disabled)return;e.preventDefault();gaSchil(b.dataset.schil)});
 function render(forceer){if(sleepActief()||bezigMetTypen()){render.uitgesteld=true;return}render.uitgesteld=false;void forceer;
   $("#who").textContent=(isLive()?"Live":"Bord")+(I().naam?" van "+I().naam:"");
-  leesScherm();renderLijnen();renderBord();renderLos();renderNieuw();renderPlan();renderKmini();renderBots();renderMelding();renderBladbalk();renderLive();renderFocus()}
+  leesScherm();renderSchil();renderLijnen();renderBord();renderLos();renderNieuw();renderPlan();renderKmini();renderBots();renderMelding();renderBladbalk();renderLive();renderFocus()}
 function bezigMetTypen(){const a=document.activeElement;return !!(a&&a.matches(".tl,.pi input[type=time],.pi input[type=date],.wordt,[data-add],.task input[type=time],.task input[type=date],.bi input[type=time],.bi input[type=date],.bkWerk,.bkGeschat,.bkAlarm,#liveTekst,#liveBesluit,#liveDatum,#liveKies,#liveDoor,#bladTitel,#bladKern,#bladAanv,#bladAanvDatum,#bladPlanDatum,#bladPlanTijd,#bladStapel,#ukTitel,#ukNotitie,#ukLijn,#ukLink,#ukDatum"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(render.uitgesteld&&!bezigMetTypen()&&!sleepActief())render()},0));
 

@@ -31,6 +31,12 @@ De vorm, met verzonnen inhoud:
 }
 ```
 
+## Bovenste laag
+
+Bovenaan de pagina, boven de lijnenkaart, zit een doorklik. Eerst Laag 0, dan de printplaat, dan de cellen. Alleen verwijzingen naar bestanden in koach-data. De tekst van die bestanden staat niet in deze repository.
+
+Elke cel en elke BV wijst naar dezelfde Laag 0 (`laag0/dna.yaml`) en dezelfde Laag 1 (`laag1/box-administratie.yaml` en `laag1/bandbreedtes.yaml`). De namen op het bord zijn Blouwdruk, Blikmeester, Administratie en Privé, en de BV's Square Knot, Bernhard Beheer, Zandlooper en Bankiert Vast Goed.
+
 ## Vastgoed
 
 De map `vastgoed` is het bord met objectkaarten.
