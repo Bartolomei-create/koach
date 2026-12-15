@@ -8,6 +8,8 @@ Bovenaan staan twee knoppen, ook als het scherm smal is.
 
 **+ Kaartje** (uit chat) zet direct een kaartje op het bord: titel, korte notitie, lijn, een optionele link en een optionele herinneringsdatum. Lokaal, en via de bestaande koppeling ook in `board.json`. Alleen Bart vinkt af. Niets wordt verwijderd.
 
+Heeft een kaartje een Notion-adres, in `links` of in het oude veld `link`, dan staat er een knop **Notion**. Die opent de pagina in een nieuw tabblad. Het adres blijft heel, ook het stuk achter een hekje. Korte to-do's hebben die knop niet. Het veld is niet verplicht.
+
 De vorm, met verzonnen inhoud:
 
 ```json
