@@ -160,6 +160,7 @@ a.botpill:hover{border-color:var(--ink)}
 .tag.herinner{background:#FDECEC;color:#8A1C1C}
 .kaartlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .kaartlinks a,.note a,.toel .tl a{color:#1F3A5F;text-decoration:underline;word-break:break-all;cursor:pointer}
+.kaartlinks a.notion{display:inline-flex;align-items:center;min-height:28px;padding:1px 8px;border-radius:5px;background:#111;color:#fff;font-weight:700;font-size:12px;text-decoration:none;word-break:normal}
 .kaartlinks span{color:var(--ink2);font-size:12px}
 .pi .r1 .sp{flex:1}
 .pi .t{font-size:13.5px;font-weight:500;outline:none;white-space:pre-wrap;word-break:break-word;cursor:pointer;border-radius:2px}
@@ -796,7 +797,8 @@ const isZelf=b=>!b||/^zelf$/i.test(b.trim());
    blaadjes[]: één per onderwerpId. Bestaand: id, onderwerpId, open, door (bart|collega), tekst, geopendOp, geslotenOp, bron, bijgewerkt,
    via ("grok-chat" of ""), bronRef, bronLink (tekst). Optioneel: eigenaar, label, aanvulling {tekst, datum},
    bronLinks [{url, soort: notion|drive|box}], archief. Onbekende velden blijven.
-   briefje.links: [{label, url}] — de url blijft zoals hij is, inclusief een Notion-hekje (#blok-id)
+   briefje.links: [{label, url}] — de url blijft zoals hij is, inclusief een Notion-hekje (#blok-id).
+   Een Notion-url wordt de knop Notion. Het oude veld link (één url) telt hetzelfde en blijft staan. Niet verplicht. Korte to-do's hebben geen link.
    briefje.herinnering: {tekst, op} als Bart een onaf uitvergroot kaartje sluit. Alleen Bart vinkt af.
    briefje.blok: null of {geschatMin, werkelijkMin, alarmMin} — alleen onthouden, geen alarm
    memento: optioneel {titel, url, …}. Ontbreekt de url, dan de vaste Memento-link. Andere velden blijven.
@@ -1125,10 +1127,16 @@ const LANG_TOEL=t=>t.length>90||t.split("\n").length>2;
 function toelHtml(b,plus){const t=b.toelichting||"";if(!t)return plus?`<button class="toelplus" data-a="toelnieuw" title="Context voor GroBot en de bots">+ toelichting</button>`:"";
   return `<div class="toel ${LANG_TOEL(t)?"lang":""}"><div class="tl" contenteditable="true" spellcheck="false" data-a="toel" aria-label="Toelichting">${linkify(t,true)}</div>${LANG_TOEL(t)?`<button class="meer" data-a="meer">meer</button>`:""}</div>`}
 function herinnerTag(b){return isPlain(b.herinnering)&&b.herinnering.tekst&&b.status!=="klaar"?`<span class="tag herinner" title="${esc(b.herinnering.tekst)}">HERINNERING</span>`:""}
-function kaartLinksHtml(b,groot){if(!Array.isArray(b.links)||!b.links.length)return"";
-  const items=b.links.map(it=>{if(!isPlain(it))return"";const url=typeof it.url==="string"?it.url:"";const label=(typeof it.label==="string"&&it.label.trim())?it.label.trim():(url||"Link");
-    if(/^https?:\/\//i.test(url.trim()))return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(url)}">${esc(label)}</a>`;
-    return url?`<span title="${esc(url)}">${esc(label)}</span>`:`<span>${esc(label)}</span>`}).filter(Boolean);
+function isNotionUrl(url){try{const u=new URL(String(url||"").trim());if(u.protocol!=="https:"&&u.protocol!=="http:")return false;const h=u.hostname.replace(/^www\./,"");
+  return h==="notion.so"||h==="notion.site"||h==="notion.com"||h.endsWith(".notion.so")||h.endsWith(".notion.site")||h.endsWith(".notion.com")}catch(e){return false}}
+function kaartLinkDoelen(b){const uit=[],gezien=new Set();if(!b)return uit;
+  const voeg=(url,label)=>{const raw=typeof url==="string"?url.trim():"";if(!raw||gezien.has(raw))return;gezien.add(raw);uit.push({url:raw,label:typeof label==="string"?label.trim():""})};
+  if(Array.isArray(b.links))for(const it of b.links){if(isPlain(it))voeg(it.url,it.label)}
+  if(typeof b.link==="string")voeg(b.link,isNotionUrl(b.link)?"Notion":"");
+  return uit}
+function kaartLinksHtml(b,groot){const items=kaartLinkDoelen(b).map(it=>{const notion=isNotionUrl(it.url);const label=notion?"Notion":(it.label||it.url||"Link");
+  if(/^https?:\/\//i.test(it.url))return `<a class="${notion?"notion":""}" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" title="${esc(it.url)}">${esc(label)}</a>`;
+  return it.url?`<span title="${esc(it.url)}">${esc(label)}</span>`:`<span>${esc(label)}</span>`}).filter(Boolean);
   return items.length?`<div class="kaartlinks${groot?" groot":""}">${items.join("")}</div>`:""}
 function notitieHtml(b,botNaam){if(!b.notitie)return"";return `<div class="note"><b>${esc(b.notitieVan||botNaam||"Bot")}:</b> ${linkify(b.notitie,true)}</div>`}
 const GRIP=`<span class="grip" title="Slepen" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>`;
