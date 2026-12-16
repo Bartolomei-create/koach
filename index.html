@@ -118,6 +118,10 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
 /* bord */
 .bordh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 12px}
 .bordh h1{font-size:20px;letter-spacing:-.01em;margin:0}
+.notionkop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 100%;min-width:0}
+.notionkop[hidden]{display:none!important}
+.notionkop a{display:inline-flex;align-items:center;min-height:28px;padding:2px 8px;border-radius:5px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:12.5px;text-decoration:none;color:var(--ink);max-width:100%}
+.notionkop a:hover{border-color:var(--ink)}
 .bordh .stats{font-size:12.5px;color:var(--soft)}
 .bordh .sp{flex:1}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
@@ -629,7 +633,7 @@ dialog.vel .skeletlinks span{color:var(--ink2);font-size:13px}
 
   <main class="col">
     <div class="bordh">
-      <h1 id="bordTitel">Bord</h1><span class="stats" id="stats"></span><span class="sp"></span>
+      <h1 id="bordTitel">Bord</h1><nav class="notionkop" id="notionKop" hidden aria-label="Notion"></nav><span class="stats" id="stats"></span><span class="sp"></span>
       <button class="btn sm pri" id="btnBoven" title="Pak van elke stapel het bovenste briefje en geef het een tijdblok"><svg class="i"><use href="#i-cal"/></svg>Plan de bovenste</button>
       <div class="seg" id="bordvorm" aria-label="Weergave van het bord"><button data-vorm="tegels">Kaarten</button><button data-vorm="stapels">Stapels</button></div><div class="seg" id="weergave"><button data-w="alles">Alle lijnen</button><button data-w="actief">Met briefjes</button></div>
     </div>
@@ -797,6 +801,8 @@ const isZelf=b=>!b||/^zelf$/i.test(b.trim());
    via ("grok-chat" of ""), bronRef, bronLink (tekst). Optioneel: eigenaar, label, aanvulling {tekst, datum},
    bronLinks [{url, soort: notion|drive|box}], archief. Onbekende velden blijven.
    briefje.links: [{label, url}] — de url blijft zoals hij is, inclusief een Notion-hekje (#blok-id)
+   lijn.notion: [{naam, url}] — in de kop van het bord van die lijn (#laag=id), links naast de titel.
+   Ontbreekt het veld of is de lijst leeg, dan geen links. De url blijft zoals hij is. Andere velden op de lijn blijven.
    briefje.herinnering: {tekst, op} als Bart een onaf uitvergroot kaartje sluit. Alleen Bart vinkt af.
    briefje.blok: null of {geschatMin, werkelijkMin, alarmMin} — alleen onthouden, geen alarm
    memento: optioneel {titel, url, …}. Ontbreekt de url, dan de vaste Memento-link. Andere velden blijven.
@@ -1483,7 +1489,13 @@ function stapelsInLaag(){if(!laag)return actieveLijnen().filter(l=>!ouderVan(l))
 function laagTeller(id){const kids=nakomelingen(id);const ids=new Set(kids.map(k=>k.id));const open=levend().filter(b=>ids.has(b.lijn)&&b.status!=="klaar").length;
   const cq=id===cirqllLijn()?cqTellers():null;const delen=[];if(kids.length)delen.push(kids.length+(kids.length===1?" stapel":" stapels"));if(cq)delen.push(cq.klanten?"Cirqll "+cq.klanten+" klanten":"Cirqll");
   return{heeft:!!kids.length||!!cq,open:open+(cq?cq.open:0),telaat:cq?cq.telaat:0,tekst:delen.join(" · ")||"Laag"}}
-function renderKruimel(){const k=$("#kruimel");if(!laag){k.hidden=true;k.innerHTML="";$("#bordTitel").textContent="Bord";return}k.hidden=false;const p=pad(laag);$("#bordTitel").textContent=p[p.length-1].naam;
+function notionVanLijn(l){if(!l||!Array.isArray(l.notion))return[];const uit=[];
+  for(const it of l.notion){if(!isPlain(it))continue;const naam=typeof it.naam==="string"?it.naam.trim():"";const url=httpsUrl(it.url);if(!naam||!url)continue;uit.push({naam,url})}
+  return uit}
+function renderNotionKop(){const nav=$("#notionKop");if(!nav)return;const items=laag?notionVanLijn(lijnVan(laag)):[];
+  if(!items.length){nav.hidden=true;nav.innerHTML="";return}nav.hidden=false;
+  nav.innerHTML=items.map(it=>`<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.naam)}</a>`).join("")}
+function renderKruimel(){const k=$("#kruimel");renderNotionKop();if(!laag){k.hidden=true;k.innerHTML="";$("#bordTitel").textContent="Bord";return}k.hidden=false;const p=pad(laag);$("#bordTitel").textContent=p[p.length-1].naam;
   k.innerHTML=`<button class="kr terug" data-gaan="${esc(p.length>1?p[p.length-2].id:"")}" title="Eén laag terug">←</button><button class="kr" data-gaan="">Bord</button>`+p.map((l,i)=>`<span class="sep">›</span><button class="kr ${i===p.length-1?"nu":""}" data-gaan="${esc(l.id)}" data-lijn="${esc(l.id)}" style="--c:${esc(l.kleur)}">${esc(l.naam)}</button>`).join("")}
 $("#kruimel").addEventListener("click",e=>{const b=e.target.closest("[data-gaan]");if(b)gaNaarLaag(b.dataset.gaan)});
 $("#board").addEventListener("click",e=>{const b=e.target.closest("[data-laag]");if(b){e.stopPropagation();gaNaarLaag(b.dataset.laag)}},true);
