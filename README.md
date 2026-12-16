@@ -31,6 +31,14 @@ De vorm, met verzonnen inhoud:
 }
 ```
 
+## Notion in de kop
+
+Opent een bord via `#laag=…`, dan staan in de kop, links naast de titel, de links van die lijn. Ze komen uit `notion` op de lijn in `board.json`. Een lege lijst, of geen veld, laat de kop zoals hij was. Elk bord leest alleen zijn eigen lijn. De adressen staan in koach-data, niet in deze pagina.
+
+```json
+{ "notion": [ { "naam": "Naam van de pagina", "url": "https://app.notion.com/p/…" } ] }
+```
+
 ## Bovenste laag
 
 Bovenaan de pagina, boven de lijnenkaart, zit een doorklik. Eerst Laag 0, dan de printplaat, dan de cellen. Alleen verwijzingen naar bestanden in koach-data. De tekst van die bestanden staat niet in deze repository.
