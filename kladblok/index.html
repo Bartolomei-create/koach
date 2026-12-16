@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#111111">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kladblok · Blikmeester</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<header class="top">
+  <div class="merk">Kladblok</div>
+  <div class="sub">Blikmeester</div>
+  <p class="bestandsnaam" id="bestandsnaam" hidden></p>
+  <div class="spatie"></div>
+  <div class="zoom" id="zoom" hidden>
+    <button type="button" id="blad-kleiner" aria-label="Blad kleiner">−</button>
+    <button type="button" id="blad-passend">Passend</button>
+    <button type="button" id="blad-groter" aria-label="Blad groter">+</button>
+  </div>
+  <button type="button" class="secundair" id="ander" hidden>Ander PDF</button>
+  <button type="button" class="primair" id="opslaan" hidden>Opslaan</button>
+</header>
+<div class="accent" aria-hidden="true"></div>
+<p class="privacy">Je blad blijft op je eigen computer. Wij slaan niets op en je hebt geen account nodig.</p>
+<p class="map">Bewaar het in je eigen map, bijvoorbeeld 01 — Erfgenamen en verbindingen voor onderdeel 1.</p>
+<p class="melding" id="melding" role="status"></p>
+<main>
+  <section class="start" id="start">
+    <div class="kaart" id="drop">
+      <h1>Zet je blad hier</h1>
+      <p>Open de PDF van je onderdeel. Klik daarna op de pagina en typ. Sla het blad op je computer op.</p>
+      <button type="button" class="primair groot" id="kies">Kies je PDF</button>
+      <p class="hint">of sleep het hierheen</p>
+    </div>
+  </section>
+  <section class="werk" id="werk" hidden></section>
+</main>
+<input id="bestand" class="sr" type="file" accept="application/pdf,.pdf" aria-label="Kies een PDF">
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
