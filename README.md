@@ -45,6 +45,21 @@ Bovenaan de pagina, boven de lijnenkaart, zit een doorklik. Eerst Laag 0, dan de
 
 Elke cel en elke BV wijst naar dezelfde Laag 0 (`laag0/dna.yaml`) en dezelfde Laag 1 (`laag1/box-administratie.yaml` en `laag1/bandbreedtes.yaml`). De namen op het bord zijn Blouwdruk, Blikmeester, Administratie en Privé, en de BV's Square Knot B.V., Bernhard Beheer B.V., Zandlooper B.V. en Bankiert Vast Goed.
 
+## Klantreis
+
+Onder de bovenste laag staan zes stappen op één rij. Er zit geen gat tussen.
+
+1. Binnenkomst (Cal.com, WhatsApp, telefoon of mail)
+2. Dossier (Cirqll-kaart en Box-map)
+3. Opdracht als Cirqll-taak
+4. Reactie gekoppeld aan het dossier
+5. Fase
+6. Concept klaar voor Barts akkoord
+
+Elke stap heeft één plek. Die mag leeg zijn. Er staat geen klantnaam en geen klantinhoud. Blijft het op een stap hangen, dan staat daar de markering blijft hangen.
+
+`klantreis/reis.json` is het lege sjabloon. Een veld dat het sjabloon nog niet kent, blijft bij het inlezen staan. Er gaat niets naar een klant.
+
 ## Vastgoed
 
 De map `vastgoed` is het bord met objectkaarten.
