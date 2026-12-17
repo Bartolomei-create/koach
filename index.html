@@ -425,7 +425,7 @@ dialog.wide{width:min(860px,96vw)}
 .bladknop.on{background:#FFF4D6;border-color:#E6D3A1}
 #schermLive{display:none}
 body.live #schermLive{display:flex;align-items:stretch;min-height:calc(100dvh - 52px)}
-body.live .metro,body.live .layout,body.live .schil{display:none}
+body.live .metro,body.live .layout,body.live .schil,body.live .start{display:none}
 #live{flex:1 1 420px;max-width:480px;min-width:0;padding:12px 12px 32px;display:flex;flex-direction:column;gap:10px}
 .chatplek{flex:1;display:flex;align-items:center;justify-content:center;padding:28px;color:var(--mute);border-left:1px dashed var(--line);text-align:center;font-size:15px;line-height:1.45}
 .livekaart{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
@@ -535,6 +535,31 @@ dialog.vel .skeletlinks span{color:var(--ink2);font-size:13px}
   dialog.bladfocus .rij input,dialog.bladfocus .rij select{min-width:0;flex:1 1 140px}
 }
 
+/* start: ontvangst en vensters. Geen gele laag. */
+.start{background:var(--bg);border-bottom:1px solid var(--line);padding:14px 18px 16px}
+.start h2{margin:0 0 4px;font-size:16px;letter-spacing:-.01em}
+.ontvangst{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 14px}
+.ontvangst .rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ontvangst textarea{display:block;width:100%;min-height:72px;border:1px solid var(--line);border-radius:6px;padding:8px;background:#fff;resize:vertical}
+.ontvangst select,.vk input,.vk textarea,.ontvangst .rij select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+.vensters{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.venster{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;min-height:148px;text-align:left}
+.venster .balk{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--c,#3D5A80);color:#fff;font-weight:700;font-size:15px;padding:8px 10px;text-align:left}
+.venster .lijst{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.venster .stand,.venster .keten{margin:0;font-size:12.5px;color:var(--ink2)}
+.venster a.naar{font-weight:700;font-size:12.5px}
+.laagopen{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}
+.laagopen .kop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.taken{display:flex;flex-direction:column;gap:4px;margin:8px 0 12px}
+.taak{border-left:3px solid var(--c,#3D5A80);padding:4px 8px;background:#F7F6F3}
+.taak b{display:block}
+.vk{border:1px solid var(--line);border-left:3px solid var(--c,#111);border-radius:6px;padding:8px;margin:0 0 8px;background:#fff}
+.vk .rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.vk textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
+.vk input[type=text]{display:block;width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-top:6px}
+.prio.fik{background:var(--ink);border-color:var(--ink);color:#fff}
+@media (max-width:760px){.start{padding:10px}.vensters{grid-template-columns:1fr}}
+
 /* bovenste laag: doorklik, alleen verwijzingen */
 .schil{background:var(--paper);border-bottom:1px solid var(--line);padding:10px 18px 12px}
 .schil .sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -596,6 +621,12 @@ dialog.vel .skeletlinks span{color:var(--ink2);font-size:13px}
   <section id="live" aria-label="Live Koach"></section>
   <aside class="chatplek"><p>Hiernaast komt de chat.<br>Die hoort niet in Koach.</p></aside>
 </div>
+
+<section class="start" id="start" aria-label="Start">
+  <div id="ontvangst"></div>
+  <div class="vensters" id="vensters"></div>
+  <div id="vensterLaag"></div>
+</section>
 
 <section class="schil" id="schil" aria-label="Bovenste laag">
   <div class="sh">
@@ -860,7 +891,7 @@ function normLinkItem(it){if(!isPlain(it))return it;const x=Object.assign({},it)
   if(typeof x.label==="string")x.label=x.label.slice(0,160);
   if(typeof x.url==="string")x.url=x.url.slice(0,2000);return x}
 function normBriefje(b){const x=Object.assign({tekst:"",lijn:"",prio:2,status:"open",archief:false,weg:false,bron:"bart",nieuw:false,notitie:"",notitieVan:"",toelichting:"",gemaakt:0,klaarOp:null},b);
-  if(!x.id)x.id="b-"+hsh(x.tekst+"|"+x.gemaakt);if(x.bijgewerkt==null)x.bijgewerkt=x.gemaakt||0;x.prio=[1,2,3].includes(+x.prio)?+x.prio:2;if(!["open","bot","klaar"].includes(x.status))x.status="open";if(OUDE_LIJN[x.lijn]!=null)x.lijn=OUDE_LIJN[x.lijn];if(x.soort!=="onderwerp"&&x.soort!=="bak")x.soort=kiesSoort(x.tekst);if(x.plan===undefined)x.plan=null;
+  if(!x.id)x.id="b-"+hsh(x.tekst+"|"+x.gemaakt);if(x.bijgewerkt==null)x.bijgewerkt=x.gemaakt||0;x.prio=[1,2,3].includes(+x.prio)?+x.prio:2;if(!["open","bot","klaar"].includes(x.status))x.status="open";if(OUDE_LIJN[x.lijn]!=null)x.lijn=OUDE_LIJN[x.lijn];if(x.soort!=="onderwerp"&&x.soort!=="bak"&&x.soort!=="todo"&&x.soort!=="project")x.soort=kiesSoort(x.tekst);if(x.plan===undefined)x.plan=null;
   if(Array.isArray(x.links))x.links=x.links.map(normLinkItem);
   if(isPlain(x.herinnering)){const h=Object.assign({},x.herinnering);if(typeof h.tekst==="string")h.tekst=h.tekst.slice(0,200);if(h.op!=null)h.op=+h.op||0;x.herinnering=h}
   // Volgorde in de stapel: lager = hoger op de stapel = belangrijker. Zonder pos (oude of door een bot geschreven briefjes) volgt hij prio en dan tijd.
@@ -1003,8 +1034,8 @@ function focusHtml(o,blad,b){const bart=wieBenIk()==="bart";const aanv=isPlain(b
   const direct=b?kaartLinksHtml(b,true):"";
   const herinner=b&&isPlain(b.herinnering)&&b.herinnering.tekst&&b.status!=="klaar"?`<p class="herinner">Herinnering: ${esc(b.herinnering.tekst)}. Dit kaartje is nog niet af.</p>`:"";
   const titel=b?`<input id="bladTitel" value="${esc(b.tekst)}" aria-label="Titel" autocomplete="off">`:`<span>${esc(o.naam)}</span>`;
-  const acties=b?`<div class="waar"><p><b>Plan</b></p><div class="rij"><input type="date" id="bladPlanDatum" value="${esc((b.plan&&b.plan.date)||"")}" aria-label="Plandatum"><input type="time" id="bladPlanTijd" value="${esc((b.plan&&b.plan.time)||"")}" aria-label="Plantijd"><button class="btn" type="button" data-act="plan">Plan</button></div>
-    <p style="margin-top:10px"><b>Op stapel</b></p><div class="rij"><select id="bladStapel" aria-label="Stapel">${lijnOpties(b.lijn,"Kies een stapel")}</select><button class="btn" type="button" data-act="stapel">Op stapel</button><button class="btn" type="button" data-act="bovenop">Bovenop</button></div>
+  const fik=!!(b&&b.prio===1);
+  const acties=b?`<div class="waar"><p><b>Prioriteit</b></p><div class="rij"><button class="btn ${fik?"pri":""}" type="button" data-act="fik">In de fik</button><button class="btn ${fik?"":"pri"}" type="button" data-act="wacht">Wacht</button></div>
     <div class="rij"><label><input type="checkbox" data-act="klaar" ${b.status==="klaar"?"checked":""} ${bart?"":"disabled"}> ${bart?"Afvinken":"Alleen Bart vinkt af"}</label></div></div>
     <div class="acties"><button class="btn" type="button" data-act="archief">Archief</button><button class="btn ghost" type="button" data-act="sluit">Sluit blaadje</button></div>`
     :`<div class="acties"><button class="btn" type="button" data-act="archief">Archief blaadje</button><button class="btn ghost" type="button" data-act="sluit">Sluit blaadje</button></div>`;
@@ -1160,27 +1191,26 @@ function renderLijnen(){
 
 function piHtml(b,nr){const l=lijnVan(b.lijn);const pl=planIds().includes(b.id);const botNaam=l&&!isZelf(l.bot)?l.bot:"";const gp=isGepland(b);
   return `<div class="pi ${b.status==="klaar"?"klaar":""} ${gp?"gepland":""} ${nr===1?"boven":""}" style="--c:${esc(kleur(b.lijn))}" data-id="${esc(b.id)}">
-  <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek op de stapel">${nr}</span>`:""}<button class="prio p${b.prio}" data-a="prio" title="Prioriteit: klik om te wisselen">P${b.prio}</button>${b.nieuw?`<span class="tag new">NIEUW · ${esc(b.bron||"bot")}</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${pl?`<span class="tag plan">${I().periode==="week"?"DEZE WEEK":"VANDAAG"}</span>`:""}${gp?`<span class="tag gepl" title="Gepland: ${esc(wanneer(b.plan))}">✓ ${esc(wanneerKort(b.plan).toUpperCase())}</span>`:""}${bladOpen(b.id)?`<span class="tag blad">BLAD OPEN</span>`:""}${herinnerTag(b)}<span class="sp"></span><input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken" title="Afvinken"></div>
+  <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek op de stapel">${nr}</span>`:""}<button class="prio ${b.prio===1?"p1 fik":""}" data-a="prio" title="Prioriteit: in de fik, of wacht">${b.prio===1?"in de fik":"wacht"}</button>${b.nieuw?`<span class="tag new">NIEUW · ${esc(b.bron||"bot")}</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${pl?`<span class="tag plan">${I().periode==="week"?"DEZE WEEK":"VANDAAG"}</span>`:""}${bladOpen(b.id)?`<span class="tag blad">BLAD OPEN</span>`:""}${herinnerTag(b)}<span class="sp"></span><input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken" title="Afvinken"></div>
   <button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>
   ${toelHtml(b,true)}
   ${notitieHtml(b,botNaam)}
   ${kaartLinksHtml(b)}
-  <div class="ft">${botNaam&&b.status!=="klaar"?`<button data-a="bot" class="${b.status==="bot"?"on":""}" title="${b.status==="bot"?"Terug naar jou":"Laat "+esc(botNaam)+" dit uitvoeren"}">${b.status==="bot"?"Bij "+esc(botNaam):"→ "+esc(botNaam)}</button>`:""}${b.nieuw?`<button data-a="gezien">Gezien</button>`:""}<button data-a="blaadje" class="${bladOpen(b.id)?"on":""}" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button>${b.status!=="klaar"?`<button data-a="plan" class="${gp?"on":""}" title="Tijdblok in je agenda">${gp?"Gepland":"Plan"}</button>`:""}<span class="sp"></span>${nr>1?`<button data-a="top" title="Bovenop de stapel">⤒</button>`:""}<button data-a="omlaag" title="Geen onderwerp: naar de bak">↓ bak</button><button data-a="arch" title="Naar archief">${icon("arch")}</button></div>
-  ${planOpen.has(b.id)?planRij(b,b.plan||standaardBakSlot(60)):""}</div>`}
+  <div class="ft">${botNaam&&b.status!=="klaar"?`<button data-a="bot" class="${b.status==="bot"?"on":""}" title="${b.status==="bot"?"Terug naar jou":"Laat "+esc(botNaam)+" dit uitvoeren"}">${b.status==="bot"?"Bij "+esc(botNaam):"→ "+esc(botNaam)}</button>`:""}${b.nieuw?`<button data-a="gezien">Gezien</button>`:""}<button data-a="blaadje" class="${bladOpen(b.id)?"on":""}" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><span class="sp"></span><button data-a="omlaag" title="Geen onderwerp: naar de bak">↓ bak</button><button data-a="arch" title="Naar archief">${icon("arch")}</button></div>
+  </div>`}
 
 const wanneerKort=p=>{if(!p||!p.date)return"";const [y,m,d]=p.date.split("-").map(Number);const dt=new Date(y,m-1,d);const dagen=Math.round((dt-new Date(new Date().toDateString()))/864e5);
   return (dagen===0?"vandaag":dagen===1?"morgen":dagen>1&&dagen<7?dt.toLocaleDateString("nl-NL",{weekday:"short"}):dt.toLocaleDateString("nl-NL",{day:"numeric",month:"short"}))+" "+(p.time||"")};
 const wanneer=p=>{if(!p||!p.date)return"";const [y,m,d]=p.date.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("nl-NL",{weekday:"short",day:"numeric",month:"short"})+" "+(p.time||"")};
-function biHtml(b,nr){const l=lijnVan(b.lijn);const botNaam=l&&!isZelf(l.bot)?l.bot:"";const open=planOpen.has(b.id);const p=b.plan||standaardBakSlot();const gp=isGepland(b);
+function biHtml(b,nr){const l=lijnVan(b.lijn);const botNaam=l&&!isZelf(l.bot)?l.bot:"";const gp=isGepland(b);
   return `<div class="bi ${b.status==="klaar"?"klaar":""} ${gp?"gepland":""} ${nr===1?"boven":""}" data-id="${esc(b.id)}">
-   <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek in de bak">${nr}</span>`:""}<input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken"><button class="prio p${b.prio}" data-a="prio" title="Prioriteit">P${b.prio}</button>
+   <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek in de bak">${nr}</span>`:""}<input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken"><button class="prio ${b.prio===1?"p1 fik":""}" data-a="prio" title="Prioriteit: in de fik, of wacht">${b.prio===1?"in de fik":"wacht"}</button>
    <button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>
    ${b.nieuw?`<span class="tag new" data-a="gezien" title="Gezien">NIEUW</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${herinnerTag(b)}${b.blok?`<span class="tag blok" title="Alleen onthouden, nog niet in een agenda">BLOK ${esc(b.blok.geschatMin)}′</span>`:""}
-   ${nr>1&&b.status!=="klaar"?`<button class="up" data-a="top" title="Bovenop de bak">⤒</button>`:""}<button class="pl bladje ${bladOpen(b.id)?"on":""}" data-a="blaadje" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><button class="pl ${b.blok?"on":""}" data-a="blok" title="Onthouden als blok. Nog geen agenda en geen alarm.">Blok</button><button class="pl ${gp?"on":""}" data-a="plan" title="In je agenda zetten">${b.plan?(gp?"✓ "+esc(wanneerKort(b.plan)):"was "+esc(wanneer(b.plan))):"Plan"}</button></div>
+   <button class="pl bladje ${bladOpen(b.id)?"on":""}" data-a="blaadje" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><button class="pl ${b.blok?"on":""}" data-a="blok" title="Onthouden als blok. Nog geen agenda en geen alarm.">Blok</button></div>
    ${toelHtml(b,false)}
    ${notitieHtml(b,botNaam)}
    ${kaartLinksHtml(b)}
-   ${open?planRij(b,p):""}
    ${blokOpen.has(b.id)?blokRij(b):""}
   </div>`}
 function blokRij(b){const k=b.blok||{geschatMin:30,werkelijkMin:null,alarmMin:null};const duur=[15,25,30,45,60,90,120];const alarm=[5,10,15,30,60];
@@ -1210,7 +1240,7 @@ function tegelHtml(l,live){const ids=new Set([l.id,...nakomelingen(l.id).map(k=>
   return `<section class="tegel" style="--c:${esc(l.kleur)}" data-lijn="${esc(l.id)}" data-tegel="${esc(l.id)}" tabindex="0" role="button" aria-label="Open ${esc(l.naam)}">
    <div class="tk"><span class="sgrip" data-kaartgrip="${esc(l.id)}" title="Kaart slepen: op een kop = ervoor, op een kaart = erin" aria-label="Kaart ${esc(l.naam)} slepen">⠿</span><span class="nm" data-hernoem="${esc(l.id)}">${esc(l.naam)}</span><button class="bladknop ${bladOpen(l.id)?"on":""}" data-blaadje-lijn="${esc(l.id)}" type="button" title="Open blaadje voor deze kaart">Blaadje</button><button class="hern" data-hernoemknop="${esc(l.id)}" title="Hernoemen" aria-label="Kaart ${esc(l.naam)} hernoemen">✎</button></div>
    <div class="tt">${delen.join(" · ")}${cq&&cq.telaat?` · <b class="rood">${cq.telaat} te laat</b>`:""}</div>
-   <div class="tb ${top?"":"leeg"}">${top?`<span class="lbl">Bovenop${tl&&tl.id!==l.id?" · "+esc(tl.naam):""}</span>${esc(top.tekst)}`:"Nog leeg"}</div>
+   <div class="tb ${top?"":"leeg"}">${top?`<span class="lbl">${top.prio===1?"in de fik":"wacht"}${tl&&tl.id!==l.id?" · "+esc(tl.naam):""}</span>${esc(top.tekst)}`:"Nog leeg"}</div>
    <div class="tv">${botLabel(l)}<span class="pijl">▸</span></div></section>`}
 const bordVorm=()=>I().bordvorm==="stapels"?"stapels":"tegels";
 function linkify(t,volledig){return esc(t).replace(/https?:\/\/[^\s<]+/g,u=>{const zicht=!volledig&&u.length>64?u.slice(0,63)+"…":u;return `<a href="${u}" target="_blank" rel="noopener noreferrer">${zicht}</a>`})}
@@ -1255,10 +1285,115 @@ function renderSchil(){const pad=$("#schilpad"),box=$("#schilIn");if(!pad||!box)
   else if(schilStap==="plaat")box.innerHTML=`<p class="zin">De printplaat. Twee verwijzingen naar Laag 1.</p><div class="plaat">${schilRef(SCHIL_URL.box,"box-administratie.yaml","knoop")}<span class="draad" aria-hidden="true"></span>${schilRef(SCHIL_URL.band,"bandbreedtes.yaml","knoop")}</div><button type="button" class="btn pri sm verder" data-schil="cellen">Naar de cellen</button>`;
   else box.innerHTML=`<p class="zin">Elke cel laadt dezelfde Laag 0 en Laag 1.</p><div class="cellen"><div class="celgroep"><div class="lbl">Cellen</div><div class="celrij">${SCHIL_CEL.map(n=>`<article class="cel"><h2 class="nm">${esc(n)}</h2>${schilLading()}</article>`).join("")}</div></div><div class="celgroep"><div class="lbl">BV's</div><div class="celrij">${SCHIL_BV.map(n=>`<article class="cel"><h2 class="nm">${esc(n)}</h2>${schilLading()}</article>`).join("")}</div></div></div>`}
 $("#schil").addEventListener("click",e=>{const b=e.target.closest("[data-schil]");if(!b||b.disabled)return;e.preventDefault();gaSchil(b.dataset.schil)});
+
+/* Startpagina: namen uit een lijst. Een andere naam uit het bord komt er als venster bij. */
+const REGEL_MAIN="https://github.com/Bartolomei-create/koach-data/blob/main/";
+const BORDEN=[
+  {naam:"Blouwdruk",agent:"Blouwdruk",regel:"laag1/cellen/blouwdruk.yaml",taken:[
+    {naam:"Taken",tekst:"Kern Cirqll CRM."},{naam:"Dossiers",tekst:"Kern Cirqll CRM."},{naam:"Agenda",tekst:"Kern Cirqll CRM."},{naam:"Facturen",tekst:"Kern Cirqll CRM."},{naam:"Software-advies",tekst:"Kern Cirqll CRM."},
+    {naam:"Cirqll",tekst:"Koppeling."},{naam:"Afspraken",tekst:"Koppeling."},{naam:"Box",tekst:"Koppeling."},{naam:"Nmbrs",tekst:"Koppeling."},{naam:"JSON/PWN/Findesk",tekst:"Koppeling."},{naam:"Mail",tekst:"Koppeling."}
+  ]},
+  {naam:"Blikmeester",agent:"Blikmeester",regel:"laag1/cellen/blikmeester.yaml",taken:[
+    {naam:"Framer",tekst:"Vaste taak van Blikmeester."},{naam:"Tekst",tekst:"Vaste taak van Blikmeester."},{naam:"Video",tekst:"Vaste taak van Blikmeester."},{naam:"Edit",tekst:"Vaste taak van Blikmeester."},{naam:"Shopify",tekst:"Vaste taak van Blikmeester."},{naam:"Tevello",tekst:"Vaste taak van Blikmeester."}
+  ]},
+  {naam:"Administratie",agent:"Administratie",regel:"laag1/cellen/administratie.yaml",taken:[],keten:true},
+  {naam:"Box",agent:"Box",regel:"",taken:[]},
+  {naam:"Agenda",agent:"Agenda",regel:"",taken:[]},
+  {naam:"Social",agent:"Social",regel:"",taken:[]},
+  {naam:"Privé",agent:"Privé",regel:"laag1/cellen/prive.yaml",taken:[]},
+  {naam:"Cursor",agent:"Cursor",regel:"",taken:[]}
+];
+let vensterSlug="";
+function bordSleutel(naam){return norml(naam).replace(/[^a-z0-9]+/g,"")}
+function bordLijst(){const uit=[],gezien=new Set();
+  const voeg=bron=>{const naam=String((bron&&bron.naam)||"").trim();if(!naam)return;const sleutel=bordSleutel(naam);if(gezien.has(sleutel))return;gezien.add(sleutel);
+    const basis=slug(naam)||"bord";let s=basis,n=2;while(uit.some(x=>x.slug===s))s=basis+"-"+(n++);
+    uit.push({naam,slug:s,agent:(typeof bron.agent==="string"&&bron.agent.trim())?bron.agent.trim():naam,regel:typeof bron.regel==="string"?bron.regel:"",taken:Array.isArray(bron.taken)?bron.taken.filter(t=>t&&t.naam).map(t=>({naam:String(t.naam),tekst:typeof t.tekst==="string"?t.tekst:""})):[],keten:!!bron.keten})};
+  for(const b of BORDEN)voeg(b);
+  for(const l of actieveLijnen().filter(x=>!ouderVan(x)))voeg({naam:l.naam,agent:isZelf(l.bot)?l.naam:l.bot});
+  return uit}
+function leesVenster(){const m=/venster=([^&]+)/.exec(location.hash||"");const s=m?decodeURIComponent(m[1]):"";vensterSlug=bordLijst().some(b=>b.slug===s)?s:""}
+function gaVenster(s){const h=s?"#venster="+encodeURIComponent(s):"";if(location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}leesVenster();render(true);const el=$("#vensterLaag");if(el&&s)el.scrollIntoView({block:"nearest"})}
+function vindLijnBord(bord){const k=bordSleutel(bord.naam);const alle=actieveLijnen().filter(l=>bordSleutel(l.naam)===k);return alle.find(l=>!ouderVan(l))||alle[0]||null}
+function idsVanBord(bord){const l=vindLijnBord(bord);if(!l)return new Set();return new Set([l.id,...nakomelingen(l.id).map(x=>x.id)])}
+function kaartjesVanBord(bord){const ids=idsVanBord(bord);return levend().filter(b=>ids.has(b.lijn)&&zichtbaar(b)).sort((a,b)=>((a.prio===1?0:1)-(b.prio===1?0:1))||((a.status==="klaar")-(b.status==="klaar"))||((+a.pos||0)-(+b.pos||0))||((+a.gemaakt||0)-(+b.gemaakt||0))||(a.id<b.id?-1:1))}
+function standZin(items){if(!items.length)return "niets";const namen=items.slice(0,3).map(b=>b.tekst||"(leeg)");const extra=items.length-namen.length;return namen.join(", ")+(extra?" en "+extra+" meer":"")}
+function kleurVanBord(bord,i){const l=vindLijnBord(bord);if(l&&l.kleur)return l.kleur;return KAARTKLEUR[i%KAARTKLEUR.length]}
+function soortLabel(b){if(b.soort==="project")return "Project";if(b.soort==="onderwerp")return "Onderwerp";return "To-do"}
+function bladVanId(id){return S.blaadjes.find(b=>b.onderwerpId===id)||null}
+function bladVoorKaart(id){let blad=bladVanId(id);if(blad)return blad;const t=now();blad=normBlaadje({id:"bl-"+uid(),onderwerpId:id,open:false,door:"bart",tekst:"",geopendOp:t,geslotenOp:t,bijgewerkt:t,bron:"bord",archief:false});S.blaadjes.push(blad);return blad}
+function kernVanKaart(id){const blad=bladVanId(id);return blad&&typeof blad.tekst==="string"?blad.tekst:""}
+function aanvullingVanKaart(id){const blad=bladVanId(id);const a=blad&&isPlain(blad.aanvulling)?blad.aanvulling:{};return{tekst:typeof a.tekst==="string"?a.tekst:"",datum:typeof a.datum==="string"?a.datum:""}}
+function zetKernKaart(id,tekst){const blad=bladVoorKaart(id);const t=String(tekst||"");if(t===(blad.tekst||""))return;blad.tekst=t.slice(0,4000);blad.bijgewerkt=now();save()}
+function zetAanvullingKaart(id,tekst,datum){const blad=bladVoorKaart(id);const vorig=isPlain(blad.aanvulling)?blad.aanvulling:{};const tx=String(tekst||""),dt=String(datum||"");const extra=Object.keys(vorig).some(k=>k!=="tekst"&&k!=="datum");blad.aanvulling=(!tx&&!dt&&!extra)?null:Object.assign({},vorig,{tekst:tx.slice(0,4000),datum:dt});blad.bijgewerkt=now();save()}
+function lijnVoorBord(bord){const bestaand=vindLijnBord(bord);if(bestaand)return bestaand;const l=maakKaart(bord.naam,"");if(!l)return null;const agent=bord.agent||bord.naam;if(isZelf(l.bot)&&agent){l.bot=agent;l.bijgewerkt=now();save()}return l}
+function ketenHtml(bord){if(!bord.keten)return "";return `<p class="keten">n8n: onbekend. MSI-keten (administratieketen, Revolut-concepten, Geldstroom): onbekend. Stand niet gelezen.</p>`}
+function standHtml(bord){const items=kaartjesVanBord(bord);const draait=items.filter(b=>b.status==="bot");const wacht=items.filter(b=>b.status==="open");return `<p class="stand"><b>Draait:</b> ${esc(standZin(draait))}. <b>Wacht op Bart:</b> ${esc(standZin(wacht))}.</p>`}
+function regelHtml(bord){if(!bord.regel)return "";const url=REGEL_MAIN+bord.regel;const bestand=bord.regel.split("/").pop();return `<p class="hint">Regelbestand in koach-data, tak main: <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(bestand)}</a>. De link wijst naar main. Staat het bestand alleen nog op een open tak, dan is het daar nog niet te zien.</p>`}
+function takenHtml(bord){if(!bord.taken.length)return `<p class="hint">Nog niet ingevuld.</p>`;return `<div class="taken">${bord.taken.map(t=>`<div class="taak" style="--c:${esc(kleurVanBord(bord,0))}"><b>${esc(t.naam)}</b><span>${esc(t.tekst||"Nog niet ingevuld.")}</span></div>`).join("")}</div>`}
+function vensterKaartHtml(b){const bart=wieBenIk()==="bart";const fik=b.prio===1;const aanv=aanvullingVanKaart(b.id);const l=lijnVan(b.lijn);
+  return `<article class="vk" data-id="${esc(b.id)}" style="--c:${esc(l?l.kleur:"#111")}">
+   <div class="rij"><span class="lbl">${esc(soortLabel(b))}</span><button type="button" class="prio ${fik?"fik":""}" data-vk="${fik?"wacht":"fik"}">${fik?"in de fik":"wacht"}</button><span style="flex:1"></span>
+   <label><input type="checkbox" data-vk="klaar" ${b.status==="klaar"?"checked":""} ${bart?"":"disabled"} aria-label="Afvinken"> ${bart?"Afvinken":"Alleen Bart vinkt af"}</label>
+   <button type="button" class="btn sm" data-vk="arch">Archief</button><button type="button" class="btn sm" data-vk="open">Focus</button></div>
+   <input type="text" class="vk-titel" value="${esc(b.tekst)}" aria-label="Titel" maxlength="200" autocomplete="off">
+   <label class="lbl">Korte tekst</label><textarea class="vk-kort" aria-label="Korte tekst" maxlength="4000">${esc(kernVanKaart(b.id))}</textarea>
+   <div class="lbl">Aanvulling</div><div class="rij"><input type="date" class="vk-datum" value="${esc(aanv.datum)}" aria-label="Datum van de aanvulling"></div>
+   <textarea class="vk-aanv" aria-label="Aanvulling" maxlength="4000">${esc(aanv.tekst)}</textarea></article>`}
+function renderStart(){const box=$("#ontvangst"),grid=$("#vensters"),laag=$("#vensterLaag");if(!box||!grid||!laag)return;
+  const lijst=bordLijst();const huidig=lijst.find(b=>b.slug===vensterSlug)||null;
+  const vBord=$("#ontvangstBord")?$("#ontvangstBord").value:"",vSoort=$("#ontvangstSoort")?$("#ontvangstSoort").value:"todo",vPrio=$("#ontvangstPrio")?$("#ontvangstPrio").value:"wacht",vTekst=$("#ontvangstTekst")?$("#ontvangstTekst").value:"";
+  box.innerHTML=`<div class="ontvangst"><h2>Ontvangst · I GroBot</h2>
+    <p class="hint">I GroBot is alleen ontvangst. Hij zet wat hier staat als kaartje op het gekozen bord, bij de agent van dat bord. De chat zelf zit hier niet. I GroBot wordt niet vervangen.</p>
+    <textarea id="ontvangstTekst" maxlength="4000" placeholder="Eerste regel is de titel. De regels eronder zijn de korte tekst.">${esc(vTekst)}</textarea>
+    <div class="rij"><label>Bord <select id="ontvangstBord" aria-label="Bord">${lijst.map(b=>`<option value="${esc(b.slug)}" ${b.slug===(vBord|| (huidig&&huidig.slug)||"")?"selected":""}>${esc(b.naam)}</option>`).join("")}</select></label>
+    <label>Soort <select id="ontvangstSoort" aria-label="Soort kaartje"><option value="onderwerp" ${vSoort==="onderwerp"?"selected":""}>Onderwerp</option><option value="todo" ${!vSoort||vSoort==="todo"?"selected":""}>To-do</option><option value="project" ${vSoort==="project"?"selected":""}>Project</option></select></label>
+    <label>Prioriteit <select id="ontvangstPrio" aria-label="Prioriteit"><option value="wacht" ${vPrio!=="fik"?"selected":""}>wacht</option><option value="fik" ${vPrio==="fik"?"selected":""}>in de fik</option></select></label>
+    <button class="btn pri" type="button" id="ontvangstZet">Zet op het bord</button></div></div>`;
+  grid.innerHTML=lijst.map((b,i)=>`<article class="venster ${huidig&&huidig.slug===b.slug?"open":""}" data-venster="${esc(b.slug)}" style="--c:${esc(kleurVanBord(b,i))}">
+    <button type="button" class="balk">${esc(b.naam)}</button>
+    <div class="lijst"><p class="hint" style="margin:0">Agent: ${esc(b.agent)}</p>${standHtml(b)}${ketenHtml(b)}
+    <a class="naar" href="#venster=${esc(b.slug)}">Open dit bord</a></div></article>`).join("");
+  if(!huidig){laag.innerHTML="";return}
+  const kaarten=kaartjesVanBord(huidig);
+  laag.innerHTML=`<div class="laagopen" style="--c:${esc(kleurVanBord(huidig,0))}"><div class="kop"><h2>${esc(huidig.naam)}</h2><span class="hint">Eén agent: ${esc(huidig.agent)}</span><button class="btn sm" type="button" id="vensterDicht">Alle vensters</button></div>
+    ${standHtml(huidig)}${ketenHtml(huidig)}
+    <div class="lbl">Vaste taken</div>${takenHtml(huidig)}${regelHtml(huidig)}
+    <div class="lbl">Agenda</div><p class="hint">Kaartjes van dit bord, op volgorde van prioriteit. In de fik eerst, daarna wacht. Alleen Bart vinkt af.</p>
+    ${kaarten.length?kaarten.map(vensterKaartHtml).join(""):`<p class="hint">Nog geen kaartjes op dit bord.</p>`}</div>`}
+function ontvangstZet(){const ta=$("#ontvangstTekst");if(!ta)return;const regels=ta.value.replace(/\r/g,"").split("\n");const titel=(regels.find(r=>r.trim())||"").trim();
+  if(!titel){toast("Schrijf eerst wat er binnenkomt");ta.focus();return}
+  const kort=regels.slice(regels.findIndex(r=>r.trim())+1).join("\n").trim();
+  const bord=bordLijst().find(b=>b.slug===$("#ontvangstBord").value);if(!bord){toast("Kies een bord");return}
+  const soort=["onderwerp","todo","project"].includes($("#ontvangstSoort").value)?$("#ontvangstSoort").value:"onderwerp";
+  const l=lijnVoorBord(bord);if(!l){toast("Dit bord kon niet open");return}
+  const t=now();const b=normBriefje({id:uid(),tekst:titel.slice(0,200),toelichting:"",lijn:l.id,soort,prio:$("#ontvangstPrio").value==="fik"?1:2,bron:"bart",nieuw:false,gemaakt:t,bijgewerkt:t});
+  S.briefjes.push(b);if(kort){const blad=bladVoorKaart(b.id);blad.tekst=kort.slice(0,4000);blad.open=false;blad.bijgewerkt=t}save();
+  ta.value="";toast("Kaartje op "+bord.naam+", bij "+bord.agent);gaVenster(bord.slug)}
+$("#start").addEventListener("click",e=>{
+  if(e.target.id==="ontvangstZet"){ontvangstZet();return}
+  if(e.target.id==="vensterDicht"){gaVenster("");return}
+  const kaart=e.target.closest(".vk");
+  if(kaart){const b=briefje(kaart.dataset.id);const act=e.target.closest("[data-vk]");if(!b||!act||act.tagName==="INPUT")return;
+    if(act.dataset.vk==="fik"||act.dataset.vk==="wacht"){if(act.dataset.vk==="fik"&&b.prio!==1)raak(b,{prio:1});if(act.dataset.vk==="wacht"&&b.prio===1)raak(b,{prio:2});render();return}
+    if(act.dataset.vk==="arch"){raak(b,{archief:true});toast("Naar archief. Terug te halen onder Archief.");render();return}
+    if(act.dataset.vk==="open"){toonFocus(b.id);return}
+    return}
+  const v=e.target.closest(".venster[data-venster]");
+  if(v&&!e.target.closest("a")){gaVenster(v.dataset.venster)}
+});
+$("#start").addEventListener("change",e=>{const kaart=e.target.closest(".vk");if(!kaart)return;const b=briefje(kaart.dataset.id);if(!b)return;
+  if(e.target.dataset.vk==="klaar"){const k=e.target.checked;if(!zetKlaar(b,k)){e.target.checked=!k;return}render();if(k)toast("Klaar.");return}
+  if(e.target.classList.contains("vk-datum"))zetAanvullingKaart(b.id,kaart.querySelector(".vk-aanv").value,e.target.value)});
+$("#start").addEventListener("focusout",e=>{const kaart=e.target.closest(".vk");if(!kaart)return;const b=briefje(kaart.dataset.id);if(!b)return;
+  if(e.target.classList.contains("vk-titel")){const t=e.target.value.trim();if(t&&t!==b.tekst)raak(b,{tekst:t.slice(0,200)});else if(!t)e.target.value=b.tekst;return}
+  if(e.target.classList.contains("vk-kort")){zetKernKaart(b.id,e.target.value);return}
+  if(e.target.classList.contains("vk-aanv"))zetAanvullingKaart(b.id,e.target.value,kaart.querySelector(".vk-datum").value)});
+
 function render(forceer){if(sleepActief()||bezigMetTypen()){render.uitgesteld=true;return}render.uitgesteld=false;void forceer;
   $("#who").textContent=(isLive()?"Live":"Bord")+(I().naam?" van "+I().naam:"");
-  leesScherm();renderSchil();renderLijnen();renderBord();renderLos();renderNieuw();renderPlan();renderKmini();renderBots();renderMelding();renderBladbalk();renderLive();renderFocus()}
-function bezigMetTypen(){const a=document.activeElement;return !!(a&&a.matches(".tl,.pi input[type=time],.pi input[type=date],.wordt,[data-add],.task input[type=time],.task input[type=date],.bi input[type=time],.bi input[type=date],.bkWerk,.bkGeschat,.bkAlarm,#liveTekst,#liveBesluit,#liveDatum,#liveKies,#liveDoor,#bladTitel,#bladKern,#bladAanv,#bladAanvDatum,#bladPlanDatum,#bladPlanTijd,#bladStapel,#ukTitel,#ukNotitie,#ukLijn,#ukLink,#ukDatum"))}
+  leesScherm();renderStart();renderSchil();renderLijnen();renderBord();renderLos();renderNieuw();renderPlan();renderKmini();renderBots();renderMelding();renderBladbalk();renderLive();renderFocus()}
+function bezigMetTypen(){const a=document.activeElement;return !!(a&&a.matches(".tl,.pi input[type=time],.pi input[type=date],.wordt,[data-add],.task input[type=time],.task input[type=date],.bi input[type=time],.bi input[type=date],.bkWerk,.bkGeschat,.bkAlarm,#liveTekst,#liveBesluit,#liveDatum,#liveKies,#liveDoor,#bladTitel,#bladKern,#bladAanv,#bladAanvDatum,#bladPlanDatum,#bladPlanTijd,#bladStapel,#ukTitel,#ukNotitie,#ukLijn,#ukLink,#ukDatum,#ontvangstTekst,#ontvangstBord,#ontvangstSoort,#ontvangstPrio,.vk input,.vk textarea"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(render.uitgesteld&&!bezigMetTypen()&&!sleepActief())render()},0));
 
 /* ============ Interactie op het bord en in de bakken ============ */
@@ -1271,7 +1406,7 @@ function bordKlik(e){const link=e.target.closest("a[href]");if(link&&link.closes
   switch(a.dataset.a){
   case"meer":{const w=a.closest(".toel");const o=w.classList.toggle("open");a.textContent=o?"minder":"meer";return}
   case"toelnieuw":{const w=document.createElement("div");w.className="toel";w.innerHTML=`<div class="tl" contenteditable="true" spellcheck="false" data-a="toel" aria-label="Toelichting"></div>`;a.replaceWith(w);w.firstChild.focus();return}
-  case"prio":raak(b,{prio:PRIO_NEXT[b.prio]});break;
+  case"prio":raak(b,{prio:b.prio===1?2:1});break;
   case"bot":{const naar=b.status!=="bot";raak(b,{status:naar?"bot":"open"});toast(naar?`Bij ${l.bot}. GroBot zet het door.`:"Terug bij jou");break}
   case"gezien":raak(b,{nieuw:false});break;
   case"arch":raak(b,{archief:true});toast("Naar archief. Terug te halen onder Archief.");break;
@@ -1483,8 +1618,8 @@ window.addEventListener("storage",e=>{if(e.key===KEY){S=laad();render()}});
 let laag="";
 function leesLaag(){const m=/laag=([^&]+)/.exec(location.hash);const id=m?decodeURIComponent(m[1]):"";const l=lijnVan(id);laag=l&&!l.archief?id:""}
 function gaNaarLaag(id){const h=id?"#laag="+encodeURIComponent(id):"";if(location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}leesLaag();render(true);scrollTo(0,0);if(laag&&laag===cirqllLijn())laadCirqll(true)}
-window.addEventListener("hashchange",()=>{leesLaag();render(true)});window.addEventListener("popstate",()=>{leesLaag();render(true)});
-leesLaag();
+window.addEventListener("hashchange",()=>{leesLaag();leesVenster();render(true)});window.addEventListener("popstate",()=>{leesLaag();leesVenster();render(true)});
+leesLaag();leesVenster();
 function stapelsInLaag(){if(!laag)return actieveLijnen().filter(l=>!ouderVan(l));const l=lijnVan(laag);return l?[l,...kinderen(laag)]:[]}
 function laagTeller(id){const kids=nakomelingen(id);const ids=new Set(kids.map(k=>k.id));const open=levend().filter(b=>ids.has(b.lijn)&&b.status!=="klaar").length;
   const cq=id===cirqllLijn()?cqTellers():null;const delen=[];if(kids.length)delen.push(kids.length+(kids.length===1?" stapel":" stapels"));if(cq)delen.push(cq.klanten?"Cirqll "+cq.klanten+" klanten":"Cirqll");
@@ -1771,7 +1906,9 @@ $("#dlgBlad").addEventListener("click",e=>{const act=e.target.closest("[data-act
   if(act.dataset.act==="dicht"){vraagDicht("dicht");return}
   if(act.dataset.act==="sluit"){sluitBlaadje(id);vraagDicht("dicht");return}
   if(act.dataset.act==="archief"){focusSluitId=id;focusSluitReden="archief";focusSluitGeneratie=focusGeneratie;archiveerFocus(id);focusTonen=false;if($("#dlgBlad").open)$("#dlgBlad").close();render();return}
-  if(act.dataset.act==="plan"){if(b)zetPlanFocus(b,$("#bladPlanDatum").value,$("#bladPlanTijd").value);render();return}
+  if(act.dataset.act==="fik"){if(b&&b.prio!==1)raak(b,{prio:1});render();return}
+  if(act.dataset.act==="wacht"){if(b&&b.prio===1)raak(b,{prio:2});render();return}
+  if(act.dataset.act==="plan"){if(b)zetPlanFocus(b,$("#bladPlanDatum")&&$("#bladPlanDatum").value,$("#bladPlanTijd")&&$("#bladPlanTijd").value);render();return}
   if(act.dataset.act==="stapel"){if(b)opStapel(b,$("#bladStapel").value);render();return}
   if(act.dataset.act==="bovenop"){if(b)bovenop(b);render();return}
   if(act.dataset.act==="klaar"){if(!b)return;const aan=act.checked;if(!zetKlaar(b,aan)){act.checked=b.status==="klaar";return}render();if(aan)toast(isBak(b)?"Uit de bak.":"Klaar.")}});
