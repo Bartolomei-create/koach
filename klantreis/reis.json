@@ -1,0 +1,11 @@
+{
+  "schema": "klantreis/1",
+  "stappen": [
+    { "id": "binnenkomst", "plek": null },
+    { "id": "dossier", "plek": null },
+    { "id": "opdracht", "plek": null },
+    { "id": "reactie", "plek": null },
+    { "id": "fase", "plek": null },
+    { "id": "concept", "plek": null }
+  ]
+}
