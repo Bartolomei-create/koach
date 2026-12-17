@@ -1,0 +1,331 @@
+{
+  "meta": {
+    "taal": "nl",
+    "visual": "eerste",
+    "videoLeegTekst": "«filmpje volgt»",
+    "bronNu": "Eerste visual. Alleen de begrippen die Bart noemde. Arbeidsongeschiktheid en overlijden zijn onvoorzien inkomen bij de geldmaker (onderdeel 3). Laag Verzekeren is het afsluiten van dekkingen en heeft nog geen begrippen; die namen komen uit Notion. De uitleg is voorbeeldtekst. Geen bedragen.",
+    "bronLater": "De volledige set komt uit Barts Notion-begrippendatabase, ongeveer 44 begrippen, in de vier blokken Hypotheek, Belastingdienst Box 1, Belastingdienst Box 3 en Overig. Ontbrekende titels staan hier niet. Zet een titel uit Notion in begrippen of in nogUitNotion van het juiste blok. Verzin geen titels.",
+    "lagen": ["hart", "juridisch", "verzekeren"],
+    "lijnen": ["geldmaker", "huis", "aflossing", "pot", "box1", "box3", "juridisch", "verzekeren", "rest"],
+    "invulvorm": {
+      "id": "",
+      "titel": "",
+      "blok": "",
+      "laag": "",
+      "lijn": "",
+      "groep": "",
+      "volgorde": 0,
+      "uitleg": "",
+      "uitlegSoort": "",
+      "videoUrl": ""
+    }
+  },
+  "blokken": [
+    {
+      "id": "hypotheek",
+      "titel": "Hypotheek",
+      "nogUitNotion": [],
+      "begrippen": [
+        {
+          "id": "hypotheek",
+          "titel": "Hypotheek",
+          "laag": "hart",
+          "lijn": "huis",
+          "volgorde": 10,
+          "uitleg": "De lening waarmee het huis betaald is. De woonlast bestaat uit rente en aflossing.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "eigenwoningschuld",
+          "titel": "Eigenwoningschuld",
+          "laag": "hart",
+          "lijn": "huis",
+          "volgorde": 20,
+          "uitleg": "Het deel van de schuld dat bij de eigen woning hoort.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "annuitair-en-lineair",
+          "titel": "Annuïtair en lineair",
+          "laag": "hart",
+          "lijn": "huis",
+          "volgorde": 30,
+          "uitleg": "Twee manieren van aflossen. Bij de ene blijft de maandlast gelijk. Bij de andere daalt de last, omdat de rente over een kleinere schuld gaat.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "aflossingsvrij-en-verhuizen",
+          "titel": "Aflossingsvrij en verhuizen",
+          "laag": "hart",
+          "lijn": "huis",
+          "volgorde": 40,
+          "uitleg": "Een hypotheekvorm waarbij je tijdens de looptijd nauwelijks aflost. Verhuizen raakt de vraag of die vorm mee kan.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "overbruggingskrediet",
+          "titel": "Overbruggingskrediet",
+          "laag": "hart",
+          "lijn": "huis",
+          "volgorde": 50,
+          "uitleg": "Een tijdelijke lening tussen de oude en de nieuwe woning.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "bouwdepot",
+          "titel": "Bouwdepot",
+          "laag": "hart",
+          "lijn": "huis",
+          "volgorde": 60,
+          "uitleg": "Geld van de hypotheek dat apart staat tot de bouw of de verbouwing betaald is.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "afgeloste-woning-kost-later-geld",
+          "titel": "Afgeloste woning kost later geld",
+          "laag": "hart",
+          "lijn": "aflossing",
+          "volgorde": 10,
+          "uitleg": "Wie aflost, bouwt waarde in het huis. Die waarde zit in de stenen. De woonlast en het belastingplaatje veranderen mee.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "mijn-huis-is-mijn-pensioen",
+          "titel": "Mijn huis is mijn pensioen",
+          "laag": "hart",
+          "lijn": "aflossing",
+          "volgorde": 20,
+          "uitleg": "Een zin die vaak valt. Het huis en de pot voor later zijn twee lijnen op deze kaart.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "koopakte-en-leveringsakte",
+          "titel": "Koopakte en leveringsakte",
+          "laag": "juridisch",
+          "lijn": "juridisch",
+          "groep": "Bij de koop",
+          "volgorde": 30,
+          "uitleg": "Eerst de afspraak om te kopen. Daarna de akte waarbij het huis van eigenaar wisselt.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "ontbindende-voorwaarden",
+          "titel": "Ontbindende voorwaarden",
+          "laag": "juridisch",
+          "lijn": "juridisch",
+          "groep": "Bij de koop",
+          "volgorde": 40,
+          "uitleg": "Afspraken in de koopakte waardoor de koop nog ontbonden kan worden.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "bankgarantie-waarborgsom",
+          "titel": "Bankgarantie/waarborgsom",
+          "laag": "juridisch",
+          "lijn": "juridisch",
+          "groep": "Bij de koop",
+          "volgorde": 50,
+          "uitleg": "Zekerheid voor de verkoper dat de koper de afspraak nakomt. Een garantie van de bank, of een som die vaststaat.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        }
+      ]
+    },
+    {
+      "id": "box1",
+      "titel": "Belastingdienst Box 1",
+      "nogUitNotion": [],
+      "begrippen": [
+        {
+          "id": "hypotheekrenteaftrek",
+          "titel": "Hypotheekrenteaftrek",
+          "laag": "hart",
+          "lijn": "box1",
+          "volgorde": 10,
+          "uitleg": "De rente van de eigenwoningschuld kan in box 1 een aftrekpost zijn.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "eigenwoningforfait",
+          "titel": "Eigenwoningforfait",
+          "laag": "hart",
+          "lijn": "box1",
+          "volgorde": 20,
+          "uitleg": "Een telling bij het inkomen in box 1, omdat je in je eigen huis woont.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "wet-hillen",
+          "titel": "Wet Hillen",
+          "laag": "hart",
+          "lijn": "box1",
+          "volgorde": 30,
+          "uitleg": "Speelt wanneer de renteaftrek kleiner is dan het eigenwoningforfait.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "woz-waarde",
+          "titel": "WOZ-waarde",
+          "laag": "hart",
+          "lijn": "box1",
+          "volgorde": 40,
+          "uitleg": "De waarde die de gemeente aan de woning geeft. Die waarde telt mee bij de eigen woning.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "villataks",
+          "titel": "Villataks",
+          "laag": "hart",
+          "lijn": "box1",
+          "volgorde": 50,
+          "uitleg": "Een extra telling in box 1 bij een hoge WOZ-waarde.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "voorlopige-aanslag",
+          "titel": "Voorlopige aanslag",
+          "laag": "hart",
+          "lijn": "box1",
+          "volgorde": 60,
+          "uitleg": "Een aanslag vooraf, zodat belasting of voordeel over het jaar verdeeld wordt.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        }
+      ]
+    },
+    {
+      "id": "box3",
+      "titel": "Belastingdienst Box 3",
+      "nogUitNotion": [],
+      "begrippen": [
+        {
+          "id": "box-3",
+          "titel": "Box 3",
+          "laag": "hart",
+          "lijn": "box3",
+          "volgorde": 10,
+          "uitleg": "Het bakje voor vermogen, zoals spaargeld en beleggingen.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "box-3-heffingsvrij-vermogen",
+          "titel": "Box 3 heffingsvrij vermogen",
+          "laag": "hart",
+          "lijn": "box3",
+          "volgorde": 20,
+          "uitleg": "Een deel van het vermogen in box 3 waarover geen heffing wordt berekend.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "box-3-omzetten-voor-verhuizen",
+          "titel": "Box 3 omzetten vóór verhuizen",
+          "laag": "hart",
+          "lijn": "box3",
+          "volgorde": 30,
+          "uitleg": "Gaat over vermogen dat in box 3 staat, en de volgorde rond het verhuizen. De precieze uitleg komt uit de begrippendatabase.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        }
+      ]
+    },
+    {
+      "id": "overig",
+      "titel": "Overig",
+      "nogUitNotion": [],
+      "begrippen": [
+        {
+          "id": "pensioen",
+          "titel": "Pensioen",
+          "laag": "hart",
+          "lijn": "geldmaker",
+          "groep": "Later",
+          "volgorde": 10,
+          "uitleg": "Inkomen voor later, na het loon. Het komt terug bij de geldmaker.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "lijfrente",
+          "titel": "Lijfrente",
+          "laag": "hart",
+          "lijn": "pot",
+          "volgorde": 10,
+          "uitleg": "Een pot voor later. Je stort, en later keert het uit als inkomen.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "jaarruimte",
+          "titel": "Jaarruimte",
+          "laag": "hart",
+          "lijn": "pot",
+          "volgorde": 20,
+          "uitleg": "De ruimte om dit jaar in een lijfrente te storten.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "samenlevingscontract",
+          "titel": "Samenlevingscontract",
+          "laag": "juridisch",
+          "lijn": "juridisch",
+          "groep": "Naar de partner",
+          "volgorde": 10,
+          "uitleg": "De afspraak tussen partners over geld en het huis.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "testament",
+          "titel": "Testament",
+          "laag": "juridisch",
+          "lijn": "juridisch",
+          "groep": "Naar de partner",
+          "volgorde": 20,
+          "uitleg": "Wie wat krijgt als iemand overlijdt. De lijn van de geldmaker naar de partner.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "overlijden",
+          "titel": "Overlijden",
+          "laag": "hart",
+          "lijn": "geldmaker",
+          "groep": "Onvoorzien",
+          "volgorde": 30,
+          "uitleg": "Inkomen bij overlijden. Dat is onvoorzien inkomen van de geldmaker. Je hebt het alleen als je het verzekerd hebt, zoals bij een ondernemer.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        },
+        {
+          "id": "arbeidsongeschiktheid",
+          "titel": "Arbeidsongeschiktheid",
+          "laag": "hart",
+          "lijn": "geldmaker",
+          "groep": "Onvoorzien",
+          "volgorde": 20,
+          "uitleg": "Inkomen als werken niet meer gaat. Dat is onvoorzien inkomen van de geldmaker. Je hebt het alleen als je het verzekerd hebt, zoals bij een ondernemer.",
+          "uitlegSoort": "voorbeeldtekst",
+          "videoUrl": ""
+        }
+      ]
+    }
+  ]
+}
