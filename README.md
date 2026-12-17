@@ -6,7 +6,11 @@ Bovenaan staan twee knoppen, ook als het scherm smal is.
 
 **Memento & skelet** opent een blad. Bovenaan een knop naar het Memento. Daaronder I GroBot als aanspreekpunt, en daarna de onderdelen, van boven naar beneden, elk uit te klappen. Tekst en links komen uit `board.json` in koach-data, de velden `memento` en `skelet`. Staan die er niet, dan werkt de Memento-knop nog en blijft de rest leeg. Een veld dat dit bord niet kent, blijft bij het bewaren staan. `?voorbeeld=1` toont verzonnen namen en voorbeeldlinks. Die worden niet opgeslagen.
 
-**+ Kaartje** (uit chat) zet direct een kaartje op het bord: titel, korte notitie, lijn, een optionele link en een optionele herinneringsdatum. Lokaal, en via de bestaande koppeling ook in `board.json`. Alleen Bart vinkt af. Niets wordt verwijderd.
+**+ Kaartje** (uit chat) zet direct een kaartje op het bord: titel, korte notitie, lijn, een optionele link en een optionele datum bij de aanvulling. Lokaal, en via de bestaande koppeling ook in `board.json`. Alleen Bart vinkt af. Niets wordt verwijderd.
+
+Een kaartje toont een titel, een korte tekst, één aanvulling (datum en tekst), afvinken en één stand: **in de fik**, **wacht** of **op de rails**. In de fik staat bovenaan en valt op. Op de rails gaat het kaartje van het bord af. Het veld `terug_op` is de dag dat het terugkomt, bovenaan zijn bord. Tot die dag staat het alleen in de ingeklapte lijst Op de rails. Afvinken blijft klaar. Plan, Op stapel, Kies een stapel en Bovenop staan niet meer op het kaartje. De oude velden in `board.json` blijven staan. Het archief blijft.
+
+Op de startpagina staat per bord hoeveel kaartjes open zijn, hoeveel er in de fik staan, hoeveel er op Bart wachten, en een link naar het bord. Bij Administratie staat ook de stand van n8n en de MSI-keten, uit `status.json` in koach-data. Ontbreekt dat bestand, dan staat er onbekend. De vorm is `{"n8n":"korte stand","msi":"korte stand"}`.
 
 De vorm, met verzonnen inhoud:
 
