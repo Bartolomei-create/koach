@@ -53,6 +53,58 @@ De vorm, met verzonnen inhoud:
 }
 ```
 
+## Stapels: bord in bord
+
+Een stapel is een lijn met `"stapel": true`. Op het ouderbord staat hij als dichte kaart: titel, korte regel, aantal stukken en een paar namen. Openklikken maakt er een eigen bord van. Dichtgaan (Sluiten, of het kruimelpad) zet alles terug in die ene kaart. Een stapel in een stapel werkt hetzelfde: `parent` is dan de id van de buitenste stapel.
+
+Het adres is hetzelfde als bij een gewoon bord: `#laag=` plus de id. Voorbeeld: `#laag=uitleg-website-klantmateriaal`. Het kruimelpad is dan Koach › Blouwdruk › Uitleg, website en klantmateriaal.
+
+Binnen de stapel staan secties, met ruimte voor een korte tekst, links en een miniatuur. Een bestaande kaart gaat de stapel in door `lijn` op de stapel-id te zetten. Terugzetten: `lijn` weer op het ouderbord, `sectie` leeg. Niets wordt verwijderd. Lijnen zonder `stapel` blijven gewone borden.
+
+Bots die `board.json` zelf schrijven, een stapel op Blouwdruk:
+
+```json
+{
+  "id": "uitleg-website-klantmateriaal",
+  "naam": "Uitleg, website en klantmateriaal",
+  "kleur": "#1B3A6B",
+  "bot": "I GroBot",
+  "link": "",
+  "woorden": "uitleg,website,klantmateriaal,brochure,huisstijl,drukwerk",
+  "volgorde": 8.5,
+  "archief": false,
+  "parent": "blouwdruk",
+  "bijgewerkt": 1798110425353,
+  "stapel": true,
+  "regel": "Website, huisstijl, drukwerk en teksten bij elkaar.",
+  "secties": [
+    { "id": "website", "naam": "Website" },
+    { "id": "drukwerk", "naam": "Drukwerk" },
+    { "id": "huisstijl", "naam": "Huisstijl" },
+    { "id": "teksten", "naam": "Teksten" },
+    { "id": "afspraken", "naam": "Afspraken" }
+  ]
+}
+```
+
+Een item in die stapel is een gewoon briefje. `lijn` is de stapel-id. Optioneel: `sectie` (een sectie-id), `toelichting`, `links` (`[{label, url}]`) en `voorbeeld` (https-adres van een afbeelding). `bijgewerkt` moet nieuwer zijn dan de vorige versie.
+
+```json
+{
+  "id": "voorbeeld-website",
+  "tekst": "Website",
+  "lijn": "uitleg-website-klantmateriaal",
+  "sectie": "website",
+  "soort": "onderwerp",
+  "toelichting": "Korte zin. Geen klant.",
+  "links": [{ "label": "Notion", "url": "https://example.com/website" }],
+  "voorbeeld": "https://example.com/voorbeeld.png",
+  "bijgewerkt": 1798110425353
+}
+```
+
+Een stapel in deze stapel: dezelfde vorm, met `"parent": "uitleg-website-klantmateriaal"` en een eigen id.
+
 ## Notion in de kop
 
 Opent een bord via `#laag=…`, dan staan in de kop, links naast de titel, de links van die lijn. Ze komen uit `notion` op de lijn in `board.json`. Een lege lijst, of geen veld, laat de kop zoals hij was. Elk bord leest alleen zijn eigen lijn. De adressen staan in koach-data, niet in deze pagina.
