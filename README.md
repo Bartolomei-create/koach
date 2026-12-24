@@ -8,6 +8,28 @@ Bovenaan staan twee knoppen, ook als het scherm smal is.
 
 **+ Kaartje** (uit chat) zet direct een kaartje op het bord: titel, korte notitie, lijn, een optionele link en een optionele herinneringsdatum. Lokaal, en via de bestaande koppeling ook in `board.json`. Alleen Bart vinkt af. Niets wordt verwijderd.
 
+## Gezien en terugkomdatum
+
+**Gezien** betekent: gelezen, ter kennisgeving aangenomen, en later nog oppakken. Het kaartje gaat van het bord af, hetzelfde archief als voorheen (`archief: true`). Er komt een terugkomdatum op: `terugOp`, ISO-datum `JJJJ-MM-DD`, standaard vandaag plus twee maanden. `nieuw` wordt `false`. Lijn, soort, status en de rest blijven staan. Niets wordt verwijderd.
+
+Op of na die dag zet Koach het kaartje terug, bij openen, bij synchroniseren en als het bord open blijft staan. Het komt op zijn eigen stapel, bovenaan, met `nieuw: true`. `terugOp` wordt leeg; de datum blijft als `terugOpWas`. Een tweede keer doet niets extra: hetzelfde id, geen kopie. Samenvoegen blijft zoals het was: per kaart wint de laatst bijgewerkte versie.
+
+Een kaart in het archief zonder `terugOp` blijft liggen, zoals eerder. Onder Archief staat bij een kaart op de rails: komt terug op, bijvoorbeeld `24-2-2027`. Die datum is te wijzigen. **Nu terug** zet de kaart meteen terug. Het archiefknopje zonder Gezien zet een kaart weg zonder terugkomdatum.
+
+Bots die `board.json` zelf schrijven, voor een kaart die van het bord moet en later terugkomt:
+
+```json
+{
+  "archief": true,
+  "nieuw": false,
+  "terugOp": "2027-02-24",
+  "label": "op de rails",
+  "bijgewerkt": 1798110425353
+}
+```
+
+`bijgewerkt` moet nieuwer zijn dan de vorige versie van die kaart, anders wint de oude stand bij het samenvoegen. Zet `terugOp` niet op een kaart die in het archief moet blijven.
+
 De vorm, met verzonnen inhoud:
 
 ```json
