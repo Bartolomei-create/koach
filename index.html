@@ -279,8 +279,14 @@ dialog .df{padding:10px 18px;border-top:1px solid var(--line);display:flex;gap:8
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .status{font-size:12px;margin-top:6px}
 .status.ok{color:var(--ok)}.status.err{color:var(--err)}
-.archrow{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line2);font-size:13px}
-.archrow span{flex:1}
+#dlgArch{width:min(760px,94vw)}
+.archrow{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line2);font-size:13px}
+.archrow .archtekst{min-width:0}
+.archrow .archtekst .wanneer{white-space:nowrap}
+.archrow .archacties{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.archrow .terugop{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--soft);white-space:nowrap}
+.archrow input[type=date]{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:2px 4px;background:#fff;color:var(--ink)}
+.tag.rails{background:#E8EEF6;color:#1B3A6B}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:9px 14px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -801,7 +807,7 @@ dialog.vel .skeletlinks span{color:var(--ink2);font-size:13px}
 <dialog id="dlgArch">
   <div class="dh"><h2>Archief</h2><button class="iconbtn" data-close aria-label="Sluiten"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="db" id="archList"></div>
-  <div class="df"><button class="btn" data-close>Sluiten</button></div>
+  <div class="df"><p class="hint" style="margin:0 auto 0 0">Op de rails: komt terug op de datum, bovenaan, als nieuw. Een kaart zonder datum blijft liggen.</p><button class="btn" data-close>Sluiten</button></div>
 </dialog>
 
 <dialog id="dlgSkelet" class="vel" aria-label="Memento en skelet">
@@ -832,6 +838,10 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const p2=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const todayStr=()=>ymd(new Date());
+const isoDag=v=>{const s=String(v==null?"":v).trim().slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:""};
+function plusMaanden(iso,n){const s=isoDag(iso)||todayStr();const [y,m,d]=s.split("-").map(Number);const dt=new Date(y,m-1+(+n||0),1);const last=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();return ymd(new Date(dt.getFullYear(),dt.getMonth(),Math.min(d,last)))}
+function toonDag(iso){const s=isoDag(iso);if(!s)return"";const [y,m,d]=s.split("-").map(Number);return d+"-"+m+"-"+y}
+const terugOpVan=b=>isoDag(b&&b.terugOp);
 function weekKey(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-W"+p2(Math.ceil(((t-y)/864e5+1)/7))}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
@@ -868,6 +878,9 @@ const isZelf=b=>!b||/^zelf$/i.test(b.trim());
    lijn.notion: [{naam, url}] — in de kop van het bord van die lijn (#laag=id), links naast de titel.
    Ontbreekt het veld of is de lijst leeg, dan geen links. De url blijft zoals hij is. Andere velden op de lijn blijven.
    briefje.herinnering: {tekst, op} als Bart een onaf uitvergroot kaartje sluit. Alleen Bart vinkt af.
+   briefje.terugOp: ISO-datum JJJJ-MM-DD. Gezien zet het kaartje in het archief (van het bord af) met terugOp = vandaag + 2 maanden.
+   Op of na die dag komt het terug op zijn eigen stapel, bovenaan, met nieuw:true. Daarna is terugOp leeg en staat de datum in terugOpWas.
+   Zonder terugOp blijft een gearchiveerd kaartje liggen, zoals voorheen. Een bot die board.json schrijft, mag terugOp zelf zetten.
    briefje.blok: null of {geschatMin, werkelijkMin, alarmMin} — alleen onthouden, geen alarm
    memento: optioneel {titel, url, …}. Ontbreekt de url, dan de vaste Memento-link. Andere velden blijven.
    skelet: optioneel {aanspreekpunt:{naam,rol,tekst,url,…}, onderdelen:[{naam,tekst,kleur,links:[{label,url,…}], …}], …}
@@ -927,6 +940,8 @@ function normBriefje(b){const x=Object.assign({tekst:"",lijn:"",prio:2,status:"o
   if(!x.id)x.id="b-"+hsh(x.tekst+"|"+x.gemaakt);if(x.bijgewerkt==null)x.bijgewerkt=x.gemaakt||0;x.prio=[1,2,3].includes(+x.prio)?+x.prio:2;if(!["open","bot","klaar"].includes(x.status))x.status="open";if(OUDE_LIJN[x.lijn]!=null)x.lijn=OUDE_LIJN[x.lijn];if(x.soort!=="onderwerp"&&x.soort!=="bak")x.soort=kiesSoort(x.tekst);if(x.plan===undefined)x.plan=null;
   if(Array.isArray(x.links))x.links=x.links.map(normLinkItem);
   if(isPlain(x.herinnering)){const h=Object.assign({},x.herinnering);if(typeof h.tekst==="string")h.tekst=h.tekst.slice(0,200);if(h.op!=null)h.op=+h.op||0;x.herinnering=h}
+  if(x.terugOp!=null&&x.terugOp!==""){const d=isoDag(x.terugOp);x.terugOp=d||null}else if(x.terugOp==="")x.terugOp=null;
+  if(x.terugOpWas!=null&&x.terugOpWas!==""){const d=isoDag(x.terugOpWas);if(d)x.terugOpWas=d}
   // Volgorde in de stapel: lager = hoger op de stapel = belangrijker. Zonder pos (oude of door een bot geschreven briefjes) volgt hij prio en dan tijd.
   if(typeof x.pos!=="number"||!isFinite(x.pos))x.pos=x.prio*1e13+(+x.gemaakt||0);x.blok=normBlok(x.blok);return x}
 function norm(x){
@@ -979,6 +994,7 @@ function migreerV1(){try{const o=JSON.parse(localStorage.getItem("koach.v1"));if
   return s}catch(e){return null}}
 function laad(){try{const r=localStorage.getItem(KEY);if(r)return norm(JSON.parse(r))}catch(e){}return norm(migreerV1()||leeg())}
 let S=laad();
+if(haalTerug())bewaarLokaal();
 function bewaarLokaal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Opslaan lukte niet in deze browser")}}
 function save(){bewaarLokaal();planSync()}
 const I=()=>S.instellingen;
@@ -994,6 +1010,31 @@ function pad(id){const out=[];let l=lijnVan(id);while(l&&out.length<64){out.unsh
 const levend=()=>S.briefjes.filter(b=>!b.archief&&!b.weg);
 const briefje=id=>S.briefjes.find(b=>b.id===id);
 function raak(b,patch){Object.assign(b,patch,{bijgewerkt:now()});save()}
+
+/* Gezien = gelezen, ter kennisgeving, later nog oppakken.
+   Het kaartje gaat van het bord (archief), krijgt terugOp = vandaag + 2 maanden,
+   en komt op of na die dag terug op zijn eigen stapel, bovenaan, als nieuw. */
+function gezien(b){if(!b||b.weg)return false;
+  const terug=plusMaanden(todayStr(),2);
+  raak(b,{nieuw:false,archief:true,terugOp:terug,label:"op de rails"});
+  if(focusId===b.id){focusId="";focusTonen=false;const dlg=$("#dlgBlad");if(dlg&&dlg.open)dlg.close()}
+  toast("Gezien. Van het bord. Komt terug op "+toonDag(terug)+".");
+  return true}
+function stapelAnderen(b,extraUit){const uit=extraUit||new Set();
+  return S.briefjes.filter(x=>x.id!==b.id&&!uit.has(x.id)&&!x.archief&&!x.weg&&x.lijn===b.lijn&&(b.soort==="onderwerp"?x.soort==="onderwerp":x.soort!=="onderwerp"))}
+function zetBovenaan(lijst){const groepen=new Map();
+  for(const b of lijst){const k=(b.lijn||"")+"|"+(b.soort==="onderwerp"?"onderwerp":"bak");if(!groepen.has(k))groepen.set(k,[]);groepen.get(k).push(b)}
+  for(const groep of groepen.values()){
+    groep.sort((a,c)=>(a.pos-c.pos)||(a.gemaakt-c.gemaakt)||(a.id<c.id?-1:1));
+    const anderen=sorteerBord(stapelAnderen(groep[0],new Set(groep.map(x=>x.id))));
+    let p=anderen.length?anderen[0].pos:0;
+    for(let i=groep.length-1;i>=0;i--){p-=1e6;groep[i].pos=p}}}
+function herstelKaart(b,t){const was=terugOpVan(b);b.archief=false;b.nieuw=true;b.terugOp=null;if(was)b.terugOpWas=was;if(b.label==="op de rails")b.label="";b.bijgewerkt=t||now()}
+function brengTerug(b){if(!b||b.weg)return false;herstelKaart(b);zetBovenaan([b]);save();return true}
+function zetTerugOp(b,datum){if(!b||b.weg)return false;const d=isoDag(datum);if(!d)return false;raak(b,{archief:true,terugOp:d,label:b.label||"op de rails",nieuw:false});return true}
+// Idempotent: alleen gearchiveerde, niet-weg kaartjes met terugOp op of voor vandaag. Zelfde id, geen kopie.
+function haalTerug(dag){const v=isoDag(dag)||todayStr();const due=S.briefjes.filter(b=>!b.weg&&b.archief&&terugOpVan(b)&&terugOpVan(b)<=v);
+  if(!due.length)return 0;const t=now();for(const b of due)herstelKaart(b,t);zetBovenaan(due);return due.length}
 
 /* ============ Skelet: geheugen, open blaadje, live, blok ============ */
 const WIEKEY="koach.wie";
@@ -1055,7 +1096,7 @@ function zetPlanFocus(b,date,time){if(!b||!date||!time){toast("Kies een datum en
 function opStapel(b,lijnId){if(!b)return;if(!lijnId){toast("Kies een stapel");return}if(b.lijn===lijnId){toast("Staat al op deze stapel");return}legOp(b,lijnId,b.soort,null)}
 function bovenop(b){if(!b)return;if(!b.lijn){toast("Leg het eerst op een stapel");return}const st=sorteerBord(stapelVan(b.lijn,b.soort)).filter(x=>x.id!==b.id);raak(b,{pos:st.length?st[0].pos-1e6:b.pos});toast("Bovenop")}
 function archiveerFocus(id){const o=onderwerpVan(id);if(!o)return;const blad=S.blaadjes.find(x=>x.onderwerpId===id);const t=now();
-  if(o.soort==="briefje"){const b=briefje(id);if(b)raak(b,{archief:true})}
+  if(o.soort==="briefje"){const b=briefje(id);if(b)raak(b,{archief:true,terugOp:null})}
   if(blad){blad.archief=true;blad.open=false;blad.geslotenOp=t;blad.bijgewerkt=t;save()}
   focusId="";toast("In het archief. Niets is verwijderd.")}
 function toonFocus(id){if(!onderwerpVan(id)){toast("Dit onderwerp staat niet op het bord");return}if(focusId&&focusId!==id)pasHerinnering(focusId);const m=openBlaadje(id);focusGeneratie++;focusId=id;focusTonen=true;render();if(m)toast(m)}
@@ -1070,7 +1111,7 @@ function focusHtml(o,blad,b){const bart=wieBenIk()==="bart";const aanv=isPlain(b
   const acties=b?`<div class="waar"><p><b>Plan</b></p><div class="rij"><input type="date" id="bladPlanDatum" value="${esc((b.plan&&b.plan.date)||"")}" aria-label="Plandatum"><input type="time" id="bladPlanTijd" value="${esc((b.plan&&b.plan.time)||"")}" aria-label="Plantijd"><button class="btn" type="button" data-act="plan">Plan</button></div>
     <p style="margin-top:10px"><b>Op stapel</b></p><div class="rij"><select id="bladStapel" aria-label="Stapel">${lijnOpties(b.lijn,"Kies een stapel")}</select><button class="btn" type="button" data-act="stapel">Op stapel</button><button class="btn" type="button" data-act="bovenop">Bovenop</button></div>
     <div class="rij"><label><input type="checkbox" data-act="klaar" ${b.status==="klaar"?"checked":""} ${bart?"":"disabled"}> ${bart?"Afvinken":"Alleen Bart vinkt af"}</label></div></div>
-    <div class="acties"><button class="btn" type="button" data-act="archief">Archief</button><button class="btn ghost" type="button" data-act="sluit">Sluit blaadje</button></div>`
+    <div class="acties">${b.nieuw||!b.archief?`<button class="btn" type="button" data-act="gezien" title="Gelezen. Van het bord, komt over twee maanden terug.">Gezien</button>`:""}<button class="btn" type="button" data-act="archief">Archief</button><button class="btn ghost" type="button" data-act="sluit">Sluit blaadje</button></div>`
     :`<div class="acties"><button class="btn" type="button" data-act="archief">Archief blaadje</button><button class="btn ghost" type="button" data-act="sluit">Sluit blaadje</button></div>`;
   return `<div class="dh"><h2>${titel}</h2><span class="bladsync" id="bladSync"><i></i><span></span></span><button class="iconbtn" type="button" data-act="dicht" aria-label="Terug">${icon("x")}</button></div>
    <div class="db">${herinner}<div class="lblrij">${blad.label?`<span class="tag blad">${esc(blad.label)}</span>`:""}<span class="meta">${esc(b?plekVan(b):"Kaart")}</span></div>
@@ -1229,7 +1270,7 @@ function piHtml(b,nr){const l=lijnVan(b.lijn);const pl=planIds().includes(b.id);
   ${toelHtml(b,true)}
   ${notitieHtml(b,botNaam)}
   ${kaartLinksHtml(b)}
-  <div class="ft">${botNaam&&b.status!=="klaar"?`<button data-a="bot" class="${b.status==="bot"?"on":""}" title="${b.status==="bot"?"Terug naar jou":"Laat "+esc(botNaam)+" dit uitvoeren"}">${b.status==="bot"?"Bij "+esc(botNaam):"→ "+esc(botNaam)}</button>`:""}${b.nieuw?`<button data-a="gezien">Gezien</button>`:""}<button data-a="blaadje" class="${bladOpen(b.id)?"on":""}" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button>${b.status!=="klaar"?`<button data-a="plan" class="${gp?"on":""}" title="Tijdblok in je agenda">${gp?"Gepland":"Plan"}</button>`:""}<span class="sp"></span>${nr>1?`<button data-a="top" title="Bovenop de stapel">⤒</button>`:""}<button data-a="omlaag" title="Geen onderwerp: naar de bak">↓ bak</button><button data-a="arch" title="Naar archief">${icon("arch")}</button></div>
+  <div class="ft">${botNaam&&b.status!=="klaar"?`<button data-a="bot" class="${b.status==="bot"?"on":""}" title="${b.status==="bot"?"Terug naar jou":"Laat "+esc(botNaam)+" dit uitvoeren"}">${b.status==="bot"?"Bij "+esc(botNaam):"→ "+esc(botNaam)}</button>`:""}${b.status!=="klaar"?`<button data-a="gezien" title="Gelezen. Van het bord, komt over twee maanden terug.">Gezien</button>`:""}<button data-a="blaadje" class="${bladOpen(b.id)?"on":""}" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button>${b.status!=="klaar"?`<button data-a="plan" class="${gp?"on":""}" title="Tijdblok in je agenda">${gp?"Gepland":"Plan"}</button>`:""}<span class="sp"></span>${nr>1?`<button data-a="top" title="Bovenop de stapel">⤒</button>`:""}<button data-a="omlaag" title="Geen onderwerp: naar de bak">↓ bak</button><button data-a="arch" title="Naar archief, zonder terugkomdatum">${icon("arch")}</button></div>
   ${planOpen.has(b.id)?planRij(b,b.plan||standaardBakSlot(60)):""}</div>`}
 
 const wanneerKort=p=>{if(!p||!p.date)return"";const [y,m,d]=p.date.split("-").map(Number);const dt=new Date(y,m-1,d);const dagen=Math.round((dt-new Date(new Date().toDateString()))/864e5);
@@ -1239,8 +1280,8 @@ function biHtml(b,nr){const l=lijnVan(b.lijn);const botNaam=l&&!isZelf(l.bot)?l.
   return `<div class="bi ${b.status==="klaar"?"klaar":""} ${gp?"gepland":""} ${nr===1?"boven":""}" data-id="${esc(b.id)}">
    <div class="r1">${GRIP}${nr?`<span class="nr" title="Plek in de bak">${nr}</span>`:""}<input type="checkbox" class="chk" data-a="klaar" ${b.status==="klaar"?"checked":""} aria-label="Afvinken"><button class="prio p${b.prio}" data-a="prio" title="Prioriteit">P${b.prio}</button>
    <button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>
-   ${b.nieuw?`<span class="tag new" data-a="gezien" title="Gezien">NIEUW</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${herinnerTag(b)}${b.blok?`<span class="tag blok" title="Alleen onthouden, nog niet in een agenda">BLOK ${esc(b.blok.geschatMin)}′</span>`:""}
-   ${nr>1&&b.status!=="klaar"?`<button class="up" data-a="top" title="Bovenop de bak">⤒</button>`:""}<button class="pl bladje ${bladOpen(b.id)?"on":""}" data-a="blaadje" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><button class="pl ${b.blok?"on":""}" data-a="blok" title="Onthouden als blok. Nog geen agenda en geen alarm.">Blok</button><button class="pl ${gp?"on":""}" data-a="plan" title="In je agenda zetten">${b.plan?(gp?"✓ "+esc(wanneerKort(b.plan)):"was "+esc(wanneer(b.plan))):"Plan"}</button></div>
+   ${b.nieuw?`<span class="tag new" data-a="gezien" title="Gezien: van het bord, komt over twee maanden terug">NIEUW</span>`:""}${b.status==="bot"?`<span class="tag bot">BIJ ${esc((botNaam||"bot").toUpperCase())}</span>`:""}${herinnerTag(b)}${b.blok?`<span class="tag blok" title="Alleen onthouden, nog niet in een agenda">BLOK ${esc(b.blok.geschatMin)}′</span>`:""}
+   ${b.status!=="klaar"?`<button class="pl" data-a="gezien" title="Gelezen. Van het bord, komt over twee maanden terug.">Gezien</button>`:""}${nr>1&&b.status!=="klaar"?`<button class="up" data-a="top" title="Bovenop de bak">⤒</button>`:""}<button class="pl bladje ${bladOpen(b.id)?"on":""}" data-a="blaadje" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><button class="pl ${b.blok?"on":""}" data-a="blok" title="Onthouden als blok. Nog geen agenda en geen alarm.">Blok</button><button class="pl ${gp?"on":""}" data-a="plan" title="In je agenda zetten">${b.plan?(gp?"✓ "+esc(wanneerKort(b.plan)):"was "+esc(wanneer(b.plan))):"Plan"}</button></div>
    ${toelHtml(b,false)}
    ${notitieHtml(b,botNaam)}
    ${kaartLinksHtml(b)}
@@ -1295,9 +1336,9 @@ function renderBord(){
 // De tafel: losse briefjes, nog op geen stapel. Iets scheef, zoals op een echte tafel.
 function renderLos(){const los=levend().filter(b=>!b.lijn&&b.status!=="klaar").sort((a,b)=>(a.gemaakt-b.gemaakt)||(a.id<b.id?-1:1));$("#nLos").textContent=los.length||"";$("#tafel").classList.toggle("leeg",!los.length);
   $("#los").innerHTML=los.length?los.map(b=>`<div class="tp" data-id="${esc(b.id)}" style="--r:${(parseInt(hsh(b.id),36)%5-2)*0.6}deg">${GRIP}<button type="button" class="t" data-a="focus">${esc(b.tekst)}</button>${herinnerTag(b)}${toelHtml(b,true)}${notitieHtml(b,"")}${kaartLinksHtml(b)}
-   <div class="ft"><button data-a="blaadje" class="bladje ${bladOpen(b.id)?"on":""}" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><select data-a="lijn" aria-label="Leg op stapel">${lijnOpties("","Leg op…")}</select><button data-a="arch" title="Naar archief">${icon("arch")}</button></div></div>`).join(""):`<div class="leegtxt">Tafel is leeg. Spui in het kladblok en klik Op tafel.</div>`}
+   <div class="ft">${b.nieuw||b.status!=="klaar"?`<button data-a="gezien" title="Gelezen. Van het bord, komt over twee maanden terug.">Gezien</button>`:""}<button data-a="blaadje" class="bladje ${bladOpen(b.id)?"on":""}" type="button" title="Open blaadje. Dichtgaan doe je zelf.">Blaadje</button><select data-a="lijn" aria-label="Leg op stapel">${lijnOpties("","Leg op…")}</select><button data-a="arch" title="Naar archief, zonder terugkomdatum">${icon("arch")}</button></div></div>`).join(""):`<div class="leegtxt">Tafel is leeg. Spui in het kladblok en klik Op tafel.</div>`}
 function renderNieuw(){const n=levend().filter(b=>b.nieuw);const c=$("#nNieuw");c.textContent=n.length;c.classList.toggle("z",!n.length);
-  $("#nieuw").innerHTML=n.length?n.map(b=>{const l=lijnVan(b.lijn);return `<li data-id="${esc(b.id)}" style="--c:${esc(kleur(b.lijn))}"><span class="cb"></span><span>${esc(b.tekst)}<div class="meta">${esc(b.bron||"bot")} → ${esc(l?l.naam:"nog te sorteren")}${l?(isOnd(b)?" · bord":" · bak"):""}${b.notitie?" · "+esc(b.notitie):""}</div></span><button class="btn sm" data-a="gezien">Gezien</button></li>`}).join(""):`<li style="display:block;border-style:dashed;background:transparent" class="leegtxt">Niets nieuws. Wat GroBot of een bot voor je neerzet, verschijnt hier eerst.</li>`}
+  $("#nieuw").innerHTML=n.length?n.map(b=>{const l=lijnVan(b.lijn);return `<li data-id="${esc(b.id)}" style="--c:${esc(kleur(b.lijn))}"><span class="cb"></span><span>${esc(b.tekst)}<div class="meta">${esc(b.bron||"bot")} → ${esc(l?l.naam:"nog te sorteren")}${l?(isOnd(b)?" · bord":" · bak"):""}${b.notitie?" · "+esc(b.notitie):""}</div></span><button class="btn sm" data-a="gezien" title="Gelezen. Van het bord, komt over twee maanden terug.">Gezien</button></li>`}).join(""):`<li style="display:block;border-style:dashed;background:transparent" class="leegtxt">Niets nieuws. Wat GroBot of een bot voor je neerzet, verschijnt hier eerst.</li>`}
 function renderBots(){const m=new Map();for(const l of actieveLijnen()){if(isZelf(l.bot))continue;const k=l.bot;if(!m.has(k))m.set(k,{l,n:0,open:0});const e=m.get(k);for(const b of levend())if(b.lijn===l.id){if(b.status==="bot")e.n++;if(b.status==="open")e.open++}}
   $("#bots").innerHTML=[...m.entries()].map(([k,e])=>`<li style="--c:${esc(e.l.kleur)}">${botLabel(e.l)}<span class="n">${e.n} bezig · ${e.open} open</span></li>`).join("")}
 const SCHIL_URL={
@@ -1322,7 +1363,7 @@ $("#schil").addEventListener("click",e=>{const b=e.target.closest("[data-schil]"
 function render(forceer){if(sleepActief()||bezigMetTypen()){render.uitgesteld=true;return}render.uitgesteld=false;void forceer;
   $("#who").textContent=(isLive()?"Live":"Bord")+(I().naam?" van "+I().naam:"");
   leesScherm();renderSchil();renderLijnen();renderBord();renderLos();renderNieuw();renderPlan();renderKmini();renderBots();renderMelding();renderBladbalk();renderLive();renderFocus()}
-function bezigMetTypen(){const a=document.activeElement;return !!(a&&a.matches(".tl,.pi input[type=time],.pi input[type=date],.wordt,[data-add],.task input[type=time],.task input[type=date],.bi input[type=time],.bi input[type=date],.bkWerk,.bkGeschat,.bkAlarm,#liveTekst,#liveBesluit,#liveDatum,#liveKies,#liveDoor,#bladTitel,#bladKern,#bladAanv,#bladAanvDatum,#bladPlanDatum,#bladPlanTijd,#bladStapel,#ukTitel,#ukNotitie,#ukLijn,#ukLink,#ukDatum"))}
+function bezigMetTypen(){const a=document.activeElement;return !!(a&&a.matches(".tl,.pi input[type=time],.pi input[type=date],.wordt,[data-add],.task input[type=time],.task input[type=date],.bi input[type=time],.bi input[type=date],.bkWerk,.bkGeschat,.bkAlarm,#liveTekst,#liveBesluit,#liveDatum,#liveKies,#liveDoor,#bladTitel,#bladKern,#bladAanv,#bladAanvDatum,#bladPlanDatum,#bladPlanTijd,#bladStapel,#ukTitel,#ukNotitie,#ukLijn,#ukLink,#ukDatum,.archrow input[type=date]"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(render.uitgesteld&&!bezigMetTypen()&&!sleepActief())render()},0));
 
 /* ============ Interactie op het bord en in de bakken ============ */
@@ -1337,8 +1378,8 @@ function bordKlik(e){const link=e.target.closest("a[href]");if(link&&link.closes
   case"toelnieuw":{const w=document.createElement("div");w.className="toel";w.innerHTML=`<div class="tl" contenteditable="true" spellcheck="false" data-a="toel" aria-label="Toelichting"></div>`;a.replaceWith(w);w.firstChild.focus();return}
   case"prio":raak(b,{prio:PRIO_NEXT[b.prio]});break;
   case"bot":{const naar=b.status!=="bot";raak(b,{status:naar?"bot":"open"});toast(naar?`Bij ${l.bot}. GroBot zet het door.`:"Terug bij jou");break}
-  case"gezien":raak(b,{nieuw:false});break;
-  case"arch":raak(b,{archief:true});toast("Naar archief. Terug te halen onder Archief.");break;
+  case"gezien":gezien(b);break;
+  case"arch":raak(b,{archief:true,terugOp:null});toast("Naar archief. Terug te halen onder Archief.");break;
   case"omlaag":raak(b,{soort:"bak"});bakOpen.add(b.lijn);bewaarBakOpen();toast("Naar de bak van "+l.naam);break;
   case"omhoog":raak(b,{soort:"onderwerp"});planOpen.delete(b.id);toast("Op het bord als onderwerp");break;
   case"plan":if(planOpen.has(b.id))planOpen.delete(b.id);else{planOpen.add(b.id);if(!isGepland(b))raak(b,{plan:standaardBakSlot(isOnd(b)?60:30)})}break;
@@ -1371,7 +1412,7 @@ $("#bordvorm").addEventListener("click",e=>{const b=e.target.closest("[data-vorm
 // Tik of klik op een tegel: die kaart opent als eigen bord (een laag dieper). Knoppen, grijpertje en invoer doen hun eigen ding.
 $("#board").addEventListener("click",e=>{const t=e.target.closest(".tegel[data-tegel]");if(!t||kaartNetGesleept||e.target.closest("button,input,a,select,textarea,.sgrip,[contenteditable]"))return;e.stopPropagation();gaNaarLaag(t.dataset.tegel)});
 $("#board").addEventListener("keydown",e=>{const t=e.target.closest(".tegel[data-tegel]");if(!t||e.target!==t||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();gaNaarLaag(t.dataset.tegel)});
-$("#nieuw").addEventListener("click",e=>{const a=e.target.closest("[data-a=gezien]");if(!a)return;raak(briefje(a.closest("li").dataset.id),{nieuw:false});render()});
+$("#nieuw").addEventListener("click",e=>{const a=e.target.closest("[data-a=gezien]");if(!a)return;gezien(briefje(a.closest("li").dataset.id));render()});
 $("#tbNieuw").onclick=()=>{$("#nieuw").scrollIntoView({behavior:"smooth",block:"center"})};
 $("#lines").addEventListener("click",e=>{const ln=e.target.closest("[data-lijn]");if(!ln)return;const id=ln.dataset.lijn;let st=$(`.stack[data-lijn="${CSS.escape(id)}"]`);
   if(!st){setInst("weergave","alles");render();st=$(`.stack[data-lijn="${CSS.escape(id)}"]`)}if(!st)return;
@@ -1491,13 +1532,19 @@ $("#tbInst").onclick=openInst;$("#sync").onclick=()=>openInst(true);
 $("#sOk").onclick=()=>{const n=$("#sNaam").value.trim();if($("#sNaam").dataset.org!==n&&n!==I().naam)setInst("naam",n);
   {const u=$("#sCqUrl").value.trim();if(u!==(I().cirqllUrl||"")){if(!u||/^https:\/\/.+\{id\}/i.test(u))setInst("cirqllUrl",u);else toast("Cirqll-link: begin met https:// en zet {id} op de plek van het klantnummer")}}if($("#sEig").value!==$("#sEig").dataset.org){const o=leesEig($("#sEig").value);if(canon(o)!==canon(I().eigenaren||{}))setInst("eigenaren",o)}$("#dlgInst").close();render()};
 $("#sExport").onclick=$("#lnkExport").onclick=()=>{download(JSON.stringify(S,null,2),"koach-backup-"+todayStr()+".json","application/json");toast("Back-up gedownload (zonder sleutel)")};
-$("#sImport").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.briefjes))throw 0;S=merge(S,d);save();render();toast("Back-up samengevoegd met je bord")}catch(err){toast("Dit bestand kan Koach niet lezen")}e.target.value=""};
+$("#sImport").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.briefjes))throw 0;S=merge(S,d);haalTerug();save();render();toast("Back-up samengevoegd met je bord")}catch(err){toast("Dit bestand kan Koach niet lezen")}e.target.value=""};
+function archStand(b){if(b.archief&&terugOpVan(b))return `op de rails · <span class="wanneer">komt terug op ${esc(toonDag(b.terugOp))}</span>`;if(b.archief)return"gearchiveerd";return"klaar"}
 function renderArch(){const a=S.briefjes.filter(b=>!b.weg&&(b.archief||(b.status==="klaar"&&!vandaagKlaar(b)))).sort((x,y)=>(y.bijgewerkt||0)-(x.bijgewerkt||0));
-  $("#archList").innerHTML=a.length?a.map(b=>`<div class="archrow" data-id="${esc(b.id)}"><span>${esc(b.tekst)} <small class="hint">· ${esc((lijnVan(b.lijn)||{}).naam||"nog te sorteren")} · ${b.archief?"gearchiveerd":"klaar"}</small></span><button class="btn sm" data-x="terug">Terugzetten</button><button class="btn ghost sm" data-x="weg">Verwijderen</button></div>`).join(""):`<p class="hint">Het archief is leeg.</p>`}
+  $("#archList").innerHTML=a.length?a.map(b=>{const terug=terugOpVan(b);return `<div class="archrow" data-id="${esc(b.id)}"><div class="archtekst">${esc(b.tekst)} <small class="hint">· ${esc((lijnVan(b.lijn)||{}).naam||"nog te sorteren")} · ${archStand(b)}</small></div><div class="archacties">${b.archief?`<label class="terugop">Komt terug op <input type="date" data-x="datum" value="${esc(terug)}" aria-label="Terugkomdatum"></label><button class="btn sm" data-x="nu">Nu terug</button>`:""}<button class="btn sm" data-x="terug">Terugzetten</button><button class="btn ghost sm" data-x="weg">Verwijderen</button></div></div>`}).join(""):`<p class="hint">Het archief is leeg.</p>`}
 $("#lnkArch").onclick=()=>{renderArch();$("#dlgArch").showModal()};
-$("#archList").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;const b=briefje(x.closest(".archrow").dataset.id);
-  if(x.dataset.x==="terug")raak(b,{archief:false,status:"open",klaarOp:null});
-  if(x.dataset.x==="weg"){if(!confirm("Dit briefje definitief verwijderen?\n\n“"+b.tekst+"”"))return;raak(b,{weg:true,tekst:"(verwijderd)",notitie:""})}
+$("#archList").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x||x.dataset.x==="datum")return;const b=briefje(x.closest(".archrow").dataset.id);if(!b)return;
+  if(x.dataset.x==="nu"||x.dataset.x==="terug"){if(b.archief)brengTerug(b);else raak(b,{archief:false,status:"open",klaarOp:null,terugOp:null,nieuw:x.dataset.x==="nu"?true:b.nieuw})}
+  if(x.dataset.x==="weg"){if(!confirm("Dit briefje definitief verwijderen?\n\n“"+b.tekst+"”"))return;raak(b,{weg:true,tekst:"(verwijderd)",notitie:"",terugOp:null})}
+  renderArch();render()});
+$("#archList").addEventListener("change",e=>{const inp=e.target.closest("input[data-x=datum]");if(!inp)return;const b=briefje(inp.closest(".archrow").dataset.id);if(!b)return;
+  if(!inp.value){raak(b,{terugOp:null});toast("Geen terugkomdatum. Het kaartje blijft in het archief.");renderArch();return}
+  if(zetTerugOp(b,inp.value))toast("Komt terug op "+toonDag(inp.value)+".");
+  if(haalTerug())save();
   renderArch();render()});
 
 /* ============ Synchronisatie via een privé GitHub-repository ============
@@ -1521,9 +1568,9 @@ function zetStand(s,fout){Sync.stand=s;Sync.fout=fout||"";const el=$("#sync");el
 async function syncNu(){const c=Sync.cfg;if(!c)return zetStand("lokaal");if(Sync.busy){Sync.again=true;return}
   Sync.busy=true;zetStand("bezig");
   try{for(let poging=0;poging<4;poging++){const r=await ghGet(c);
-      const samen=r?merge(S,r.data):norm(S);const anders=canon(samen)!==canon(S);S=samen;bewaarLokaal();if(anders)render();
-      if(r&&canon(samen)===canon(norm(r.data))){Sync.sha=r.sha;break}
-      try{Sync.sha=await ghPut(c,samen,r&&r.sha);break}catch(e){if((e.status===409||e.status===422)&&poging<3)continue;throw e}}
+      const samen=r?merge(S,r.data):norm(S);const voor=canon(samen);S=samen;haalTerug();const anders=canon(S)!==voor;bewaarLokaal();if(anders||canon(S)!==canon(norm(S)))render();
+      if(r&&canon(S)===canon(norm(r.data))){Sync.sha=r.sha;break}
+      try{Sync.sha=await ghPut(c,S,r&&r.sha);break}catch(e){if((e.status===409||e.status===422)&&poging<3)continue;throw e}}
     Sync.last=now();zetStand("ok");laadCirqll(false)}
   catch(e){if(e.status===401||e.status===403)zetStand("err","Sleutel geweigerd ("+e.status+")");else if(e.status===404)zetStand("err","Repository niet gevonden");else zetStand("warn")}
   finally{Sync.busy=false;if(Sync.again){Sync.again=false;setTimeout(syncNu,30)}}}
@@ -1538,9 +1585,10 @@ $("#sKoppel").onclick=async()=>{const repo=$("#sRepo").value.trim().replace(/^ht
 $("#sNu").onclick=async()=>{if(!Sync.cfg){toast("Nog niet gekoppeld");return}await syncNu();$("#sStatus").textContent=syncTekst()};
 $("#sLos").onclick=()=>{if(!Sync.cfg)return;if(!confirm("Dit apparaat ontkoppelen? Je bord blijft hier staan; de sleutel wordt van dit apparaat verwijderd."))return;localStorage.removeItem(SKEY);Sync.cfg=null;Sync.sha=null;zetStand("lokaal");$("#sStatus").textContent="Ontkoppeld. Het bord staat nu alleen in deze browser."};
 setInterval(()=>{if(Sync.cfg&&document.visibilityState==="visible")syncNu()},20000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNu()});
-window.addEventListener("focus",()=>{if(Sync.cfg&&now()-Sync.last>5000)syncNu()});
-window.addEventListener("storage",e=>{if(e.key===KEY){S=laad();render()}});
+setInterval(()=>{if(document.visibilityState!=="visible")return;if(haalTerug()){save();render()}},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(haalTerug()){save();render()}syncNu()});
+window.addEventListener("focus",()=>{if(haalTerug()){save();render()}if(Sync.cfg&&now()-Sync.last>5000)syncNu()});
+window.addEventListener("storage",e=>{if(e.key===KEY){S=laad();if(haalTerug())bewaarLokaal();render()}});
 
 
 /* ============ Lagen: stapels in stapels (bijv. klanten in Klanten & CRM) ============ */
@@ -1834,6 +1882,7 @@ $("#dlgBlad").addEventListener("close",()=>{const id=focusSluitId||focusId,reden
 $("#dlgBlad").addEventListener("click",e=>{const act=e.target.closest("[data-act]");if(!act||!focusId)return;const id=focusId,b=briefje(id);
   if(act.dataset.act==="dicht"){vraagDicht("dicht");return}
   if(act.dataset.act==="sluit"){sluitBlaadje(id);vraagDicht("dicht");return}
+  if(act.dataset.act==="gezien"){if(b)gezien(b);focusSluitId=id;focusSluitReden="archief";focusSluitGeneratie=focusGeneratie;focusTonen=false;if($("#dlgBlad").open)$("#dlgBlad").close();render();return}
   if(act.dataset.act==="archief"){focusSluitId=id;focusSluitReden="archief";focusSluitGeneratie=focusGeneratie;archiveerFocus(id);focusTonen=false;if($("#dlgBlad").open)$("#dlgBlad").close();render();return}
   if(act.dataset.act==="plan"){if(b)zetPlanFocus(b,$("#bladPlanDatum").value,$("#bladPlanTijd").value);render();return}
   if(act.dataset.act==="stapel"){if(b)opStapel(b,$("#bladStapel").value);render();return}
@@ -1915,8 +1964,9 @@ $("#dlgKaart").addEventListener("close",()=>{const b=$("#tbKaartje");if(b)b.clas
 for(const id of ["dlgSkelet","dlgKaart"]){const d=$( "#"+id);if(d)d.addEventListener("click",e=>{if(e.target===d)d.close()})}
 
 /* ============ Start ============ */
+if(haalTerug())bewaarLokaal();
 render();zetStand(Sync.cfg?"bezig":"lokaal");if(Sync.cfg)syncNu();
-window.Koach={get S(){return S},zetAf,isAf,cqUrl,maakKaart,hernoemKaart,verplaatsKaart,pad,kinderen,merge,norm,canon,onttaalZin,kiesLijn,kompasZin,syncNu,Sync,legOp,openBoven,bovenste,posTussen,bovensteDiep,laadCirqll,CQ,gaNaarLaag,ouderVan,openBlaadje,sluitBlaadje,onthoud,onthoudBeslissing,zetBlok,wisBlok,normBlok,normGeheugen,normBlaadje,toonFocus,zetKlaar,houdOnbekend,maakUitChat,leesMemento,normMemento,normSkelet};
+window.Koach={get S(){return S},zetAf,isAf,cqUrl,maakKaart,hernoemKaart,verplaatsKaart,pad,kinderen,merge,norm,canon,onttaalZin,kiesLijn,kompasZin,syncNu,Sync,legOp,openBoven,bovenste,posTussen,bovensteDiep,laadCirqll,CQ,gaNaarLaag,ouderVan,openBlaadje,sluitBlaadje,onthoud,onthoudBeslissing,zetBlok,wisBlok,normBlok,normGeheugen,normBlaadje,toonFocus,zetKlaar,houdOnbekend,maakUitChat,leesMemento,normMemento,normSkelet,gezien,haalTerug,brengTerug,zetTerugOp,plusMaanden,toonDag,isoDag,terugOpVan};
 </script>
 </body>
 </html>
