@@ -1,0 +1,11 @@
+{
+  "name": "kladblok",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "voorbeeld": "node voorbeeld/maak.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}
